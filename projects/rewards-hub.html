@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rewards Hub - BTSE | Anting Yu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="../index.html" class="nav-logo">ANTING YU</a>
+      <button class="menu-toggle" aria-label="Toggle menu">&#9776;</button>
+      <div class="nav-links">
+        <a href="../index.html">Home</a>
+        <a href="../contact.html">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="project-hero">
+    <div class="container">
+      <div class="project-hero-label">BTSE Crypto Exchange</div>
+      <h1>Rewards Hub</h1>
+      <p class="project-hero-desc">Designing a rewards engine that drove 2,000+ registrations and increased user retention by 17% for a crypto exchange competing against Bitget and MEXC.</p>
+      <img src="https://framerusercontent.com/images/Kp7aO7vpQWB91gRg7BttdG7o.jpg?width=3840&height=2498" alt="Rewards Hub Hero" class="project-hero-image">
+    </div>
+  </section>
+
+  <!-- Meta -->
+  <div class="container">
+    <div class="project-meta">
+      <div class="meta-item">
+        <label>Role</label>
+        <span>Lead Product Designer</span>
+      </div>
+      <div class="meta-item">
+        <label>Team</label>
+        <span>2 PMs, 8 Engineers, Data Scientist, QA, Designer</span>
+      </div>
+      <div class="meta-item">
+        <label>Timeline</label>
+        <span>{MVP 到上線的時間，例如 3 months / 2023 Q2-Q3}</span>
+      </div>
+      <div class="meta-item">
+        <label>Scope</label>
+        <span>User Research, UX/UI Design, Usability Testing</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Context -->
+  <section class="project-section">
+    <div class="container">
+      <h2>Context</h2>
+      <p class="project-text">BTSE's 2024 strategic priority was user growth. Competitors like Bitget and MEXC were aggressively acquiring users through reward campaigns and sign-up bonuses, and it was working &mdash; {補充：你們觀察到的具體影響，例如 "we noticed a growing number of users mentioning competitor rewards during support interactions" 或留空刪掉這段}.</p>
+      <p class="project-text">Leadership decided to invest in a Rewards Hub: a centralized system where users could complete tasks, earn vouchers, and claim rewards such as tokens, discounts, and trial funds. My role was to lead the end-to-end design &mdash; from defining who we were designing for, to shipping the MVP, to iterating based on real user feedback.</p>
+    </div>
+  </section>
+
+  <!-- Problem -->
+  <section class="project-section">
+    <div class="container">
+      <h2>Defining the Problem</h2>
+      <p class="project-text">Before jumping into design, I needed to understand: <strong>who should we target, and what would actually motivate them to sign up and stay?</strong></p>
+
+      <h4>User Segmentation Research</h4>
+      <p class="project-text">I conducted {補充：研究方法，例如 "user interviews with N participants" 或 "a survey of N users combined with interviews"} to identify distinct user segments:</p>
+      <ul class="role-list">
+        <li><strong>New to Crypto</strong> &mdash; Curious but hesitant, high barrier to entry</li>
+        <li><strong>General Retail (Coupon Clipper)</strong> &mdash; Motivated by rewards and bonuses, open to trying new platforms</li>
+        <li><strong>General Retail (Trade Focused)</strong> &mdash; Cares about trading tools, less swayed by rewards</li>
+        <li><strong>Experienced Retail</strong> &mdash; Loyal to existing platforms, hard to convert</li>
+      </ul>
+      <p class="project-text">The research revealed that the <strong>General Retail (Coupon Clipper)</strong> segment showed the highest willingness to try a new exchange when incentivized. This became our primary design target.</p>
+
+      <img src="https://framerusercontent.com/images/A0eKciqo8TkHET6YNEsMtLU5M.png?width=2530&height=1798" alt="User Segments Research" class="project-image">
+      <!-- {建議補圖：user segment 分析的圖表或 affinity map，如果有的話可以替換上面這張} -->
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section class="project-section">
+    <div class="container">
+      <h2>Design Process</h2>
+
+      <h4>MVP: Task System + Gamification</h4>
+      <p class="project-text">Based on the segmentation insight, I designed the MVP around three core mechanics that would appeal to reward-motivated users:</p>
+      <div class="numbered-item">
+        <div class="numbered-item-number">01</div>
+        <div class="numbered-item-content">
+          <h4>Tiered Task System</h4>
+          <p>Different tasks and rewards for users at various levels &mdash; ensuring both newcomers and active traders had relevant, achievable goals that encouraged progression.</p>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="numbered-item-number">02</div>
+        <div class="numbered-item-content">
+          <h4>Gamification Elements</h4>
+          <p>Progress bars, achievement badges, and leaderboards to create a sense of accomplishment and friendly competition, keeping users engaged beyond the initial sign-up bonus.</p>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="numbered-item-number">03</div>
+        <div class="numbered-item-content">
+          <h4>Flexible Event Tools</h4>
+          <p>A backend system allowing marketing to quickly launch new reward campaigns without engineering support &mdash; critical for responding to competitor promotions in a fast-moving market.</p>
+        </div>
+      </div>
+
+      <!-- {建議補圖：MVP 階段的 wireframe 或 early concept，展示最初的設計方向} -->
+
+      <h4>Usability Testing &amp; Key Findings</h4>
+      <p class="project-text">After the MVP launched, I ran usability tests with {補充：人數，例如 "9 participants"} recruited across the three user segments. Three critical issues emerged:</p>
+
+      <div class="numbered-item">
+        <div class="numbered-item-number">01</div>
+        <div class="numbered-item-content">
+          <h4>"What is BTSE Cash?"</h4>
+          <p>Users didn't understand what rewards they earned or how to use them. The reward types (tokens, BTSE Cash, trial funds) were confusing without clear explanation.</p>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="numbered-item-number">02</div>
+        <div class="numbered-item-content">
+          <h4>"Did I finish the task?"</h4>
+          <p>Users were unsure whether they had completed tasks or received rewards. The feedback loop was too slow &mdash; status updates were delayed, leaving users uncertain.</p>
+        </div>
+      </div>
+      <div class="numbered-item">
+        <div class="numbered-item-number">03</div>
+        <div class="numbered-item-content">
+          <h4>"Where do I go next?"</h4>
+          <p>The flow between completing a task and finding the next opportunity was unclear. Users got lost after claiming a reward.</p>
+        </div>
+      </div>
+
+      <!-- {建議補圖：usability testing 的筆記、session 截圖、或 finding 整理的圖} -->
+    </div>
+  </section>
+
+  <!-- Solution -->
+  <section class="project-section">
+    <div class="container">
+      <h2>Iterating on the Solution</h2>
+      <p class="project-text">Each usability finding led to a specific design response:</p>
+
+      <div class="numbered-item">
+        <div class="numbered-item-number">01</div>
+        <div class="numbered-item-content">
+          <h4>Reward Clarity &rarr; My Rewards Dashboard</h4>
+          <p>Created a personalized dashboard where users could see all their rewards in one place, with clear labels explaining each reward type and how to redeem them. This directly addressed the "What is BTSE Cash?" confusion.</p>
+        </div>
+      </div>
+
+      <!-- {建議補圖：Dashboard 的 before/after 對比，或標注改善點的 UI 截圖} -->
+
+      <div class="numbered-item">
+        <div class="numbered-item-number">02</div>
+        <div class="numbered-item-content">
+          <h4>Delayed Feedback &rarr; Instant Rewards Feedback</h4>
+          <p>The original implementation had a noticeable delay between task completion and status updates. I worked closely with engineering to redesign the feedback mechanism &mdash; replacing the batch-update approach with real-time status changes, so users immediately saw confirmation when a task was completed and a reward was credited.</p>
+        </div>
+      </div>
+
+      <!-- {建議補圖：即時回饋的 interaction flow 或 micro-interaction 動畫截圖} -->
+
+      <div class="numbered-item">
+        <div class="numbered-item-number">03</div>
+        <div class="numbered-item-content">
+          <h4>Navigation Confusion &rarr; Guided Task Flow</h4>
+          <p>Added clear next-step prompts after each task completion, guiding users to related rewards and new tasks. {補充：具體怎麼做的，例如 "Added a 'Next Task' CTA on the completion screen" 或 "Redesigned the post-task flow to surface related opportunities"}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final Design -->
+  <section class="project-section">
+    <div class="container">
+      <h2>Final Design</h2>
+
+      <h4>Simplified Rewards Claiming Process</h4>
+      <img src="https://framerusercontent.com/images/vpBT3HQy9Gt60FpSJJ9jCseCdU.png?width=5039&height=3183" alt="Simplified Rewards Claiming Process" class="project-image">
+
+      <img src="https://framerusercontent.com/images/ZrTl4BS2FxZSR8BIcuGuIpHsVHc.png?width=2944&height=1876" alt="Rewards Dashboard" class="project-image">
+
+      <img src="https://framerusercontent.com/images/GYQ7Sy3crpvZSsHUdOR7Apt6SmQ.png?width=2880&height=1620" alt="Task System" class="project-image">
+
+      <img src="https://framerusercontent.com/images/oS2oBm2Xdz0830DuKPuyZvtMGm4.png?width=2880&height=1620" alt="Reward Programs" class="project-image">
+
+      <img src="https://framerusercontent.com/images/w3KnYSJcI8KmOzd2bJMGap83s.png?width=2880&height=1620" alt="Gamification Features" class="project-image">
+
+      <h4>Gamification Micro Interactions</h4>
+      <div class="image-grid">
+        <img src="https://framerusercontent.com/images/zq7lpAwHfvF317ROWkS14UyDM.png?width=1746&height=1012" alt="Task Completion Animation">
+        <img src="https://framerusercontent.com/images/n7ZvDxVN1W4RbmRqKRsbrQXoYs.png?width=1533&height=997" alt="Reward Claim Animation">
+      </div>
+
+      <img src="https://framerusercontent.com/images/xRK5aiCkH9FbqnPRDjYkktXE3H8.png?width=1440&height=920" alt="Solutions Overview" class="project-image">
+    </div>
+  </section>
+
+  <!-- Impact -->
+  <section class="project-section">
+    <div class="container">
+      <h2>Impact</h2>
+      <div class="key-metrics">
+        <div class="key-metric">
+          <div class="key-metric-value">+17%</div>
+          <div class="key-metric-label">Increase in User Retention (7-day)</div>
+        </div>
+        <div class="key-metric">
+          <div class="key-metric-value">2,000+</div>
+          <div class="key-metric-label">New Registrations</div>
+        </div>
+        <!-- {如果有其他數據，例如 task completion rate、DAU 變化等，可以加在這裡} -->
+      </div>
+      <p class="project-text">Post-launch user interviews confirmed the strategy was working: many new users specifically cited the Rewards Hub as their reason for signing up for BTSE over competitors.</p>
+      <!-- {補充：如果有具體的用戶引言，可以加一段 blockquote，例如 "I came for the sign-up bonus but stayed because the tasks kept giving me reasons to explore the platform."} -->
+    </div>
+  </section>
+
+  <!-- Reflection -->
+  <section class="project-section">
+    <div class="container">
+      <h2>Reflection</h2>
+      <div class="retro-grid">
+        <div class="retro-card">
+          <h4>What Worked</h4>
+          <p>Targeting a specific user segment (General Retail) rather than designing for everyone gave the team a clear focus. The iterative approach &mdash; shipping an MVP, testing with real users, then improving &mdash; allowed us to catch critical usability issues before they became entrenched.</p>
+        </div>
+        <div class="retro-card">
+          <h4>What I'd Do Differently</h4>
+          <p>{補充你的反思，例如：
+          "I would have pushed for usability testing before the MVP launch, not after. Several issues we found in testing (especially the reward confusion) could have been caught with low-fidelity prototypes, saving engineering effort."
+          或你自己的真實反思}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer CTA -->
+  <section class="footer-cta">
+    <div class="container">
+      <h2>Thanks for the visit.</h2>
+      <p class="project-text" style="margin: 0 auto 32px; text-align: center;">Reach out and let's chat.</p>
+      <a href="../contact.html" class="btn btn-primary">Get In Touch</a>
+    </div>
+  </section>
+
+  <!-- Footer Marquee -->
+  <div class="footer-marquee">
+    <div class="marquee-track" style="animation-duration: 15s;">
+      <span class="footer-marquee-text">Elevate Your Experience.</span>
+      <span class="footer-marquee-text">Get Started Now.</span>
+      <span class="footer-marquee-text">Elevate Your Experience.</span>
+      <span class="footer-marquee-text">Get Started Now.</span>
+      <span class="footer-marquee-text">Elevate Your Experience.</span>
+      <span class="footer-marquee-text">Get Started Now.</span>
+      <span class="footer-marquee-text">Elevate Your Experience.</span>
+      <span class="footer-marquee-text">Get Started Now.</span>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-links">
+          <a href="../index.html">Home</a>
+          <a href="../contact.html">Contact</a>
+          <a href="https://www.linkedin.com/in/an-ting-yu-09b14a159/" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+        <span class="footer-copy">&copy; 2024 by Anting Yu</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

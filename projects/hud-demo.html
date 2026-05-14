@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HUD Border Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Outfit:wght@700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0a0e1a;
+      font-family: 'Inter', sans-serif;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      gap: 40px;
+    }
+
+    .viewport-label {
+      font-size: 13px;
+      color: #7e8f9f;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* ============================================
+       HUD CARD — CSS clip-path border + SVG deco
+       ============================================ */
+    .hud-card {
+      --cut: 40px;        /* corner cut size */
+      --border-w: 1.5px;
+      --glow-color: rgba(102, 230, 255, 0.6);
+      --glow-color-soft: rgba(102, 230, 255, 0.15);
+
+      position: relative;
+      width: 100%;
+      max-width: 1000px;
+    }
+
+    /* Outer glow behind everything */
+    .hud-card::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      clip-path: polygon(
+        var(--cut) 0%, calc(100% - 15px) 0%, 100% 15px,
+        100% calc(100% - 15px), calc(100% - 15px) 100%,
+        var(--cut) 100%, 0% calc(100% - var(--cut)), 0% var(--cut)
+      );
+      background: var(--glow-color-soft);
+      filter: blur(12px);
+      z-index: 0;
+      animation: borderPulse 4s ease-in-out infinite;
+    }
+
+    @keyframes borderPulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+
+    /* Border layer (clip-path trick: outer shape minus inner shape) */
+    .hud-border-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Outer border via clip-path on a white bg */
+    .hud-border-outer {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.9);
+      clip-path: polygon(
+        /* outer */
+        var(--cut) 0%, calc(100% - 15px) 0%, 100% 15px,
+        100% calc(100% - 15px), calc(100% - 15px) 100%,
+        var(--cut) 100%, 0% calc(100% - var(--cut)), 0% var(--cut),
+        /* hole (inset by border-w) */
+        var(--border-w) calc(var(--cut) + var(--border-w)),
+        var(--border-w) calc(100% - var(--cut) - var(--border-w)),
+        calc(var(--cut) + var(--border-w)) calc(100% - var(--border-w)),
+        calc(100% - 15px - var(--border-w)) calc(100% - var(--border-w)),
+        calc(100% - var(--border-w)) calc(100% - 15px - var(--border-w)),
+        calc(100% - var(--border-w)) calc(15px + var(--border-w)),
+        calc(100% - 15px - var(--border-w)) var(--border-w),
+        calc(var(--cut) + var(--border-w)) var(--border-w),
+        var(--border-w) calc(var(--cut) + var(--border-w))
+      );
+    }
+
+    /* Inner subtle border */
+    .hud-border-inner {
+      position: absolute;
+      inset: 5px;
+      border: 0.5px solid rgba(255,255,255,0.15);
+      clip-path: polygon(
+        35px 0%, calc(100% - 10px) 0%, 100% 10px,
+        100% calc(100% - 10px), calc(100% - 10px) 100%,
+        35px 100%, 0% calc(100% - 35px), 0% 35px
+      );
+    }
+
+    /* Cyan accent line (top-left) */
+    .hud-accent {
+      position: absolute;
+      top: -3px;
+      left: -3px;
+      width: calc(var(--cut) + 100px);
+      height: calc(100% - var(--cut) + 60px);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Background (clipped to HUD shape) */
+    .hud-bg {
+      position: relative;
+      background: #131b29;
+      clip-path: polygon(
+        var(--cut) 0%, calc(100% - 15px) 0%, 100% 15px,
+        100% calc(100% - 15px), calc(100% - 15px) 100%,
+        var(--cut) 100%, 0% calc(100% - var(--cut)), 0% var(--cut)
+      );
+      z-index: 1;
+    }
+
+    /* Corner glow spots */
+    .glow-spot {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .glow-spot--tl {
+      width: 100px; height: 100px;
+      top: -15px; left: -15px;
+      background: var(--glow-color);
+      opacity: 0.18;
+      filter: blur(25px);
+      animation: pulse 3s ease-in-out infinite;
+    }
+    .glow-spot--bl {
+      width: 80px; height: 80px;
+      bottom: calc(var(--cut) - 20px); left: -10px;
+      background: var(--glow-color);
+      opacity: 0.12;
+      filter: blur(20px);
+      animation: pulse 4s ease-in-out 1s infinite;
+    }
+    .glow-spot--tr {
+      width: 50px; height: 50px;
+      top: -5px; right: 5px;
+      background: rgba(255,255,255,0.15);
+      filter: blur(15px);
+      animation: pulse 3.5s ease-in-out 0.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: inherit; transform: scale(1); }
+      50% { opacity: 0.06; transform: scale(1.2); }
+    }
+
+    /* Scan line */
+    .hud-scanline {
+      position: absolute;
+      left: 0; width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 5%, var(--glow-color) 30%, var(--glow-color) 70%, transparent 95%);
+      opacity: 0.4;
+      z-index: 5;
+      pointer-events: none;
+      animation: scan 5s linear infinite;
+    }
+    @keyframes scan {
+      0% { top: 0; opacity: 0; }
+      5% { opacity: 0.4; }
+      95% { opacity: 0.4; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    /* SVG decorations (absolute, scale-independent) */
+    .hud-deco {
+      position: absolute;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* Top-right decorations */
+    .deco-top-right {
+      top: 7px; right: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .deco-bar {
+      width: 60px; height: 5px;
+      background: rgba(255,255,255,0.5);
+      border-radius: 1px;
+    }
+    .deco-squares {
+      display: flex; gap: 3px;
+    }
+    .deco-sq {
+      width: 4px; height: 5px;
+      background: rgba(255,255,255,0.4);
+    }
+    .deco-sq:nth-child(2) { opacity: 0.6; }
+    .deco-sq:nth-child(3) { opacity: 0.8; }
+    .deco-sq:nth-child(4) { opacity: 1; }
+    .deco-label {
+      font-size: 10px;
+      color: rgba(255,255,255,0.6);
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    /* Diagonal lines (top center) */
+    .deco-diags {
+      top: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 2px;
+    }
+    .deco-diag {
+      width: 2px;
+      height: 22px;
+      background: rgba(255,255,255,0.35);
+      transform: skewX(-25deg);
+    }
+
+    /* Left side marks */
+    .deco-left {
+      top: 30%;
+      left: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .deco-left-dot {
+      width: 4px; height: 4px;
+      background: rgba(255,255,255,0.6);
+    }
+    .deco-left-bars {
+      top: 25%;
+      left: 16px;
+      display: flex;
+      gap: 3px;
+      align-items: flex-end;
+    }
+    .deco-left-bar {
+      width: 2px;
+      background: rgba(255,255,255,0.45);
+    }
+
+    /* Bottom-left dots */
+    .deco-bottom-left {
+      bottom: 12px;
+      left: calc(var(--cut) + 8px);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .deco-dots {
+      display: flex; gap: 8px;
+    }
+    .deco-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.85);
+    }
+    .deco-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 3px);
+      gap: 2px;
+    }
+    .deco-pixel {
+      width: 3px; height: 3px;
+      background: rgba(255,255,255,0.7);
+    }
+    .deco-pixel:nth-child(even) { opacity: 0.3; }
+
+    /* Bottom arrows */
+    .deco-arrows {
+      bottom: 14px;
+      left: calc(var(--cut) + 120px);
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .deco-arrow {
+      width: 0; height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 7px solid rgba(255,255,255,0.6);
+    }
+
+    /* Bottom label */
+    .deco-bottom-label {
+      bottom: 28px;
+      left: calc(var(--cut) + 80px);
+      font-size: 9px;
+      color: rgba(255,255,255,0.45);
+      font-weight: 500;
+      letter-spacing: 2px;
+    }
+
+    /* Bottom-right block */
+    .deco-bottom-block {
+      bottom: 6px;
+      right: 20px;
+      width: 180px;
+      height: 28px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 2px;
+    }
+
+    /* Corner accent mark (bottom-right) */
+    .deco-corner-br {
+      bottom: 8px;
+      right: 8px;
+    }
+
+    /* ============================================
+       CONTENT
+       ============================================ */
+    .hud-content {
+      position: relative;
+      z-index: 4;
+      padding: 24px 28px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Top bar */
+    .futures-top {
+      display: flex;
+      gap: 40px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .crypto-id {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #131b29;
+      border: 1px solid #334573;
+      border-radius: 32px;
+      padding: 10px 20px;
+    }
+    .crypto-icon {
+      width: 28px; height: 28px;
+      background: #f7931a;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 12px;
+    }
+    .crypto-name { font-weight: 700; font-size: 18px; }
+    .crypto-full { font-size: 14px; color: #7e8f9f; font-weight: 500; }
+    .price-info { display: flex; align-items: center; gap: 8px; }
+    .price-label { font-size: 14px; color: #cbd6e1; }
+    .price-value { font-size: 22px; font-weight: 700; color: #1fc190; }
+    .price-change { font-size: 14px; color: #1fc190; font-weight: 500; }
+
+    /* Body */
+    .futures-body {
+      display: flex;
+      gap: 32px;
+    }
+
+    /* Chart placeholder */
+    .futures-chart {
+      flex: 1;
+      min-width: 0;
+      min-height: 300px;
+      background:
+        repeating-linear-gradient(90deg, rgba(51,69,115,0.15) 0px, rgba(51,69,115,0.15) 1px, transparent 1px, transparent 60px),
+        repeating-linear-gradient(0deg, rgba(51,69,115,0.15) 0px, rgba(51,69,115,0.15) 1px, transparent 1px, transparent 50px);
+      border-radius: 8px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 40px;
+      position: relative;
+    }
+    .chart-deco {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 70%;
+    }
+    .candle {
+      width: 7px;
+      border-radius: 1px;
+      opacity: 0.6;
+    }
+    .candle--green { background: #1fc190; }
+    .candle--red { background: #ff5d55; }
+
+    /* Price line */
+    .price-line {
+      position: absolute;
+      left: 0; right: 60px;
+      top: 45%;
+      border-top: 1px dashed rgba(255,255,255,0.15);
+    }
+    .price-tag {
+      position: absolute;
+      right: -60px; top: -12px;
+      background: #1fc190;
+      color: white;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 3px;
+      font-weight: 500;
+    }
+
+    /* Trading panel */
+    .futures-panel {
+      width: 320px;
+      flex-shrink: 0;
+      background: #131b29;
+      border: 2px solid #334573;
+      border-radius: 24px;
+      padding: 24px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    .step-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px; height: 17px;
+      background: #015fe5;
+      border-radius: 6px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .field-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: #cbd6e1;
+      margin-bottom: 8px;
+    }
+    .input-box {
+      background: #1e3059;
+      border: 1px solid #015fe5;
+      border-radius: 100px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .input-box input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: white;
+      font-size: 16px;
+      font-family: inherit;
+    }
+    .input-max { color: #015fe5; font-weight: 500; font-size: 16px; cursor: pointer; }
+    .input-unit { color: #7e8f9f; font-size: 14px; }
+    .multiplier-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .lever-select {
+      background: #1e3059;
+      border-radius: 100px;
+      padding: 14px 20px;
+      color: #015fe5;
+      font-weight: 500;
+      font-size: 16px;
+      width: 100px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .trade-value {
+      flex: 1;
+      border-left: 4px solid #015fe5;
+      border-radius: 100px;
+      padding: 10px 20px;
+      background: rgba(70,75,75,0.25);
+    }
+    .trade-value-num { font-size: 16px; font-weight: 700; color: #015fe5; }
+    .trade-value-unit { font-size: 12px; color: #7e8f9f; margin-left: 4px; }
+    .arrow-icon { color: #7e8f9f; font-size: 14px; padding: 0 4px; }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-long, .btn-short {
+      flex: 1;
+      padding: 12px 24px;
+      border: 2px solid white;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 16px;
+      color: white;
+      cursor: pointer;
+      text-align: center;
+      text-shadow: 0 0 8px rgba(0,0,0,0.7);
+    }
+    .btn-long {
+      background: linear-gradient(180deg, #1fc190 6%, #1fc190 54%, rgba(31,193,144,0.6) 100%);
+      box-shadow: 0 4px 4px rgba(31,193,144,0.2);
+    }
+    .btn-short {
+      background: linear-gradient(180deg, #ff5d55 6%, #ff5d55 54%, rgba(255,93,85,0.6) 100%);
+      box-shadow: 0 4px 4px rgba(240,67,59,0.2);
+    }
+
+    /* ============================================
+       RESPONSIVE
+       ============================================ */
+    @media (max-width: 768px) {
+      .hud-card { --cut: 30px; }
+
+      .hud-content {
+        padding: 20px 16px 40px;
+        gap: 16px;
+      }
+      .futures-top { gap: 12px; }
+      .futures-body {
+        flex-direction: column;
+        gap: 20px;
+      }
+      .futures-chart { min-height: 220px; }
+      .futures-panel { width: 100%; }
+      .price-value { font-size: 18px; }
+
+      /* Hide some decorations on smaller screens */
+      .deco-diags,
+      .deco-bottom-block,
+      .deco-bottom-label { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .hud-card { --cut: 24px; }
+
+      .hud-content {
+        padding: 16px 12px 36px;
+      }
+      .futures-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .multiplier-row {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .lever-select {
+        width: 80px;
+        padding: 12px 14px;
+        font-size: 14px;
+      }
+
+      .deco-top-right,
+      .deco-left,
+      .deco-left-bars,
+      .deco-arrows { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="viewport-label">Resize browser to test RWD</div>
+
+<div class="hud-card">
+  <!-- Glow spots -->
+  <div class="glow-spot glow-spot--tl"></div>
+  <div class="glow-spot glow-spot--bl"></div>
+  <div class="glow-spot glow-spot--tr"></div>
+
+  <!-- Scan line -->
+  <div class="hud-scanline"></div>
+
+  <!-- Border layers -->
+  <div class="hud-border-layer">
+    <div class="hud-border-outer"></div>
+    <div class="hud-border-inner"></div>
+  </div>
+
+  <!-- Cyan accent (SVG, top-left corner) -->
+  <svg class="hud-accent" viewBox="0 0 180 500" fill="none" preserveAspectRatio="xMinYMin meet" style="overflow:visible">
+    <path d="M135 0 L43 0 L0 48 L0 490"
+          stroke="rgb(102,230,255)" stroke-width="2.5" stroke-linecap="round"
+          filter="url(#accentGlow)"/>
+    <defs>
+      <filter id="accentGlow" x="-50%" y="-5%" width="200%" height="110%">
+        <feGaussianBlur stdDeviation="5" result="blur"/>
+        <feMerge>
+          <feMergeNode in="blur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Background (clipped) -->
+  <div class="hud-bg">
+    <!-- Decorative elements -->
+    <div class="hud-deco deco-top-right">
+      <div class="deco-bar"></div>
+      <div class="deco-squares">
+        <div class="deco-sq"></div><div class="deco-sq"></div><div class="deco-sq"></div><div class="deco-sq"></div>
+      </div>
+      <div class="deco-label">SYS 2</div>
+    </div>
+
+    <div class="hud-deco deco-diags">
+      <div class="deco-diag" style="height:18px"></div>
+      <div class="deco-diag" style="height:20px"></div>
+      <div class="deco-diag" style="height:22px"></div>
+      <div class="deco-diag" style="height:20px"></div>
+      <div class="deco-diag" style="height:22px"></div>
+      <div class="deco-diag" style="height:18px"></div>
+      <div class="deco-diag" style="height:22px"></div>
+    </div>
+
+    <div class="hud-deco deco-left">
+      <div class="deco-left-dot"></div>
+      <div class="deco-left-dot"></div>
+      <div class="deco-left-dot"></div>
+      <div class="deco-left-dot"></div>
+    </div>
+    <div class="hud-deco deco-left-bars">
+      <div class="deco-left-bar" style="height:10px"></div>
+      <div class="deco-left-bar" style="height:14px"></div>
+      <div class="deco-left-bar" style="height:18px"></div>
+    </div>
+
+    <div class="hud-deco deco-bottom-left">
+      <div class="deco-dots">
+        <div class="deco-dot"></div>
+        <div class="deco-dot"></div>
+        <div class="deco-dot"></div>
+      </div>
+      <div class="deco-grid">
+        <div class="deco-pixel"></div><div class="deco-pixel"></div><div class="deco-pixel"></div>
+        <div class="deco-pixel"></div><div class="deco-pixel"></div><div class="deco-pixel"></div>
+        <div class="deco-pixel"></div><div class="deco-pixel"></div><div class="deco-pixel"></div>
+      </div>
+    </div>
+
+    <div class="hud-deco deco-bottom-label">DATA M89</div>
+
+    <div class="hud-deco deco-arrows">
+      <div class="deco-arrow"></div><div class="deco-arrow"></div><div class="deco-arrow"></div>
+      <div class="deco-arrow"></div><div class="deco-arrow"></div><div class="deco-arrow"></div>
+      <div class="deco-arrow"></div><div class="deco-arrow"></div>
+    </div>
+
+    <div class="hud-deco deco-bottom-block"></div>
+
+    <!-- Corner mark bottom-right -->
+    <svg class="hud-deco deco-corner-br" width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path d="M14 2 L14 14 L2 14" stroke="white" stroke-width="2" stroke-opacity="0.6"/>
+    </svg>
+
+    <!-- Content -->
+    <div class="hud-content">
+      <div class="futures-top">
+        <div class="crypto-id">
+          <div class="crypto-icon">B</div>
+          <span class="crypto-name">BTC</span>
+          <span class="crypto-full">Bitcoin</span>
+        </div>
+        <div class="price-info">
+          <span class="price-label">Price</span>
+          <span class="price-value">95,123.3</span>
+          <span class="price-change">+12.12%</span>
+        </div>
+      </div>
+
+      <div class="futures-body">
+        <div class="futures-chart">
+          <div class="price-line">
+            <div class="price-tag">95,123.3</div>
+          </div>
+          <div class="chart-deco">
+            <div class="candle candle--green" style="height:45%"></div>
+            <div class="candle candle--red" style="height:30%"></div>
+            <div class="candle candle--green" style="height:55%"></div>
+            <div class="candle candle--red" style="height:25%"></div>
+            <div class="candle candle--green" style="height:70%"></div>
+            <div class="candle candle--green" style="height:40%"></div>
+            <div class="candle candle--red" style="height:50%"></div>
+            <div class="candle candle--green" style="height:65%"></div>
+            <div class="candle candle--red" style="height:35%"></div>
+            <div class="candle candle--green" style="height:80%"></div>
+            <div class="candle candle--red" style="height:45%"></div>
+            <div class="candle candle--green" style="height:60%"></div>
+            <div class="candle candle--red" style="height:38%"></div>
+            <div class="candle candle--green" style="height:52%"></div>
+            <div class="candle candle--green" style="height:75%"></div>
+            <div class="candle candle--red" style="height:42%"></div>
+            <div class="candle candle--green" style="height:58%"></div>
+            <div class="candle candle--red" style="height:33%"></div>
+            <div class="candle candle--green" style="height:68%"></div>
+            <div class="candle candle--red" style="height:48%"></div>
+          </div>
+        </div>
+
+        <div class="futures-panel">
+          <div>
+            <div class="field-label">
+              <span class="step-tag">1</span>
+              Amount to Invest
+            </div>
+            <div class="input-box">
+              <input type="text" placeholder="Enter amount">
+              <span class="input-max">Max</span>
+              <span class="input-unit">USDT</span>
+            </div>
+          </div>
+          <div>
+            <div class="field-label" style="justify-content:space-between;">
+              <span style="display:flex;align-items:center;gap:6px;">
+                <span class="step-tag">2</span>
+                Multiplier
+              </span>
+              <span style="color:#cbd6e1;font-size:14px;">Trade Value</span>
+            </div>
+            <div class="multiplier-row">
+              <div class="lever-select">10x</div>
+              <span class="arrow-icon">&rarr;</span>
+              <div class="trade-value">
+                <span class="trade-value-num">5,005.50</span>
+                <span class="trade-value-unit">USDT</span>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-long">Long &uarr;</button>
+            <button class="btn-short">Short &darr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
