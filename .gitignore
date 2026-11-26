@@ -19,3 +19,6 @@ skills-lock.json
 __pycache__/
 *.pyc
 *.pyo
+
+# Local archive of old copies and backups
+_archive/
