@@ -819,3 +819,27 @@ footer {
     transform: none;
   }
 }
+
+/* ========== Skip link (keyboard / screen-reader users) ========== */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1100;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 12px 24px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transform: translateY(-150%);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: none;
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
