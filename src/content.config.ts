@@ -1,0 +1,31 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+// Non-empty and no leftover template slot.
+const filled = z.string().trim().min(1).refine((s) => !s.includes('{{'), 'Unfilled template slot "{{…}}"');
+const metric = z.object({ value: filled, label: filled });
+
+const caseStudies = defineCollection({
+  loader: glob({ base: './src/content/case-studies', pattern: '*.mdx' }),
+  schema: ({ image }) =>
+    z.object({
+      draft: z.boolean().default(false),       // true = not built yet (S4 creates all five as drafts)
+      title: filled,                           // h1 (legacy .project-hero h1)
+      seoTitle: filled,                        // <title> = `${seoTitle} | Anting Yu`
+      label: filled,                           // legacy .project-hero-label
+      summary: filled,                         // legacy .project-hero-desc
+      hero: z.object({ src: image(), alt: filled }),
+      meta: z.array(z.object({ label: filled, value: filled })).length(4),
+      card: z.object({                         // home-page card (D6: exists by construction)
+        order: z.number().int().positive(),
+        industry: filled,
+        title: filled,
+        blurb: filled,
+        image: z.object({ src: image(), alt: filled }),
+        metrics: z.array(metric).max(3).default([]),
+      }),
+    }),
+});
+
+export const collections = { caseStudies };
