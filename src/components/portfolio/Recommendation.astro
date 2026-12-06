@@ -1,0 +1,16 @@
+---
+import { Card } from '@/components/ui/card';
+
+interface Props {
+  quote?: string;
+  name: string;
+  role: string;
+}
+
+const { quote, name, role } = Astro.props;
+---
+
+<Card className="rounded-xl p-6 gap-6">
+  {quote && <blockquote class="text-base">{quote}</blockquote>}
+  <div><div class="font-semibold">{name}</div><div class="label-mono text-meta">{role}</div></div>
+</Card>
