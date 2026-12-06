@@ -15,6 +15,7 @@ const crumbLink = 'inline-flex min-h-11 min-w-11 items-center justify-center hov
 ---
 
 <div class="mx-auto w-full max-w-page px-6 md:px-8 pt-12 pb-16">
+  <div class="flex flex-col gap-6">
   <nav aria-label="Breadcrumb">
     <ol class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
       <li><a href="/" class={crumbLink}>Home</a></li>
@@ -27,5 +28,6 @@ const crumbLink = 'inline-flex min-h-11 min-w-11 items-center justify-center hov
   <Badge variant="mono">{label}</Badge>
   <h1 class="text-4xl md:text-5xl font-semibold tracking-tight">{title}</h1>
   <p class="max-w-prose text-lg text-muted-foreground">{summary}</p>
+  </div>
   <Image src={hero.src} alt={hero.alt} class="mt-12 w-full rounded-xl border border-border" widths={widths.length ? widths : [hero.src.width]} sizes="(min-width: 1200px) 1136px, 100vw" loading="eager" fetchpriority="high" />
 </div>
