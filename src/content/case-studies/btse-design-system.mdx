@@ -1,5 +1,5 @@
 ---
-draft: true
+draft: false
 title: "Design System - BTSE"
 seoTitle: "Design System - BTSE"
 label: "BTSE Crypto Exchange"
@@ -25,3 +25,82 @@ card:
     src: "../../assets/images/design-system.png"
     alt: "Design System"
 ---
+import ProcessStep from '../../components/portfolio/ProcessStep.astro';
+import ProjectImage from '../../components/portfolio/ProjectImage.astro';
+import Section from '../../components/portfolio/Section.astro';
+import Subheading from '../../components/portfolio/Subheading.astro';
+import centralizedLibrary from '../../assets/images/centralized-design-library.png';
+import componentBased from '../../assets/images/component-based-design.png';
+import semanticTokens from '../../assets/images/semantic-design-tokens.png';
+import finalDesign from '../../assets/images/design-system-final-design.png';
+
+{/* Overview */}
+<Section title="Overview">
+
+With an increasing workload and a larger team, maintaining consistency and aligning design with front-end implementation has become challenging. To mitigate rework and boost efficiency, we are initiating Design System and Design Tokens to streamline communication between designers and developers, thereby enhancing scalability.
+
+</Section>
+
+{/* Role */}
+<Section title="My Role">
+
+<Subheading>Lead Product Designer</Subheading>
+
+- Collaborated with Product Designers, Front-end Developers, and Product Managers
+- Led the effort to define design principles, patterns, and components
+- Coordinated with stakeholders to align the Design System with business objectives
+
+</Section>
+
+{/* Challenge */}
+<Section title="Challenges">
+
+- Creating a comprehensive Design System that could accommodate the diverse needs of different teams while maintaining consistency across the platform.
+- Ensuring that the Design System was flexible enough to adapt to future product expansions and evolving user needs.
+- Bridging the gap between design and development teams to ensure the Design System was effectively implemented and adopted.
+
+</Section>
+
+{/* Summary */}
+<Section title="Summary">
+
+The Design System for our cryptocurrency exchange was developed to ensure consistency, scalability, and efficiency across the platform. We created a centralized design library, implemented a component-based design approach, and established Design Tokens using Figma. These solutions not only support our white-label and localization needs but also align design and development, reducing discrepancies and improving workflow.
+
+</Section>
+
+{/* Goals & Problems */}
+<Section title="Goals & Problems">
+
+<ProcessStep n="01" title="Optimize Consistency and Design Efficiency">As the company expanded and design teams became divided by Squads, inconsistencies in design emerged across the platform. To address this, the goal is to establish a unified Design System that ensures consistent design language and improves efficiency across all teams.</ProcessStep>
+
+<ProcessStep n="02" title="Build a Flexible and Scalable Design System">BTSE's offering of white-label services requires a Design System that is both flexible and scalable. The goal is to ensure that new features can be quickly applied across BTSE and various white-label exchanges, regardless of their individual themes.</ProcessStep>
+
+<ProcessStep n="03" title="Reduce Gaps Between Design and Development">Establish clear communication channels and shared resources between design and development to minimize discrepancies during implementation.</ProcessStep>
+
+</Section>
+
+{/* Solutions */}
+<Section title="Solutions">
+
+<ProcessStep n="01" title="Centralized Design Library">To address the needs of white-label services and future localization, we developed a scalable design architecture inspired by Spotify's structure. This centralized design library allows us to efficiently manage and deploy design elements across multiple platforms, ensuring consistency and adaptability as we expand.</ProcessStep>
+
+<ProjectImage src={centralizedLibrary} alt="Centralized Design Library" />
+
+<ProcessStep n="02" title="Component-Based Design">Inspired from Uber Base and Material Design, we organized our components into easily searchable and modifiable categories. This component-based approach ensures that designers and developers can quickly find and update components, improving both efficiency and consistency across the platform.</ProcessStep>
+
+<ProjectImage src={componentBased} alt="Component-Based Design" />
+
+<ProcessStep n="03" title="Semantic Design Tokens">Utilizing Figma's Variable functionality, we established a semantic Design Token system that aligns with front-end variables. This integration ensures that design specifications are consistently translated into code, reducing discrepancies between design and development and streamlining the implementation process.</ProcessStep>
+
+<ProjectImage src={semanticTokens} alt="Semantic Design Tokens" />
+
+<ProcessStep n="04" title="Collaboration Tools">Implemented shared documentation and collaboration workflows to ensure seamless handoff between design and development teams.</ProcessStep>
+
+</Section>
+
+{/* Final Design */}
+<Section title="Final Design">
+
+<ProjectImage src={finalDesign} alt="Design System Final Design" />
+
+</Section>
