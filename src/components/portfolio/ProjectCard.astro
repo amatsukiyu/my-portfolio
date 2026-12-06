@@ -17,7 +17,7 @@ const wrapperClass = href
 ---
 
 <Wrapper href={href ?? undefined} class={wrapperClass}>
-  <Card className="h-full rounded-xl overflow-hidden gap-0 p-0 transition-colors group-hover:border-foreground/20">
+  <Card className="h-full rounded-xl overflow-hidden gap-0 p-0 transition-colors group-hover:ring-foreground/20">
     <Image src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover" widths={[400, 800, 1120]} sizes="(min-width: 768px) 560px, 100vw" />
     <div class="flex flex-col gap-3 p-6">
       <Badge variant="mono">{card.industry}</Badge>
