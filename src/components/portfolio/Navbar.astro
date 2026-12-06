@@ -1,0 +1,27 @@
+---
+import DesktopNav from './DesktopNav';
+import MobileNav, { type NavLink } from './MobileNav';
+import ThemeToggle from './ThemeToggle.astro';
+
+const siteName = 'ANTING YU';
+
+// "/contact.html" -> "/contact"; "/", "/index.html" -> "/"
+const page = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/\/$/, '') || '/';
+
+const links: NavLink[] = [
+  { href: '/', label: 'Home', active: page === '/' },
+  { href: '/#case-studies', label: 'Case studies', active: false },
+  { href: '/contact.html', label: 'Contact', active: page === '/contact' },
+];
+---
+
+<header class="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur">
+  <div class="mx-auto w-full max-w-page px-6 md:px-8 flex h-16 items-center justify-between">
+    <a href="/" class="inline-flex min-h-11 items-center text-sm font-semibold tracking-tight">{siteName}</a>
+    <div class="flex items-center gap-2">
+      <div class="hidden md:block"><DesktopNav links={links} /></div>
+      <ThemeToggle />
+      <div class="md:hidden"><MobileNav client:load siteName={siteName} links={links} /></div>
+    </div>
+  </div>
+</header>

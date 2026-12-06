@@ -1,0 +1,17 @@
+---
+import { buttonVariants } from '@/components/ui/button';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Contact | Anting Yu">
+  <section class="py-24 md:py-32">
+    <div class="mx-auto w-full max-w-page px-6 md:px-8">
+      <h1 class="text-4xl md:text-5xl font-semibold tracking-tight">Let's Work Together!</h1>
+      <p class="mt-6 max-w-prose text-lg text-muted-foreground">Reach out and let's chat about your next project.</p>
+      <div class="mt-8 flex flex-wrap gap-4">
+        <a href="https://www.linkedin.com/in/an-ting-yu-09b14a159/" target="_blank" rel="noopener" class={buttonVariants()}>LinkedIn</a>
+        <a href="mailto:hello@antingyu.com" class={buttonVariants({ variant: 'outline' })}>Email</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

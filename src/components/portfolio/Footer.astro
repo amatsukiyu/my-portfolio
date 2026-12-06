@@ -1,0 +1,29 @@
+---
+import Marquee from './Marquee.astro';
+
+// Copied verbatim from legacy partials/footer-marquee.html (unique phrases, in order) and partials/footer.html.
+const phrases = ['Elevate Your Experience.', 'Get Started Now.'];
+
+const links = [
+  { href: '/index.html', label: 'Home' },
+  { href: '/contact.html', label: 'Contact' },
+  { href: 'https://www.linkedin.com/in/an-ting-yu-09b14a159/', label: 'LinkedIn', external: true },
+];
+---
+
+<footer class="border-t border-border">
+  <Marquee items={phrases} />
+  <div class="mx-auto w-full max-w-page px-6 md:px-8 flex flex-col gap-6 py-12 md:flex-row md:items-center md:justify-between">
+    <div class="flex flex-wrap gap-6">
+      {links.map((link) => (
+        <a
+          href={link.href}
+          target={link.external ? '_blank' : undefined}
+          rel={link.external ? 'noopener' : undefined}
+          class="inline-flex min-h-11 min-w-11 items-center justify-center text-sm text-muted-foreground hover:text-foreground"
+        >{link.label}</a>
+      ))}
+    </div>
+    <small class="text-sm text-muted-foreground">&copy; 2024 by Anting Yu</small>
+  </div>
+</footer>

@@ -1,0 +1,22 @@
+---
+import { Badge } from '@/components/ui/badge';
+
+interface Props {
+  items: string[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="overflow-hidden py-6">
+  <div class="flex w-max animate-marquee motion-reduce:w-auto motion-reduce:flex-wrap motion-reduce:animate-none">
+    {items.map((item) => (
+      <span class="mr-4"><Badge variant="outline">{item}</Badge></span>
+    ))}
+    <div aria-hidden="true" class="flex motion-reduce:hidden">
+      {items.map((item) => (
+        <span class="mr-4"><Badge variant="outline">{item}</Badge></span>
+      ))}
+    </div>
+  </div>
+</div>
