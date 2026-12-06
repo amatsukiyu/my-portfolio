@@ -1,0 +1,88 @@
+/* Design tokens (D15/D16). Tier 1 = primitives, tier 2 = semantic (shadcn-compatible).
+   Components use tier 2 only. Protected file (HX-05 before merge). */
+:root {
+  /* tier 1 — neutral scale */
+  --neutral-0: #FFFFFF;
+  --neutral-25: #FAFAFA;
+  --neutral-50: #F5F5F5;
+  --neutral-75: #F4F4F5;
+  --neutral-100: #E5E5E5;
+  --neutral-200: #D4D4D8;
+  --neutral-400: #A1A1AA;
+  --neutral-500: #71717A;
+  --neutral-550: #6E6E77;   /* AA fix: #71717A on --muted #F4F4F5 = 4.40:1 (fails 4.5); #6E6E77 = 4.59:1 */
+  --neutral-600: #52525B;
+  --neutral-800: #2E2E2E;
+  --neutral-850: #1F1F1F;
+  --neutral-900: #161616;
+  --neutral-925: #111111;
+  --neutral-950: #0A0A0A;
+  /* tier 1 — lime */
+  --lime-400: #C8FF00;
+  --lime-800: #4D6B00;
+  /* tier 1 — status */
+  --green-50: #F0FDF4;  --green-400: #4ADE80; --green-700: #15803D; --green-950: #052E16;
+  --amber-50: #FFFBEB;  --amber-400: #FBBF24; --amber-700: #B45309; --amber-950: #451A03;
+  --blue-50: #EFF6FF;   --blue-400: #60A5FA;  --blue-700: #1D4ED8;  --blue-950: #172554;
+  --red-50: #FEF2F2;    --red-400: #F87171;   --red-700: #B91C1C;   --red-950: #450A0A;
+
+  /* tier 2 — light */
+  --background: var(--neutral-25);
+  --foreground: var(--neutral-950);
+  --card: var(--neutral-0);
+  --card-foreground: var(--neutral-950);
+  --popover: var(--neutral-0);
+  --popover-foreground: var(--neutral-950);
+  --primary: var(--neutral-950);
+  --primary-foreground: var(--neutral-25);
+  --secondary: var(--neutral-75);
+  --secondary-foreground: var(--neutral-950);
+  --muted: var(--neutral-75);
+  --muted-foreground: var(--neutral-550);  /* spec #71717A, adjusted for AA on --muted */
+  --accent: var(--neutral-75);            /* shadcn hover surface — never lime */
+  --accent-foreground: var(--neutral-950);
+  --border: var(--neutral-100);
+  --input: var(--neutral-100);
+  --ring: var(--neutral-950);
+  --brand: var(--lime-400);               /* fills, dots, underlines only */
+  --brand-text: var(--lime-800);          /* green text */
+  --success: var(--green-700); --success-foreground: var(--neutral-0); --success-subtle: var(--green-50);
+  --warning: var(--amber-700); --warning-foreground: var(--neutral-0); --warning-subtle: var(--amber-50);
+  --info: var(--blue-700);     --info-foreground: var(--neutral-0);    --info-subtle: var(--blue-50);
+  --danger: var(--red-700);    --danger-foreground: var(--neutral-0);  --danger-subtle: var(--red-50);
+  --destructive: var(--danger);
+  --meta: var(--neutral-600);
+  --code-bg: var(--neutral-75);
+  --kbd-border: var(--neutral-200);
+  --radius: 8px;
+}
+
+.dark {
+  --background: var(--neutral-950);
+  --foreground: var(--neutral-50);
+  --card: var(--neutral-925);
+  --card-foreground: var(--neutral-50);
+  --popover: var(--neutral-925);
+  --popover-foreground: var(--neutral-50);
+  --primary: var(--lime-400);
+  --primary-foreground: var(--neutral-950);
+  --secondary: var(--neutral-900);
+  --secondary-foreground: var(--neutral-50);
+  --muted: var(--neutral-900);
+  --muted-foreground: var(--neutral-400);
+  --accent: var(--neutral-900);
+  --accent-foreground: var(--neutral-50);
+  --border: var(--neutral-850);
+  --input: var(--neutral-850);
+  --ring: var(--lime-400);
+  --brand: var(--lime-400);
+  --brand-text: var(--lime-400);
+  --success: var(--green-400); --success-foreground: var(--neutral-950); --success-subtle: var(--green-950);
+  --warning: var(--amber-400); --warning-foreground: var(--neutral-950); --warning-subtle: var(--amber-950);
+  --info: var(--blue-400);     --info-foreground: var(--neutral-950);    --info-subtle: var(--blue-950);
+  --danger: var(--red-400);    --danger-foreground: var(--neutral-950);  --danger-subtle: var(--red-950);
+  --destructive: var(--danger);
+  --meta: var(--neutral-400);
+  --code-bg: var(--neutral-900);
+  --kbd-border: var(--neutral-800);
+}
