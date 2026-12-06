@@ -22,3 +22,9 @@ __pycache__/
 
 # Local archive of old copies and backups
 _archive/
+
+# Astro build artefacts (migration, D15)
+node_modules/
+dist/
+.astro/
+.vercel/
