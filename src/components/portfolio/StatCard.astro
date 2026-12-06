@@ -1,0 +1,15 @@
+---
+import { Card } from '@/components/ui/card';
+
+interface Props {
+  value: string;
+  label: string;
+}
+
+const { value, label } = Astro.props;
+---
+
+<Card className="rounded-xl p-6 gap-2">
+  <div class="text-4xl font-semibold tracking-tight">{value}</div>
+  <div class="text-sm text-muted-foreground">{label}</div>
+</Card>

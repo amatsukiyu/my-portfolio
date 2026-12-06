@@ -1,0 +1,20 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Separator } from '@/components/ui/separator';
+
+interface Props {
+  items: CollectionEntry<'caseStudies'>['data']['meta'];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="mx-auto w-full max-w-page px-6 md:px-8">
+  <Separator />
+  <dl class="grid grid-cols-2 gap-6 py-8 md:grid-cols-4">
+    {items.map((item) => (
+      <div><dt class="label-mono text-meta">{item.label}</dt><dd class="mt-2 text-base">{item.value}</dd></div>
+    ))}
+  </dl>
+  <Separator />
+</div>

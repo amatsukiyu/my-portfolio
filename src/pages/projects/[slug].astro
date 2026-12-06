@@ -1,7 +1,29 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import CaseStudyLayout from '../../layouts/CaseStudyLayout.astro';
+import List from '../../components/portfolio/List.astro';
+import P from '../../components/portfolio/P.astro';
 
 export async function getStaticPaths() {
-  return [];
+  // All entries (drafts included) in home-card order; only non-drafts get a page.
+  const entries = (await getCollection('caseStudies')).sort((a, b) => a.data.card.order - b.data.card.order);
+  const built = entries.filter((entry) => !entry.data.draft);
+  return built.map((entry, i) => ({
+    params: { slug: entry.id },
+    // Next built case study in that order, wrapping around; none when this is the only one.
+    props: { entry, next: built.length > 1 ? built[(i + 1) % built.length] : null },
+  }));
 }
+
+interface Props {
+  entry: CollectionEntry<'caseStudies'>;
+  next: CollectionEntry<'caseStudies'> | null;
+}
+
+const { entry, next } = Astro.props;
+const { Content } = await render(entry);
 ---
+
+<CaseStudyLayout entry={entry} next={next}>
+  <Content components={{ p: P, ul: List }} />
+</CaseStudyLayout>

@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import CaseHero from '../components/portfolio/CaseHero.astro';
+import FooterCta from '../components/portfolio/FooterCta.astro';
+import MetaStrip from '../components/portfolio/MetaStrip.astro';
+import NextCase from '../components/portfolio/NextCase.astro';
+
+interface Props {
+  entry: CollectionEntry<'caseStudies'>;
+  next: CollectionEntry<'caseStudies'> | null;
+}
+
+const { entry, next } = Astro.props;
+---
+
+<BaseLayout title={entry.data.seoTitle + ' | Anting Yu'}>
+  <CaseHero entry={entry} />
+  <MetaStrip items={entry.data.meta} />
+  <slot />
+  <NextCase next={next} />
+  <FooterCta heading="Thanks for the visit." text="Reach out and let's chat." buttonLabel="Get In Touch" />
+</BaseLayout>

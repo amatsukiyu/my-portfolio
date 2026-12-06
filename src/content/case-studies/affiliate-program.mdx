@@ -1,5 +1,5 @@
 ---
-draft: true
+draft: false
 title: "Affiliate Program - BTSE"
 seoTitle: "Affiliate Program - BTSE"
 label: "BTSE Crypto Exchange"
@@ -25,3 +25,73 @@ card:
     src: "../../assets/images/affiliate-program.png"
     alt: "Affiliate Program"
 ---
+import CardGrid from '../../components/portfolio/CardGrid.astro';
+import InfoCard from '../../components/portfolio/InfoCard.astro';
+import ProcessStep from '../../components/portfolio/ProcessStep.astro';
+import ProjectImage from '../../components/portfolio/ProjectImage.astro';
+import Section from '../../components/portfolio/Section.astro';
+import finalDesign1 from '../../assets/images/affiliate-program-final-design-1.png';
+import finalDesign2 from '../../assets/images/affiliate-program-final-design-2.png';
+
+{/* Overview */}
+<Section title="Overview">
+
+BTSE is a crypto exchange focused on the Southeast Asian and Korean markets. As the product entered a growth phase, we identified KOLs as a key driver for user acquisition. Inspired by Bitget's success with Copy Trading and Affiliate Programs, we initiated the development of a comprehensive affiliate system and dashboard to accelerate growth via influencer partnerships.
+
+</Section>
+
+{/* Role */}
+<Section title="My Role">
+
+<ProcessStep n="01" title="Modular Design Strategy">Structured dashboard components based on real user scenarios (e.g., real-time earnings, referral tracking, link management, downline upgrades).</ProcessStep>
+
+<ProcessStep n="02" title="Cross-functional Collaboration">Worked closely with PM on competitive analysis and feature prioritization. Coordinated with KOL Managers to understand field-level feedback and align information visibility.</ProcessStep>
+
+<ProcessStep n="03" title="Regulatory-aware Design">Implemented flexible control for different region-specific restrictions (e.g., referral hierarchy limits).</ProcessStep>
+
+<ProcessStep n="04" title="Iterative Improvements">Based on real usage, introduced custom link generation and performance segmentation to support KOL operations.</ProcessStep>
+
+</Section>
+
+{/* Challenge */}
+<Section title="Challenges">
+
+- Deliver a usable MVP within 2 months.
+- Design for cross-regional regulatory differences (e.g., Chinese law prohibits more than 3 referral tiers).
+- Balance transparency for KOLs with user data privacy and compliance.
+- Resolve conflicts between KOL expectations and platform limitations.
+
+</Section>
+
+{/* Summary */}
+<Section title="Summary">
+
+- Successfully launched MVP in 3 months for KOL trial.
+- Significant growth in new signups and deposits, according to internal reporting.
+- Positive feedback led to expansion into new markets, including Japan.
+
+</Section>
+
+{/* Final Design */}
+<Section title="Final Design">
+
+<ProjectImage src={finalDesign1} alt="Affiliate Program Final Design 1" />
+
+<ProjectImage src={finalDesign2} alt="Affiliate Program Final Design 2" />
+
+</Section>
+
+{/* Retro */}
+<Section title="Retrospective">
+
+<CardGrid>
+
+<InfoCard full>
+
+This project reinforced my belief that designers are not just interface creators — we are **orchestrators of clarity and enablers of action**. By digging into real needs, facilitating compromises, and balancing risk with value, we delivered a solution that aligned both user intent and business reality.
+
+</InfoCard>
+
+</CardGrid>
+
+</Section>
