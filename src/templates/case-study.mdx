@@ -2,7 +2,8 @@
 # CASE STUDY TEMPLATE — copy this file to src/content/case-studies/<kebab-case-name>.mdx
 # Rules:
 # - Replace every {{SLOT}} placeholder. The build fails while any slot remains in the frontmatter
-#   or in body text; slots inside component attributes are caught by check_site.py (CHECK1).
+#   or in body text. Slots inside component attributes are not caught by the build, so search
+#   the file for "{{" before publishing.
 # - Image paths are relative to the MDX file: ../../assets/images/<file>
 # - Sections marked OPTIONAL may be deleted whole if the project has no content for them.
 title: "{{PROJECT_TITLE}}"

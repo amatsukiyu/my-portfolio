@@ -1,0 +1,127 @@
+---
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/portfolio/Section.astro';
+import Subheading from '../components/portfolio/Subheading.astro';
+import SystemTabsDemo from '../components/portfolio/SystemTabsDemo';
+import SystemTooltipDemo from '../components/portfolio/SystemTooltipDemo';
+import { colors, spacing, typeScale } from '../data/system';
+
+const sample = 'The quick brown fox jumps over the lazy dog';
+---
+
+<BaseLayout title="Design system | Anting Yu">
+  <section class="py-24 md:py-32">
+    <div class="mx-auto w-full max-w-page px-6 md:px-8">
+      <h1 class="text-4xl md:text-5xl font-semibold tracking-tight">Design system</h1>
+      <p class="mt-6 max-w-prose text-lg text-muted-foreground">The tokens, type scale, spacing, radius and components this site is built from.</p>
+    </div>
+  </section>
+
+  <Section title="Colour" id="colour">
+    <p class="max-w-prose text-base text-muted-foreground">Tier-2 semantic tokens. Components use only these; each maps to a tier-1 primitive in light and dark mode.</p>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {colors.map((token) => (
+        <Card className="rounded-xl p-6 gap-3">
+          <div aria-hidden="true" class:list={['size-12 rounded-lg border', token.cls]}></div>
+          <span class="label-mono text-foreground">{token.name}</span>
+          <div class="flex flex-col gap-1 text-sm text-muted-foreground">
+            <span>Light {token.light}</span>
+            <span>Dark {token.dark}</span>
+          </div>
+        </Card>
+      ))}
+    </div>
+  </Section>
+
+  <Section title="Type" id="type">
+    <p class="max-w-prose text-base text-muted-foreground">Geist Sans and Geist Mono. Nine sizes; Tailwind's default sizes are removed.</p>
+    {typeScale.map((step) => (
+      <div class="flex flex-col gap-2 border-t border-border pt-6">
+        <span class="label-mono text-meta">{step.name} · {step.px}px</span>
+        <div class={step.cls}>{sample}</div>
+      </div>
+    ))}
+  </Section>
+
+  <Section title="Spacing" id="spacing">
+    <p class="max-w-prose text-base text-muted-foreground">Ten steps on a 4px base.</p>
+    <div class="flex flex-col gap-3">
+      {spacing.map((step) => (
+        <div class="flex items-center gap-4">
+          <span class="label-mono text-meta w-24 shrink-0">{step.unit} · {step.px}px</span>
+          <div aria-hidden="true" class:list={['h-4 bg-foreground', step.cls]}></div>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <Section title="Radius" id="radius">
+    <div class="flex flex-wrap items-end gap-8">
+      <div class="flex flex-col gap-2">
+        <div aria-hidden="true" class="size-24 rounded-lg border border-border bg-muted"></div>
+        <span class="label-mono text-meta">rounded-lg · 8px</span>
+      </div>
+      <div class="flex flex-col gap-2">
+        <div aria-hidden="true" class="size-24 rounded-xl border border-border bg-muted"></div>
+        <span class="label-mono text-meta">rounded-xl · 12px</span>
+      </div>
+      <div class="flex flex-col items-start gap-2">
+        <Badge variant="outline">Badge</Badge>
+        <span class="label-mono text-meta">rounded-full · Badge only</span>
+      </div>
+    </div>
+  </Section>
+
+  <Section title="Components" id="components">
+    <div class="flex flex-col gap-4">
+      <Subheading>Badge</Subheading>
+      <div class="flex flex-wrap items-center gap-3">
+        <Badge variant="outline">Outline</Badge>
+        <Badge variant="secondary">Secondary</Badge>
+        <Badge variant="mono">Mono</Badge>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <Subheading>Button</Subheading>
+      <div class="flex flex-wrap items-center gap-3">
+        <Button type="button">Default</Button>
+        <Button type="button" variant="outline">Outline</Button>
+        <Button type="button" variant="ghost">Ghost</Button>
+        <Button type="button" variant="link">Link</Button>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <Subheading>Card</Subheading>
+      <Card className="rounded-xl p-6 gap-2">
+        <span class="text-lg font-semibold">Card title</span>
+        <span class="text-base text-muted-foreground">{sample}</span>
+      </Card>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <Subheading>Separator</Subheading>
+      <Separator />
+    </div>
+
+    <div class="flex flex-col items-start gap-4">
+      <Subheading>Tooltip</Subheading>
+      <SystemTooltipDemo client:load />
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <Subheading>Tabs</Subheading>
+      <SystemTabsDemo client:load />
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <Subheading>Theme toggle</Subheading>
+      <p class="max-w-prose text-base text-muted-foreground">The toggle in the navbar follows the system colour scheme until light or dark is chosen, then remembers the choice.</p>
+    </div>
+  </Section>
+</BaseLayout>
