@@ -1,0 +1,134 @@
+---
+# CASE STUDY TEMPLATE — copy this file to src/content/case-studies/<kebab-case-name>.mdx
+# Rules:
+# - Replace every {{SLOT}} placeholder. The build fails while any slot remains in the frontmatter
+#   or in body text; slots inside component attributes are caught by check_site.py (CHECK1).
+# - Image paths are relative to the MDX file: ../../assets/images/<file>
+# - Sections marked OPTIONAL may be deleted whole if the project has no content for them.
+title: "{{PROJECT_TITLE}}"
+seoTitle: "{{PROJECT_TITLE}} - {{COMPANY}}"
+label: "{{COMPANY_AND_INDUSTRY}}"
+summary: "{{ONE_SENTENCE_SUMMARY_WITH_OUTCOME — e.g. \"Designing a rewards engine that drove 2,000+ registrations and increased user retention by 17%.\"}}"
+hero:
+  src: "{{HERO_IMAGE}}"
+  alt: "{{PROJECT_TITLE}} Hero"
+meta:
+  - label: "Role"
+    value: "{{ROLE — e.g. Lead Product Designer}}"
+  - label: "Team"
+    value: "{{TEAM — e.g. 2 PMs, 8 Engineers, QA}}"
+  - label: "Timeline"
+    value: "{{TIMELINE — e.g. 3 months, 2023 Q2-Q3}}"
+  - label: "Scope"
+    value: "{{SCOPE — e.g. User Research, UX/UI Design, Usability Testing}}"
+card:
+  order: "{{CARD_ORDER — next free integer}}"
+  industry: "{{CARD_INDUSTRY}}"
+  title: "{{CARD_TITLE}}"
+  blurb: "{{CARD_BLURB — one sentence}}"
+  image:
+    src: "{{CARD_IMAGE}}"
+    alt: "{{CARD_IMAGE_ALT}}"
+  metrics:
+    - value: "{{METRIC_VALUE — e.g. +17%}}"
+      label: "{{METRIC_LABEL — e.g. Increase in User Retention (7-day)}}"
+---
+import CardGrid from '../../components/portfolio/CardGrid.astro';
+import InfoCard from '../../components/portfolio/InfoCard.astro';
+import ProcessStep from '../../components/portfolio/ProcessStep.astro';
+import ProjectImage from '../../components/portfolio/ProjectImage.astro';
+import Section from '../../components/portfolio/Section.astro';
+import StatCard from '../../components/portfolio/StatCard.astro';
+import StatGrid from '../../components/portfolio/StatGrid.astro';
+import researchImage from '../../assets/images/{{RESEARCH_IMAGE}}';
+import processImage from '../../assets/images/{{PROCESS_IMAGE}}';
+import finalImage1 from '../../assets/images/{{FINAL_IMAGE_1}}';
+
+{/* Context */}
+<Section title="Context">
+
+{{BUSINESS_CONTEXT — why the company invested in this. Market pressure, strategy, user pain.}}
+
+{{YOUR_MANDATE — what you were asked to do and the boundaries of your ownership.}}
+
+</Section>
+
+{/* Problem */}
+<Section title="Defining the Problem">
+
+{{PROBLEM_FRAMING — the core question, in bold: <strong>who are we designing for and what must change?</strong>}}
+
+{{RESEARCH_OR_EVIDENCE — how you validated the problem: interviews, data, support tickets. Include N (sample sizes).}}
+
+<ProjectImage src={researchImage} alt="{{RESEARCH_IMAGE_ALT}}" />
+
+</Section>
+
+{/* Process */}
+<Section title="Design Process">
+
+{{PROCESS_INTRO — the approach you chose and why.}}
+
+{/* Repeat this ProcessStep for each key decision or workstream (2-4 items). */}
+<ProcessStep n="01" title="{{DECISION_TITLE}}">{{DECISION_BODY — what you decided, the alternative you rejected, and why.}}</ProcessStep>
+
+<ProjectImage src={processImage} alt="{{PROCESS_IMAGE_ALT}}" />
+
+</Section>
+
+{/* Solution */}
+<Section title='{{SOLUTION_HEADING — e.g. "Iterating on the Solution" or "The Solution"}}'>
+
+{{SOLUTION_INTRO — link each design response to the finding that motivated it.}}
+
+{/* Repeat per solution point; format "Finding → Response" works well as the title. */}
+<ProcessStep n="01" title='{{FINDING_TO_RESPONSE — e.g. "Reward Clarity → My Rewards Dashboard"}}'>{{RESPONSE_BODY}}</ProcessStep>
+
+</Section>
+
+{/* Final Design */}
+<Section title="Final Design">
+
+<ProjectImage src={finalImage1} alt="{{FINAL_IMAGE_1_ALT}}" />
+
+{/* For paired images (e.g. two mobile screens) import ImageGrid from '../../components/portfolio/ImageGrid.astro' and use:
+<ImageGrid>
+  <ProjectImage src={a} alt="A" half />
+  <ProjectImage src={b} alt="B" half />
+</ImageGrid>
+*/}
+
+</Section>
+
+{/* Impact */}
+<Section title="Impact">
+
+<StatGrid>
+  {/* Repeat per metric (1-3). Metrics are REQUIRED — interview the user until you have at least one, or a stated reason there are none. */}
+  <StatCard value="{{METRIC_VALUE — e.g. +17%}}" label="{{METRIC_LABEL — e.g. Increase in User Retention (7-day)}}" />
+</StatGrid>
+
+{{QUALITATIVE_IMPACT — what changed for users or the business beyond the numbers.}}
+
+</Section>
+
+{/* Reflection */}
+<Section title="Reflection">
+
+<CardGrid>
+
+<InfoCard title="What Worked">
+
+{{WHAT_WORKED}}
+
+</InfoCard>
+
+<InfoCard title="What I'd Do Differently">
+
+{{WHAT_ID_DO_DIFFERENTLY — must be a real, specific lesson, not a humble-brag.}}
+
+</InfoCard>
+
+</CardGrid>
+
+</Section>
