@@ -1,5 +1,5 @@
 ---
-draft: true
+draft: false
 title: "Rewards Hub"
 seoTitle: "Rewards Hub - BTSE"
 label: "BTSE Crypto Exchange"
@@ -30,3 +30,160 @@ card:
     - value: "2000+"
       label: "Registrations"
 ---
+import CardGrid from '../../components/portfolio/CardGrid.astro';
+import ImageGrid from '../../components/portfolio/ImageGrid.astro';
+import InfoCard from '../../components/portfolio/InfoCard.astro';
+import ProcessStep from '../../components/portfolio/ProcessStep.astro';
+import ProjectImage from '../../components/portfolio/ProjectImage.astro';
+import Section from '../../components/portfolio/Section.astro';
+import StatCard from '../../components/portfolio/StatCard.astro';
+import StatGrid from '../../components/portfolio/StatGrid.astro';
+import Subheading from '../../components/portfolio/Subheading.astro';
+import userSegmentsResearch from '../../assets/images/user-segments-research.png';
+import simplifiedRewardsClaimingProcess from '../../assets/images/simplified-rewards-claiming-process.png';
+import rewardsDashboard from '../../assets/images/rewards-dashboard.png';
+import taskSystem from '../../assets/images/task-system.png';
+import rewardPrograms from '../../assets/images/reward-programs.png';
+import gamificationFeatures from '../../assets/images/gamification-features.png';
+import taskCompletionAnimation from '../../assets/images/task-completion-animation.png';
+import rewardClaimAnimation from '../../assets/images/reward-claim-animation.png';
+import solutionsOverview from '../../assets/images/solutions-overview.png';
+
+{/* Context */}
+<Section title="Context">
+
+BTSE's 2024 strategic priority was user growth. Competitors like Bitget and MEXC were aggressively acquiring users through reward campaigns and sign-up bonuses, and it was working — \{補充：你們觀察到的具體影響，例如 "we noticed a growing number of users mentioning competitor rewards during support interactions" 或留空刪掉這段\}.
+
+Leadership decided to invest in a Rewards Hub: a centralized system where users could complete tasks, earn vouchers, and claim rewards such as tokens, discounts, and trial funds. My role was to lead the end-to-end design — from defining who we were designing for, to shipping the MVP, to iterating based on real user feedback.
+
+</Section>
+
+{/* Problem */}
+<Section title="Defining the Problem">
+
+Before jumping into design, I needed to understand: **who should we target, and what would actually motivate them to sign up and stay?**
+
+<Subheading>User Segmentation Research</Subheading>
+
+I conducted \{補充：研究方法，例如 "user interviews with N participants" 或 "a survey of N users combined with interviews"\} to identify distinct user segments:
+
+- **New to Crypto** — Curious but hesitant, high barrier to entry
+- **General Retail (Coupon Clipper)** — Motivated by rewards and bonuses, open to trying new platforms
+- **General Retail (Trade Focused)** — Cares about trading tools, less swayed by rewards
+- **Experienced Retail** — Loyal to existing platforms, hard to convert
+
+The research revealed that the **General Retail (Coupon Clipper)** segment showed the highest willingness to try a new exchange when incentivized. This became our primary design target.
+
+<ProjectImage src={userSegmentsResearch} alt="User Segments Research" />
+
+{/* {建議補圖：user segment 分析的圖表或 affinity map，如果有的話可以替換上面這張} */}
+
+</Section>
+
+{/* Process */}
+<Section title="Design Process">
+
+<Subheading>MVP: Task System + Gamification</Subheading>
+
+Based on the segmentation insight, I designed the MVP around three core mechanics that would appeal to reward-motivated users:
+
+<ProcessStep n="01" title="Tiered Task System">Different tasks and rewards for users at various levels — ensuring both newcomers and active traders had relevant, achievable goals that encouraged progression.</ProcessStep>
+
+<ProcessStep n="02" title="Gamification Elements">Progress bars, achievement badges, and leaderboards to create a sense of accomplishment and friendly competition, keeping users engaged beyond the initial sign-up bonus.</ProcessStep>
+
+<ProcessStep n="03" title="Flexible Event Tools">A backend system allowing marketing to quickly launch new reward campaigns without engineering support — critical for responding to competitor promotions in a fast-moving market.</ProcessStep>
+
+{/* {建議補圖：MVP 階段的 wireframe 或 early concept，展示最初的設計方向} */}
+
+<Subheading>Usability Testing & Key Findings</Subheading>
+
+After the MVP launched, I ran usability tests with \{補充：人數，例如 "9 participants"\} recruited across the three user segments. Three critical issues emerged:
+
+<ProcessStep n="01" title='"What is BTSE Cash?"'>Users didn't understand what rewards they earned or how to use them. The reward types (tokens, BTSE Cash, trial funds) were confusing without clear explanation.</ProcessStep>
+
+<ProcessStep n="02" title='"Did I finish the task?"'>Users were unsure whether they had completed tasks or received rewards. The feedback loop was too slow — status updates were delayed, leaving users uncertain.</ProcessStep>
+
+<ProcessStep n="03" title='"Where do I go next?"'>The flow between completing a task and finding the next opportunity was unclear. Users got lost after claiming a reward.</ProcessStep>
+
+{/* {建議補圖：usability testing 的筆記、session 截圖、或 finding 整理的圖} */}
+
+</Section>
+
+{/* Solution */}
+<Section title="Iterating on the Solution">
+
+Each usability finding led to a specific design response:
+
+<ProcessStep n="01" title="Reward Clarity → My Rewards Dashboard">Created a personalized dashboard where users could see all their rewards in one place, with clear labels explaining each reward type and how to redeem them. This directly addressed the "What is BTSE Cash?" confusion.</ProcessStep>
+
+{/* {建議補圖：Dashboard 的 before/after 對比，或標注改善點的 UI 截圖} */}
+
+<ProcessStep n="02" title="Delayed Feedback → Instant Rewards Feedback">The original implementation had a noticeable delay between task completion and status updates. I worked closely with engineering to redesign the feedback mechanism — replacing the batch-update approach with real-time status changes, so users immediately saw confirmation when a task was completed and a reward was credited.</ProcessStep>
+
+{/* {建議補圖：即時回饋的 interaction flow 或 micro-interaction 動畫截圖} */}
+
+<ProcessStep n="03" title="Navigation Confusion → Guided Task Flow">Added clear next-step prompts after each task completion, guiding users to related rewards and new tasks. \{補充：具體怎麼做的，例如 "Added a 'Next Task' CTA on the completion screen" 或 "Redesigned the post-task flow to surface related opportunities"\}</ProcessStep>
+
+</Section>
+
+{/* Final Design */}
+<Section title="Final Design">
+
+<Subheading>Simplified Rewards Claiming Process</Subheading>
+
+<ProjectImage src={simplifiedRewardsClaimingProcess} alt="Simplified Rewards Claiming Process" />
+
+<ProjectImage src={rewardsDashboard} alt="Rewards Dashboard" />
+
+<ProjectImage src={taskSystem} alt="Task System" />
+
+<ProjectImage src={rewardPrograms} alt="Reward Programs" />
+
+<ProjectImage src={gamificationFeatures} alt="Gamification Features" />
+
+<Subheading>Gamification Micro Interactions</Subheading>
+
+<ImageGrid>
+  <ProjectImage src={taskCompletionAnimation} alt="Task Completion Animation" half />
+  <ProjectImage src={rewardClaimAnimation} alt="Reward Claim Animation" half />
+</ImageGrid>
+
+<ProjectImage src={solutionsOverview} alt="Solutions Overview" />
+
+</Section>
+
+{/* Impact */}
+<Section title="Impact">
+
+<StatGrid>
+  <StatCard value="+17%" label="Increase in User Retention (7-day)" />
+  <StatCard value="2,000+" label="New Registrations" />
+  {/* {如果有其他數據，例如 task completion rate、DAU 變化等，可以加在這裡} */}
+</StatGrid>
+
+Post-launch user interviews confirmed the strategy was working: many new users specifically cited the Rewards Hub as their reason for signing up for BTSE over competitors.
+
+{/* {補充：如果有具體的用戶引言，可以加一段 blockquote，例如 "I came for the sign-up bonus but stayed because the tasks kept giving me reasons to explore the platform."} */}
+
+</Section>
+
+{/* Reflection */}
+<Section title="Reflection">
+
+<CardGrid>
+
+<InfoCard title="What Worked">
+
+Targeting a specific user segment (General Retail) rather than designing for everyone gave the team a clear focus. The iterative approach — shipping an MVP, testing with real users, then improving — allowed us to catch critical usability issues before they became entrenched.
+
+</InfoCard>
+
+<InfoCard title="What I'd Do Differently">
+
+\{補充你的反思，例如： "I would have pushed for usability testing before the MVP launch, not after. Several issues we found in testing (especially the reward confusion) could have been caught with low-fidelity prototypes, saving engineering effort." 或你自己的真實反思\}
+
+</InfoCard>
+
+</CardGrid>
+
+</Section>
