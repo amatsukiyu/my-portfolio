@@ -1,5 +1,5 @@
 ---
-draft: true
+draft: false
 title: "Elevating the Ease of Understanding of Insurance Product"
 seoTitle: "Elevating Insurance Product Understanding - MY83"
 label: "MY83 - InsurTech"
@@ -25,3 +25,147 @@ card:
     src: "../../assets/images/my83-insurance.jpg"
     alt: "MY83 Insurance"
 ---
+import ProcessStep from '../../components/portfolio/ProcessStep.astro';
+import ProjectImage from '../../components/portfolio/ProjectImage.astro';
+import Section from '../../components/portfolio/Section.astro';
+import StatCard from '../../components/portfolio/StatCard.astro';
+import StatGrid from '../../components/portfolio/StatGrid.astro';
+import Subheading from '../../components/portfolio/Subheading.astro';
+import analyticsData from '../../assets/images/my83-analytics-data.png';
+import userResearch from '../../assets/images/my83-user-research.png';
+import inContentNavigation from '../../assets/images/my83-in-content-navigation.png';
+import keyIndicators from '../../assets/images/my83-key-indicators.png';
+import quoteComparisonCards from '../../assets/images/my83-quote-comparison-cards.png';
+import productPageRedesign from '../../assets/images/my83-product-page-redesign.png';
+import designSystem from '../../assets/images/my83-design-system.png';
+
+{/* Overview */}
+<Section title="Overview">
+
+I led the Product Design — Project management, User research, User experience and Interface — of this project from April 2018 to March 2019. I collaborated with developers and marketing agency.
+
+I conducted the product key metrics building, main features flow redesign, navigation redesign, design system, and SEO. The outcome reflected on the increasing of Leads, MAU, CVR and REV.
+
+Compared to my previous team at UPN, MY83 was a lot smaller and more scrappy. The resource is really limited but we work really close to each other. This startup-like culture was something I greatly valued.
+
+</Section>
+
+{/* Business Context */}
+<Section title="Business Context">
+
+According to MY83 business model, the features for insured are free. We charge from the insurance agents when they request to reach the insureds on the platform. There are about fifteen features on our platform and three different ways to charge which means it's really hard to evaluate which feature is the most potential and useful for user.
+
+<Subheading>High Level Goals</Subheading>
+
+- Increase the MAU and CVR to boost the REV.
+- Find an alternative business model.
+- Enhance the product beyond the competitors' product.
+
+</Section>
+
+{/* Research */}
+<Section title="Research & Analysis">
+
+At first, we didn't have a clear path to follow, so we sorted out the funnels and data to find out: How users come to MY83 website and how they behave in the product.
+
+<StatGrid>
+  <StatCard value="89%" label="Visitors from organic search" />
+  <StatCard value="80%" label="Bounce rate on forum & blog" />
+</StatGrid>
+
+<ProjectImage src={analyticsData} alt="MY83 Analytics Data" />
+
+<Subheading>Key Data Findings</Subheading>
+
+- 89% of visitors come from organic search and land on the forum and blog pages. However, the bounce rate of those pages is up to 80%. It shows there is a gap between visitors and active users.
+- Newborn quote and adult quote funnels create higher value per customer than other funnels.
+- Agents are more willing to accept the requests from newborn quote and adult quote funnels.
+
+To find out the reason for the analytic results and what users think about the site, we did the user interview with both sides of users. We also did the contextual inquiry and usability testing with insureds to help us target the problems.
+
+<ProjectImage src={userResearch} alt="MY83 User Research" />
+
+<Subheading>Insureds Side Findings</Subheading>
+
+**During Insurance Buyer Journey:**
+
+- Don't know how to choose insurance products.
+- Don't know which product is better for them.
+- Feeling exhausted to understand insurance terms and conditions.
+
+**During MY83 Website:**
+
+- Can't find what they want quickly.
+- As the visitors who land on the forum and blog, don't know what is this website for, just get the information and leave.
+
+<Subheading>Agents Side Findings</Subheading>
+
+- Insureds from the newborn quote and adult quote have clear requirements.
+
+</Section>
+
+{/* Design Directions */}
+<Section title="Design Directions">
+
+According to the researches above, we concluded three main directions to work on and matched with the key indicators to measure the results.
+
+<ProcessStep n="01" title="Help users find what they need and access to the main features.">Redesign IA, content pages.</ProcessStep>
+
+<ProcessStep n="02" title="Improve the experience in consideration and decision during the insurance buying process.">Redesign product pages.</ProcessStep>
+
+<ProcessStep n="03" title="Help insureds clarify their need for better understanding by agents." />
+
+</Section>
+
+{/* Solutions */}
+<Section title="Solutions">
+
+<ProcessStep n="01" title="Help Users Find What They Need">
+
+As the site map is the basic structure of the website, we started the improvement from site map and navigation rebuilding.
+
+61% of users land on forum and blog. To transfer every possible lead, we created flexible navigation in forum and blog. We put CTAs in the threads and articles which link to the features of the website.
+
+To make sure the experience of this navigation is appropriate and better to users, we classified the threads and articles by user intentions with keywords and created the appropriate CTAs for them. Different CTAs match different situations and link to main features entrance.
+
+</ProcessStep>
+
+<ProjectImage src={inContentNavigation} alt="MY83 In-Content Navigation" />
+
+<ProcessStep n="02" title="Improve the Experience in Consideration and Decision">
+
+According to the findings from data and feedback from agents, we decided to experiment on the newborn quote and adult quote first.
+
+We interviewed the insureds aged between 22-40 based on our demographics. Found out people start to consider buying insurance in these 3 periods:
+
+- **Fresh Graduate** — age 24-27
+- **Start A Family** — age 28-35
+
+None of them want to spend too much time on insurance but they can't make a decision. They are not sure if those insurance products really meet their needs.
+
+</ProcessStep>
+
+<Subheading>Design Quotes for Life</Subheading>
+
+We collaborated with an insurance consultant to design 3 quotes for adults in different life periods and transform complicated terms into some key indicators.
+
+<ProjectImage src={keyIndicators} alt="MY83 Insurance Key Indicators" />
+
+<Subheading>Measurable Requirements and Quotes</Subheading>
+
+Quantified and visualized the Pros and Cons to help insureds compare different quotes based on their requirements.
+
+<ProjectImage src={quoteComparisonCards} alt="MY83 Quote Comparison Cards" />
+
+<ProjectImage src={productPageRedesign} alt="MY83 Product Page Redesign" />
+
+</Section>
+
+{/* Design System */}
+<Section title="Design System">
+
+To accelerate the communication between designers and developers, I worked with developers to build a design system. I produced a sketch file documenting all elements to keep the designs as consistent and re-usable as possible. This was an important tool for the development team to use and build an understanding of.
+
+<ProjectImage src={designSystem} alt="MY83 Design System" />
+
+</Section>
