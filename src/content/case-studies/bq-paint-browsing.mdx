@@ -1,5 +1,5 @@
 ---
-draft: true
+draft: false
 title: "Enhance Online Paint Browsing Experience - B&Q"
 seoTitle: "Enhance Online Paint Browsing Experience - B&Q"
 label: "Kingfisher - Home Improvement"
@@ -25,3 +25,113 @@ card:
     src: "../../assets/images/b-q-paint-browsing.jpg"
     alt: "B&Q Paint Browsing"
 ---
+import ImageGrid from '../../components/portfolio/ImageGrid.astro';
+import ProcessStep from '../../components/portfolio/ProcessStep.astro';
+import ProjectImage from '../../components/portfolio/ProjectImage.astro';
+import Section from '../../components/portfolio/Section.astro';
+import Subheading from '../../components/portfolio/Subheading.astro';
+import research from '../../assets/images/bq-paint-research.png';
+import desktopDesign from '../../assets/images/bq-paint-desktop-design.png';
+import colourPicker from '../../assets/images/bq-paint-colour-picker.png';
+import mobile from '../../assets/images/bq-paint-mobile.png';
+import fullDesign from '../../assets/images/bq-paint-full-design.png';
+
+{/* Overview */}
+<Section title="Overview">
+
+I led the User Experience and prototyping in the online paint browsing & purchasing journey. I was involved in the project of Kitchen Visualiser, Appointment Booking, Paint Browsing etc. In the Paint Browsing project, I collaborated with service designer and researcher to find out the paint point of purchasing journey and define the proof of value journey for testing.
+
+I shared the finding and defined the initial proof of value paint browsing journey by considering the feasibility, business goals and other constraints with stakeholders.
+
+</Section>
+
+{/* Goals */}
+<Section title="High Level Goals">
+
+<ProcessStep n="01" title="Increase the CVR of add to basket and purchase for paint product." />
+
+<ProcessStep n="02" title="Explore the opportunities in the online paint browsing & purchasing journey." />
+
+<ProcessStep n="03" title="Define the proof of value journey for testing." />
+
+</Section>
+
+{/* Research & Discovery */}
+<Section title="Research & Discovery">
+
+To discover the opportunities in the paint purchasing journey, I collaborated with service designer who held shadowing sessions to define the journey map and opportunities.
+
+<Subheading>Findings From Data and Buyer's Journey Map</Subheading>
+
+- 70% of paint buyers start from browsing journey on B&Q website.
+- People think "Picking a color is the hardest and most important decision!"
+- People are not confident about the paint colour displaying on the screen.
+- It's hard for people to imagine what would a colour be like in their room.
+
+<Subheading>Existing Process Analysis</Subheading>
+
+- Users were left unsure if their choice of colour was the right one.
+- Users were unsatisfied with small selection of shades in the colour chosen and was therefore unsatisfied.
+- Users want to have some samples/test pots before they purchase actual amount of paint.
+
+<ProjectImage src={research} alt="B&Q Research" />
+
+</Section>
+
+{/* HMW */}
+<Section title="How Might We">
+
+- How might we improve the findability of paint colour range for online customers.
+- How might we increase the confidence level while picking paint colours for online customers.
+
+</Section>
+
+{/* Competitors Analysis */}
+<Section title="Competitors Analysis">
+
+Before jumping into the solutions, I collaborated with researcher to conduct the competitors remote usability testing to explore different ideas and learn from them.
+
+- All users could easily choose a colour of preference from the selection.
+- Some users complained about the length of the page.
+- Some users didn't immediately know that in order to get more information about a specific colour, you would need to click on the square of colour.
+- Range of useful features such as 'comparing colours' and 'seeing colours in different rooms' made it easier for users to make a decision.
+- All users said they would write down the colour code, name and/or brand in own notes.
+
+</Section>
+
+{/* Solutions */}
+<Section title="Paint Browsing Proof of Value">
+
+Based on the findings, I grouped the feasible ideas by goals and turned them into full-on solutions journey for proof of value testing. After 4 iterations on the solution prototype with internal members and stakeholders we then defined the final proof of value journey for testing.
+
+<ProcessStep n="01" title="Explore the paint colour range easily">
+
+Build color ranges and shades picker to help customers explore paint color easier.
+
+Build paint featured filter allow customers to have reasonable results to explore from.
+
+</ProcessStep>
+
+<ProcessStep n="02" title="Find the paint colour/product quickly and confidently">
+
+Build color search function allow the customers who already know the color they want find it quickly.
+
+Show the different style room images in a selected paint color to help customer imagine how the colour might look like in a room.
+
+</ProcessStep>
+
+</Section>
+
+{/* Final Design */}
+<Section title="Final Design">
+
+<ProjectImage src={desktopDesign} alt="Paint Browsing Desktop Design" />
+
+<ImageGrid>
+  <ProjectImage src={colourPicker} alt="Paint Browsing Colour Picker" half />
+  <ProjectImage src={mobile} alt="Paint Browsing Mobile" half />
+</ImageGrid>
+
+<ProjectImage src={fullDesign} alt="Paint Browsing Full Design" />
+
+</Section>
