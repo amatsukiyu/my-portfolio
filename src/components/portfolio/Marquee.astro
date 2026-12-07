@@ -3,9 +3,13 @@ import { Badge } from '@/components/ui/badge';
 
 interface Props {
   items: string[];
+  /** Copies per half of the loop. Raise it for short lists so the track always covers the viewport. */
+  repeat?: number;
 }
 
-const { items } = Astro.props;
+const { items, repeat = 1 } = Astro.props;
+const extra = Array.from({ length: repeat - 1 });
+const half = Array.from({ length: repeat });
 ---
 
 <div class="overflow-hidden py-6">
@@ -13,10 +17,19 @@ const { items } = Astro.props;
     {items.map((item) => (
       <span class="mr-4"><Badge variant="outline">{item}</Badge></span>
     ))}
-    <div aria-hidden="true" class="flex motion-reduce:hidden">
-      {items.map((item) => (
-        <span class="mr-4"><Badge variant="outline">{item}</Badge></span>
-      ))}
-    </div>
+    {extra.map(() => (
+      <div aria-hidden="true" class="flex motion-reduce:hidden">
+        {items.map((item) => (
+          <span class="mr-4"><Badge variant="outline">{item}</Badge></span>
+        ))}
+      </div>
+    ))}
+    {half.map(() => (
+      <div aria-hidden="true" class="flex motion-reduce:hidden">
+        {items.map((item) => (
+          <span class="mr-4"><Badge variant="outline">{item}</Badge></span>
+        ))}
+      </div>
+    ))}
   </div>
 </div>
