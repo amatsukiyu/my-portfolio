@@ -8,7 +8,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --text-*: initial;                 /* must stay first: removes Tailwind's default sizes (§1.3-9) */
+  --text-*: initial;                 /* must stay first: removes Tailwind's default sizes */
   --text-xs: 12px;    --text-xs--line-height: 1.5;
   --text-label: 13px; --text-label--line-height: 1.5;
   --text-sm: 14px;    --text-sm--line-height: 1.5;

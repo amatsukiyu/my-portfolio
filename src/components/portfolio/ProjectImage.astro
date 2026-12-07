@@ -10,7 +10,7 @@ interface Props {
 
 const { src, alt, half = false } = Astro.props;
 
-// §6.7: never request a width larger than the source image.
+// Never request a width larger than the source image.
 const widths = (half ? [360, 720] : [480, 960, 1440]).filter((w) => w <= src.width);
 const sizes = half
   ? '(min-width: 1200px) 365px, (min-width: 768px) 33vw, 100vw'

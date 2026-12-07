@@ -9,7 +9,7 @@ interface Props {
 
 const { title, label, summary, hero } = Astro.props.entry.data;
 
-// §6.7: never request a width larger than the source image.
+// Never request a width larger than the source image.
 const widths = [640, 1280, 2240].filter((w) => w <= hero.src.width);
 const crumbLink = 'inline-flex min-h-11 min-w-11 items-center justify-center hover:text-foreground';
 ---
