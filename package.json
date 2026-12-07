@@ -21,6 +21,7 @@
     "astro": "7.4.14",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
+    "lottie-web": "5.13.0",
     "lucide-react": "1.88.0",
     "radix-ui": "1.8.2",
     "react": "19.3.1",

@@ -1,0 +1,20 @@
+---
+// A case-study animation: the generic ui LottiePlayer in ProjectImage's frame (rounded-xl, border, muted fill
+// while loading). Capped at max-w-md (448px) and left-aligned in the body column, so portrait animations
+// don't grow taller than the viewport.
+import LottiePlayer from '../ui/lottie-player.astro';
+
+interface Props {
+  src: string;
+  label: string;
+  width: number;
+  height: number;
+  staticFrame?: number;
+}
+
+const { src, label, width, height, staticFrame } = Astro.props;
+---
+
+<figure class="w-full max-w-md">
+  <LottiePlayer src={src} label={label} width={width} height={height} staticFrame={staticFrame} class="rounded-xl border border-border bg-muted" />
+</figure>

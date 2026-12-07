@@ -1,0 +1,99 @@
+---
+/**
+ * Generic Lottie player (no domain meaning, so it lives in the shared ui layer).
+ * - Reserves the animation's aspect box up front (no layout shift).
+ * - Accessible: role="img" with aria-label; the rendered SVG is decorative inside it.
+ * - Lazy: lottie-web (light build, SVG renderer) and the JSON load only when the box nears the viewport.
+ * - Loops while visible, pauses off-screen.
+ * - prefers-reduced-motion: shows one static frame (`staticFrame`), never autoplays.
+ * The JSON and its image assets must be self-hosted (served from public/).
+ */
+interface Props {
+  src: string; // URL of the Lottie JSON, e.g. /lottie/x/y.json
+  label: string; // accessible name
+  width: number; // composition width (JSON "w"), for the aspect box
+  height: number; // composition height (JSON "h")
+  staticFrame?: number; // frame shown under reduced motion
+  class?: string;
+}
+
+const { src, label, width, height, staticFrame = 0, class: className } = Astro.props;
+---
+
+<div
+  role="img"
+  aria-label={label}
+  data-lottie-player
+  data-src={src}
+  data-static-frame={staticFrame}
+  class:list={['relative block w-full overflow-hidden', className]}
+  style={`aspect-ratio: ${width} / ${height};`}
+>
+</div>
+
+<script>
+  type Lottie = typeof import('lottie-web/build/player/lottie_light').default;
+  type Anim = ReturnType<Lottie['loadAnimation']>;
+  interface State { anim?: Anim; ready: boolean; visible: boolean }
+
+  const els = Array.from(document.querySelectorAll<HTMLElement>('[data-lottie-player]'));
+  if (els.length && 'IntersectionObserver' in window) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const states = new Map<HTMLElement, State>(els.map((el) => [el, { ready: false, visible: false }]));
+    let lib: Promise<Lottie> | undefined;
+    const loadLib = () => (lib ??= import('lottie-web/build/player/lottie_light').then((m) => m.default));
+
+    const apply = (el: HTMLElement, s: State) => {
+      if (!s.anim || !s.ready) return;
+      if (reduce.matches) s.anim.goToAndStop(Number(el.dataset.staticFrame) || 0, true);
+      else if (s.visible) s.anim.play();
+      else s.anim.pause();
+    };
+
+    const init = async (el: HTMLElement, s: State) => {
+      if (s.anim) return;
+      const lottie = await loadLib();
+      if (s.anim) return;
+      s.anim = lottie.loadAnimation({
+        container: el,
+        renderer: 'svg',
+        loop: true,
+        autoplay: false,
+        path: el.dataset.src,
+        rendererSettings: { preserveAspectRatio: 'xMidYMid meet', progressiveLoad: true },
+      });
+      s.anim.addEventListener('DOMLoaded', () => {
+        el.querySelector('svg')?.setAttribute('aria-hidden', 'true');
+        s.ready = true;
+        apply(el, s);
+      });
+    };
+
+    // Start loading a little before the box scrolls in; play/pause on actual visibility.
+    const preload = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const el = e.target as HTMLElement;
+          preload.unobserve(el);
+          init(el, states.get(el)!);
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    const visibility = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const el = e.target as HTMLElement;
+        const s = states.get(el)!;
+        s.visible = e.isIntersecting;
+        if (s.visible) init(el, s);
+        apply(el, s);
+      }
+    });
+    for (const el of els) {
+      preload.observe(el);
+      visibility.observe(el);
+    }
+    reduce.addEventListener('change', () => states.forEach((s, el) => apply(el, s)));
+  }
+</script>

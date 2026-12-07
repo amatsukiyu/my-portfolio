@@ -31,22 +31,19 @@ card:
       label: "Registrations"
 ---
 import CardGrid from '../../components/portfolio/CardGrid.astro';
-import ImageGrid from '../../components/portfolio/ImageGrid.astro';
 import InfoCard from '../../components/portfolio/InfoCard.astro';
 import ProcessStep from '../../components/portfolio/ProcessStep.astro';
+import ProjectAnimation from '../../components/portfolio/ProjectAnimation.astro';
 import ProjectImage from '../../components/portfolio/ProjectImage.astro';
 import Section from '../../components/portfolio/Section.astro';
 import StatCard from '../../components/portfolio/StatCard.astro';
 import StatGrid from '../../components/portfolio/StatGrid.astro';
 import Subheading from '../../components/portfolio/Subheading.astro';
 import userSegmentsResearch from '../../assets/images/user-segments-research.png';
-import simplifiedRewardsClaimingProcess from '../../assets/images/simplified-rewards-claiming-process.png';
 import rewardsDashboard from '../../assets/images/rewards-dashboard.png';
 import taskSystem from '../../assets/images/task-system.png';
 import rewardPrograms from '../../assets/images/reward-programs.png';
 import gamificationFeatures from '../../assets/images/gamification-features.png';
-import taskCompletionAnimation from '../../assets/images/task-completion-animation.png';
-import rewardClaimAnimation from '../../assets/images/reward-claim-animation.png';
 import solutionsOverview from '../../assets/images/solutions-overview.png';
 
 {/* Context */}
@@ -131,7 +128,7 @@ Each usability finding led to a specific design response:
 
 <Subheading>Simplified Rewards Claiming Process</Subheading>
 
-<ProjectImage src={simplifiedRewardsClaimingProcess} alt="Simplified Rewards Claiming Process" />
+<ProjectAnimation src="/lottie/rewards-hub/claiming-process.json" label="Simplified Rewards Claiming Process" width={900} height={1000} staticFrame={850} />
 
 <ProjectImage src={rewardsDashboard} alt="Rewards Dashboard" />
 
@@ -143,10 +140,7 @@ Each usability finding led to a specific design response:
 
 <Subheading>Gamification Micro Interactions</Subheading>
 
-<ImageGrid>
-  <ProjectImage src={taskCompletionAnimation} alt="Task Completion Animation" half />
-  <ProjectImage src={rewardClaimAnimation} alt="Reward Claim Animation" half />
-</ImageGrid>
+<ProjectAnimation src="/lottie/rewards-hub/gamification-micro-interactions.json" label="Gamification Micro Interactions" width={900} height={1000} staticFrame={300} />
 
 <ProjectImage src={solutionsOverview} alt="Solutions Overview" />
 
