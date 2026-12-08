@@ -5,6 +5,7 @@ import CaseHero from '../components/portfolio/CaseHero.astro';
 import FooterCta from '../components/portfolio/FooterCta.astro';
 import MetaStrip from '../components/portfolio/MetaStrip.astro';
 import NextCase from '../components/portfolio/NextCase.astro';
+import { hub as internalTools, hubHref } from '../data/internal-tools';
 
 interface Props {
   entry: CollectionEntry<'caseStudies'>;
@@ -12,12 +13,13 @@ interface Props {
 }
 
 const { entry, next } = Astro.props;
+const hub = entry.data.group === 'internal-tools' ? { href: hubHref, label: `${internalTools.title} overview` } : undefined;
 ---
 
 <BaseLayout title={entry.data.seoTitle + ' | Anting Yu'}>
   <CaseHero entry={entry} />
   <MetaStrip items={entry.data.meta} />
   <slot />
-  <NextCase next={next} />
+  <NextCase next={next} hub={hub} />
   <FooterCta heading="Thanks for the visit." text="Reach out and let's chat." buttonLabel="Get In Touch" />
 </BaseLayout>

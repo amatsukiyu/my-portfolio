@@ -1,0 +1,184 @@
+---
+group: "internal-tools"
+title: "Purchase Approval"
+seoTitle: "Purchase Approval - Internal Tools"
+label: "Internal tools · E-commerce operations"
+summary: "Rebuilding a purchase-order approval system so sales can send up to 10 POs in one go, checked as they import, and approved orders reach logistics within minutes. Live since September 2026."
+hero:
+  src: "../../assets/images/purchase-approval-import-reconciliation.png"
+  alt: "Purchase order form with two POs sent together: one reconciles and can be sent, the other is NT$87.2 off and blocked"
+meta:
+  - label: "Role"
+    value: "Product manager, product designer, front end (built with AI)"
+  - label: "Team"
+    value: "Me + 1 back-end engineer"
+  - label: "Timeline"
+    value: "Jun–Sep 2026 · live 15 Sep 2026"
+  - label: "Scope"
+    value: "Legacy audit, sales research, requirements, prototype, front end, testing, launch"
+card:
+  order: 7
+  industry: "E-commerce operations"
+  title: "Purchase Approval"
+  blurb: "An internal purchase-order system that checks items as sales import them and sends approved orders straight to logistics and the ERP."
+  image:
+    src: "../../assets/images/purchase-approval-card.png"
+    alt: "Purchase order import with on-the-spot reconciliation"
+  metrics:
+    - value: "10"
+      label: "POs sent in one go (was 1)"
+    - value: "2–5 min"
+      label: "Approval to logistics sheet, in tests"
+---
+import BeforeAfter from '../../components/portfolio/BeforeAfter.astro';
+import CardGrid from '../../components/portfolio/CardGrid.astro';
+import InfoCard from '../../components/portfolio/InfoCard.astro';
+import ProcessStep from '../../components/portfolio/ProcessStep.astro';
+import ProjectImage from '../../components/portfolio/ProjectImage.astro';
+import SandboxFrame from '../../components/portfolio/SandboxFrame.astro';
+import Section from '../../components/portfolio/Section.astro';
+import StatCard from '../../components/portfolio/StatCard.astro';
+import StatGrid from '../../components/portfolio/StatGrid.astro';
+import PurchaseImportSandbox from '../../components/demos/PurchaseImportSandbox.tsx';
+import approverQueue from '../../assets/images/purchase-approval-approver-queue.png';
+import receivingList from '../../assets/images/purchase-approval-logistics-receiving-list.png';
+
+export const itemEntryBefore = {
+    label: 'Before',
+    heading: 'Old system (AppSheet + external sheet)',
+    steps: [
+      { text: 'Fill in the PO header in AppSheet.' },
+      { text: 'After submitting, an automation creates an item sheet and emails the link to the applicant.' },
+      { text: 'Open the external sheet and enter the items.', tag: 'One PO split across two places', tone: 'problem' },
+      { text: 'Go back to AppSheet and press "Submit request".' },
+      { text: 'Only after the check script runs do you know if it is right; errors arrive by email and you go back to step 3 and resubmit.', tag: 'Errors arrive by email; back and forth between tools', tone: 'problem' },
+      { text: 'Only when the checks pass is the PO locked and sent to the first approval level.' },
+    ],
+  };
+
+export const itemEntryAfter = {
+    label: 'After',
+    heading: 'New system',
+    steps: [
+      { text: 'Fill in the header in the system, picking the supplier and warehouse from lists.' },
+      { text: 'Paste the link to the sheet you already use and press "Import".' },
+      { text: 'The system reads the items on the spot, runs the checks and shows the reconciliation: green "Matches" or red "Off by NT$N".', tag: 'Errors seen on the spot', tone: 'gain' },
+      { text: 'To change items, edit the sheet and press "Re-import".' },
+      { text: 'Send several POs at once; each goes through approval on its own.', tag: 'Batch sending', tone: 'gain' },
+    ],
+  };
+
+{/* Context */}
+<Section title="Context">
+
+At a Taiwanese e-commerce operations company, the sales department is split into groups by brand. Sales raised about 475 purchase orders (POs) a month on an AppSheet app — 3,325 between January and July 2026.
+
+In that flow one PO lived in three places: the header in AppSheet, the items in a separate spreadsheet the app emailed as a link, and the logistics team's warehouse tabs, filled later by a scheduled script. Checks ran only after submission, and errors came back by email for a resubmit. Sales could send only one PO at a time.
+
+The AppSheet app had become costly to maintain. I led the rebuild as product manager and designer and built the front end with AI, working with one back-end engineer, from June 2026 to launch in September.
+
+</Section>
+
+{/* Problem */}
+<Section title="The Problem">
+
+**How do we let sales fill in a purchase order correctly in one place, and have approved orders reach logistics and the ERP automatically instead of by manual relay?**
+
+I started with the legacy system itself: its rules, its scripts and its order history. Talking with sales — including a workshop I ran with 8 participants — showed that purchasing differs by product category: fashion and FMCG orders carry so many items that they have to be split across several POs. I also met logistics and the receiving team, whose 21-tab master sheet was in full use and would stay.
+
+<BeforeAfter caption="The steps a salesperson takes to create one PO, before and after." before={itemEntryBefore} after={itemEntryAfter} />
+
+</Section>
+
+{/* Key decisions */}
+<Section title="Key Decisions">
+
+<ProcessStep n="01" title="Errors surfaced after submit → Checks at the moment of import">
+
+Sales already work out quantities in their own spreadsheets, so instead of handing them a blank sheet, the system reads a fixed export tab added to that sheet, checks every item on the spot and shows whether the totals reconcile: green "Matches" can be sent, red "Off by NT$N" has to be fixed first.
+
+Items stay read-only on screen and change only by editing the sheet and re-importing. I chose this over editing in the system because the sales sheet deducts in-transit orders from stock automatically, and two editable copies would drift apart and overwrite each other.
+
+</ProcessStep>
+
+<ProcessStep n="02" title="Approval chain hinged on a typed-in field → Route from the team on the PO">
+
+In the old app the approval chain started from a "planner" email that applicants typed in by hand, and in 867 historical POs it named someone other than the applicant.
+
+I moved the starting point to the team selected on the PO and offset it by the applicant's role, while the number of approval levels still follows the amount; before signing off I calculated the cost on those 867 POs and accepted that 153 of them would gain one approval step.
+
+The new rule could let a team manager approve their own PO — something that never happened in 3,127 legacy POs — so, with internal audit's sign-off, the chain now skips the applicant and moves up one level.
+
+</ProcessStep>
+
+<ProcessStep n="03" title="Approved POs waited for a batch script → Write straight to logistics and the ERP">
+
+The plan was to have the new system call the old logistics script, but its code had no write interface, so the system now writes approved POs into a copy of the sheet logistics already uses and splits the items into each warehouse tab.
+
+POs go to the ERP under the same number as in the system, minus the company prefix, because the ERP's number field holds 11 digits and the system's numbers have 14. The ERP offers no way to read goods-receipt status, so instead of assuming that automation, a PO is marked "Arrived" when the receiving team enters the ERP receipt number.
+
+</ProcessStep>
+
+</Section>
+
+<SandboxFrame title="Check items as you import them" instruction="Import both POs. One matches and one is off: fix it in the sheet, re-import, then send and see where each PO goes.">
+  <PurchaseImportSandbox client:visible />
+</SandboxFrame>
+
+{/* Final design */}
+<Section title="Final Design" wide>
+
+<ProjectImage src={approverQueue} wide alt="Approver queue sorted by expected arrival date, with urgent tags and the current step" caption="Approvers see their queue sorted by expected arrival date, so urgent orders rise to the top without a separate pin rule." />
+
+<ProjectImage src={receivingList} wide alt="Logistics receiving list of approved POs with delivery status" caption="Logistics sees approved POs and their delivery status on one page." />
+
+</Section>
+
+{/* Outcome */}
+<Section title="Outcome">
+
+<StatGrid>
+  <StatCard value="10" label="POs sent in one go, up from 1" />
+  <StatCard value="2–5 min" label="From approval to the logistics sheet, in pre-launch and launch-day tests" />
+  <StatCard value="Sep 2026" label="New POs moved to the new system on 15 September" />
+</StatGrid>
+
+Sales now send up to 10 POs in one go — each its own request, approved separately — and can copy an earlier PO for the same supplier and adjust it, instead of starting a new request and item-sheet link for every order.
+
+The generated item sheet and the email-and-resubmit loop are gone, and POs whose totals don't reconcile are stopped before they reach a manager. Approved POs appear in the logistics sheet within minutes, where they used to wait for the next scheduled batch run. At the end of September the business reported the ERP and logistics integration running normally, with no error reports from sales or the receiving team.
+
+We did not measure PO creation or approval times before launch, so I report capacity and tested timings rather than a speed-up.
+
+</Section>
+
+{/* Reflection */}
+<Section title="Reflection">
+
+<CardGrid>
+
+<InfoCard title="What Worked">
+
+Scoping with sales by product category: purchasing looks different in each category, and those conversations are why sales can now send several POs in one go.
+
+Moving data toward a single source of truth: fields that used to come from ERP data copied into a data warehouse on a schedule — and were messy to query — are now fetched from the ERP's API directly, one layer fewer.
+
+</InfoCard>
+
+<InfoCard title="What I'd Do Differently">
+
+I decided the scope too late. I hadn't planned to extend the project to the logistics side, but the engineer built that integration, and logistics ended up with too little time to test it, which caused extra back-and-forth.
+
+I switched to a company-wide open testing period to buy them more time.
+
+</InfoCard>
+
+</CardGrid>
+
+</Section>
+
+{/* AI */}
+<Section title="How I worked with AI">
+
+I built the clickable prototype myself with AI, and then the production front end, also with AI, while the engineer built the back end. The screenshots on this page come from that prototype, with fake data, so details differ slightly from the live system.
+
+</Section>

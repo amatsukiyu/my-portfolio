@@ -5,9 +5,10 @@ import { Card } from '@/components/ui/card';
 
 interface Props {
   next: CollectionEntry<'caseStudies'> | null; // null = the only built case study: link back only
+  hub?: { href: string; label: string };       // grouped pages (D17): link back to their hub
 }
 
-const { next } = Astro.props;
+const { next, hub } = Astro.props;
 ---
 
 <nav aria-label="More case studies" class="mx-auto w-full max-w-page px-6 md:px-8 py-16 flex flex-col items-start gap-6">
@@ -19,5 +20,8 @@ const { next } = Astro.props;
       </Card>
     </a>
   )}
-  <a href="/#case-studies" class={buttonVariants({ variant: 'link', className: 'min-h-11 min-w-11' })}>All case studies</a>
+  <div class="flex flex-wrap gap-4">
+    {hub && <a href={hub.href} class={buttonVariants({ variant: 'outline', className: 'min-h-11 min-w-11' })}>{hub.label}</a>}
+    <a href="/#case-studies" class={buttonVariants({ variant: 'link', className: 'min-h-11 min-w-11' })}>All case studies</a>
+  </div>
 </nav>

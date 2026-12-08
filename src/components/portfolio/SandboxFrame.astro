@@ -1,0 +1,28 @@
+---
+import { Badge } from '@/components/ui/badge';
+import BrandDot from './BrandDot.astro';
+
+// "Try it" block for an embedded interactive sandbox (D17). Full container width so the sandbox
+// can lay out like real product UI; the sandbox itself is a React island from components/demos.
+interface Props {
+  title: string;
+  instruction: string;
+  note?: string;
+}
+
+const { title, instruction, note = 'Sample data. Not the live system.' } = Astro.props;
+---
+
+<section class="py-24 md:py-32 border-t border-border">
+  <div class="mx-auto w-full max-w-page px-6 md:px-8">
+    <div class="flex flex-col items-start gap-4">
+      <Badge variant="outline"><BrandDot />Try it</Badge>
+      <h2 class="text-2xl md:text-4xl font-semibold tracking-tight">{title}</h2>
+      <p class="max-w-prose text-lg text-muted-foreground">{instruction}</p>
+    </div>
+    <div class="mt-12 rounded-xl border border-border bg-muted p-4 md:p-8">
+      <slot />
+    </div>
+    <small class="mt-4 block text-sm text-muted-foreground">{note}</small>
+  </div>
+</section>

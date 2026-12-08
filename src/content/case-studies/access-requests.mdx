@@ -1,0 +1,161 @@
+---
+group: "internal-tools"
+title: "Access Requests"
+seoTitle: "Access Requests - Internal Tools"
+label: "Internal tools · E-commerce operations"
+summary: "Rebuilding the company-wide access-request system so access can be taken back when people move or leave, and cross-team requests reach the manager who should approve them. Live since October 2026."
+hero:
+  src: "../../assets/images/access-requests-supported-team-approver.png"
+  alt: "Confirmation step of an access request: after choosing the team being supported, the approver changes to that team's manager"
+meta:
+  - label: "Role"
+    value: "Product manager, product designer, front end (built with AI)"
+  - label: "Team"
+    value: "Me + 1 back-end engineer"
+  - label: "Timeline"
+    value: "Jul–Oct 2026 · live 28 Oct 2026"
+  - label: "Scope"
+    value: "Legacy audit, requirements, prototype, front end, acceptance testing, cutover"
+card:
+  order: 8
+  industry: "E-commerce operations"
+  title: "Access Requests"
+  blurb: "A company-wide access system that catches departures every morning and sends cross-team requests to the supported team's manager."
+  image:
+    src: "../../assets/images/access-requests-supported-team-approver.png"
+    alt: "Approver switches to the supported team's manager"
+  metrics:
+    - value: "21/21"
+      label: "Cross-team requests approved by the supported team's manager (from 5 people)"
+    - value: "4,617"
+      label: "Records migrated at cutover"
+---
+import CardGrid from '../../components/portfolio/CardGrid.astro';
+import InfoCard from '../../components/portfolio/InfoCard.astro';
+import ProcessStep from '../../components/portfolio/ProcessStep.astro';
+import ProjectImage from '../../components/portfolio/ProjectImage.astro';
+import SandboxFrame from '../../components/portfolio/SandboxFrame.astro';
+import Section from '../../components/portfolio/Section.astro';
+import StatCard from '../../components/portfolio/StatCard.astro';
+import StatGrid from '../../components/portfolio/StatGrid.astro';
+import SupportTeamSandbox from '../../components/demos/SupportTeamSandbox.tsx';
+import transferForm from '../../assets/images/access-requests-transfer-form.png';
+import removalConfirmation from '../../assets/images/access-requests-removal-confirmation.png';
+import approverView from '../../assets/images/access-requests-cross-team-approver-view.png';
+
+{/* Context */}
+<Section title="Context">
+
+At a Taiwanese e-commerce operations company, every employee requested system access through an AppSheet form that had become hard to maintain and slow. The rebuilt system manages access to nearly 60 systems for about 270 employees.
+
+I led the rebuild as product manager and designer and built the front end with AI, working with one back-end engineer. I audited the legacy rules and data, wrote the requirements, acceptance-tested the builds and led the cutover to launch on 28 October 2026.
+
+</Section>
+
+{/* Problem */}
+<Section title="The Problem">
+
+**How do we make sure access can be taken back, and that every request goes to the person who should really approve it?**
+
+I checked the legacy scripts and records against what the user manual promised. On 5 October, 158 permissions sat in a "pending confirmation" state that stayed open until an admin acted, and in 9 of 37 team changes over 12 months the employee never filed a transfer request.
+
+The monthly offboarding list had stopped in March, and since May, none of the 14 cross-team requests that named a new approver had that approver set.
+
+</Section>
+
+{/* Key decisions */}
+<Section title="Key Decisions">
+
+<ProcessStep n="01" title="A monthly list that silently stopped → A daily roster check and a standing offboarding tab">
+
+The monthly list of departed staff with open access held 83 of the 352 permissions it should have; 269 open permissions of people who left between April and September were not on the list, so they never appeared on the admins' offboarding screen.
+
+Rather than repair a schedule that would still leave a month's gap, the new system checks the roster every morning, alerts each system's admin when someone who left still holds access, and keeps a standing offboarding tab, one row per person.
+
+I launched it with two steps to avoid disrupting testing, then found the first step was inherited from the general removal flow rather than a deliberate safeguard, and cut it to one "Confirm removal" click that records who did it.
+
+</ProcessStep>
+
+<ProcessStep n="02" title="Cross-team as an HR handoff → Route to the supported team's manager">
+
+Since May 2026, 14 of 15 cross-team requests named the new approver in a note, yet none was rerouted, because someone had to change the approver by hand. Sales clarified the real case: a salesperson temporarily supports another brand team, so that team's manager should approve.
+
+A "Support another team" button next to the approver lets applicants pick a team and the system fills in its manager, read-only, since a free approver picker would have served 2 applicants and let people keep switching approvers after a rejection.
+
+</ProcessStep>
+
+<ProcessStep n="03" title="Migrating while admins kept working → Freeze, migrate once, confirm after launch">
+
+The original plan was to migrate while admins kept working, but their confirmation list would then conflict with the migration script.
+
+I decided to stop the old system taking requests at 18:00 on 27 October, migrate, and have admins confirm what remained in the new system after launch. The list was generated once: admins had 22 items to confirm, all closed by 3 November.
+
+</ProcessStep>
+
+</Section>
+
+<SandboxFrame title="Support another team" instruction={'Press "Support another team" and choose a team: the approver switches to that team\'s manager. Then submit to see the approver\'s view.'}>
+  <SupportTeamSandbox client:visible />
+</SandboxFrame>
+
+{/* Final design */}
+<Section title="Final Design" wide>
+
+<ProjectImage src={transferForm} wide alt='Transfer form listing the access the employee holds now, with two items ticked for removal, one locked because it is already being removed, and a "Keep all" option' caption='When someone changes teams, the form lists the access they hold now; they tick what to remove or choose "Keep all".' />
+
+<ProjectImage src={removalConfirmation} wide alt="Confirmation dialog listing two removals and the date they go to the system admin, noting that it can't be cancelled" caption={`Each removal reaches the system's admin on the transfer date; if the move is called off, the admin can choose "Don't remove".`} />
+
+<ProjectImage src={approverView} wide alt="Approver view of a cross-team request: a banner shows the applicant's own team and the team they are supporting, and the approval timeline names the supported team's manager" caption="Approvers see the applicant's own team and the team they are supporting, and the timeline names the supported team's manager." />
+
+</Section>
+
+{/* Outcome */}
+<Section title="Outcome">
+
+<StatGrid>
+  <StatCard value="21 / 21" label="Cross-team requests approved by the supported team's manager in the first 6 weeks; 0 went through HR" />
+  <StatCard value="4,617" label="Records migrated at cutover; 22 left for admins to confirm, all closed by 3 November" />
+  <StatCard value="Daily" label="Offboarding check, replacing a monthly list that had stopped in March" />
+</StatGrid>
+
+Those 21 requests came from 5 people, so they show that the route works, not that it is widely used yet. Sampling after the migration caught one class of error, 15 records of departed staff, which a second migration run recovered.
+
+Post-launch counts for offboarding cleanup and for approver errors were not available, so I don't report them.
+
+</Section>
+
+{/* Reflection */}
+<Section title="Reflection">
+
+<CardGrid>
+
+<InfoCard title="What Worked">
+
+My approach was to ship stable first, then go straight back after launch and replace approaches I already knew were weaker. Offboarding launched on 28 October with two steps; I decided on one step the next day, and it went live on 2 November.
+
+Cross-team support worked because the old flow relied on someone remembering to change the approver, and almost nobody did; the new flow hands that job to the system.
+
+</InfoCard>
+
+<InfoCard title="What I'd Do Differently">
+
+On 21 November one departure meant 13 alerts at once, the system's first large batch, since normal sends are one or two emails. Only 1 of the 13 went out: the background sends most likely timed out, one email exceeded the notification service's size limit, and failed sends were not retried; the engineer fixed it on 23 November.
+
+Next time, before launch I would find the person who holds the most access, simulate their departure and actually run the send, passing only if every email goes out and the largest one isn't rejected.
+
+</InfoCard>
+
+</CardGrid>
+
+</Section>
+
+{/* AI */}
+<Section title="How I worked with AI">
+
+I built the front end with AI, while the engineer built the back end. On 5 October an independent AI review flagged an undefined "skip" state and a dead end where applicants couldn't cancel and admins couldn't reject; I decided the fixes: drop "skip", and let admins choose "Don't remove" on any removal.
+
+I used AI to acceptance-test the engineer's builds and made the merge call myself: on the one-step offboarding change, round one found 4 issues and round two passed 195 of 197 checks with conditions.
+
+The screenshots are de-identified prototype screens, so some labels differ from the live system.
+
+</Section>

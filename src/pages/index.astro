@@ -9,8 +9,14 @@ import Marquee from '../components/portfolio/Marquee.astro';
 import ProjectCard from '../components/portfolio/ProjectCard.astro';
 import Recommendation from '../components/portfolio/Recommendation.astro';
 import { cta, expertise, hero, recommendations, sections } from '../data/home';
+import { hubCard, hubHref } from '../data/internal-tools';
 
-const entries = (await getCollection('caseStudies')).sort((a, b) => a.data.card.order - b.data.card.order);
+// Grouped entries (D17) get no card of their own: their hub has one.
+const entries = (await getCollection('caseStudies')).filter((entry) => !entry.data.group);
+const cards = [
+  ...entries.map((entry) => ({ href: entry.data.draft ? null : `/projects/${entry.id}.html`, card: entry.data.card })),
+  { href: hubHref, card: hubCard },
+].sort((a, b) => a.card.order - b.card.order);
 ---
 
 <BaseLayout title="Anting Yu - Product Designer">
@@ -30,8 +36,8 @@ const entries = (await getCollection('caseStudies')).sort((a, b) => a.data.card.
       {sections.caseStudies.label && <Badge variant="outline">{sections.caseStudies.label}</Badge>}
       <h2 class="text-2xl md:text-4xl font-semibold tracking-tight">{sections.caseStudies.heading}</h2>
       <div class="mt-12 grid gap-4 md:grid-cols-2">
-        {entries.map((entry) => (
-          <ProjectCard href={entry.data.draft ? null : `/projects/${entry.id}.html`} card={entry.data.card} />
+        {cards.map(({ href, card }) => (
+          <ProjectCard href={href} card={card} />
         ))}
       </div>
     </div>

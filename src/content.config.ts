@@ -11,6 +11,8 @@ const caseStudies = defineCollection({
   schema: ({ image }) =>
     z.object({
       draft: z.boolean().default(false),       // true = not built yet (S4 creates all five as drafts)
+      // Set = part of a hub (D17): no own home card (the hub has one), and Next-case stays inside the group.
+      group: z.enum(['internal-tools']).optional(),
       title: filled,                           // h1 (legacy .project-hero h1)
       seoTitle: filled,                        // <title> = `${seoTitle} | Anting Yu`
       label: filled,                           // legacy .project-hero-label

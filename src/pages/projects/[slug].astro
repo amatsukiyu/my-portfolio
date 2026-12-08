@@ -8,11 +8,16 @@ export async function getStaticPaths() {
   // All entries (drafts included) in home-card order; only non-drafts get a page.
   const entries = (await getCollection('caseStudies')).sort((a, b) => a.data.card.order - b.data.card.order);
   const built = entries.filter((entry) => !entry.data.draft);
-  return built.map((entry, i) => ({
-    params: { slug: entry.id },
-    // Next built case study in that order, wrapping around; none when this is the only one.
-    props: { entry, next: built.length > 1 ? built[(i + 1) % built.length] : null },
-  }));
+  return built.map((entry) => {
+    // Next built case study in the same rotation (ungrouped pages, or the pages of one hub group),
+    // wrapping around; none when this is the only one.
+    const ring = built.filter((other) => other.data.group === entry.data.group);
+    const i = ring.indexOf(entry);
+    return {
+      params: { slug: entry.id },
+      props: { entry, next: ring.length > 1 ? ring[(i + 1) % ring.length] : null },
+    };
+  });
 }
 
 interface Props {
