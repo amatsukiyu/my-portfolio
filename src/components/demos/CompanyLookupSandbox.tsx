@@ -88,7 +88,18 @@ export default function CompanyLookupSandbox() {
   const [focusTarget, setFocusTarget] = useState<string | null>(null)
   useEffect(() => {
     if (!focusTarget) return
-    rootRef.current?.querySelector<HTMLElement>(`[data-focus="${focusTarget}"]`)?.focus()
+    const el = rootRef.current?.querySelector<HTMLElement>(`[data-focus="${focusTarget}"]`)
+    if (focusTarget === "results" && rootRef.current) {
+      // The submitted view is much shorter than the form: bring the sandbox top back into view
+      // instead of letting the page jump, and keep the scroll instant under reduced motion.
+      el?.focus({ preventScroll: true })
+      if (rootRef.current.getBoundingClientRect().top < 0) {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        rootRef.current.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" })
+      }
+    } else {
+      el?.focus()
+    }
     setFocusTarget(null)
   }, [focusTarget])
 
@@ -151,7 +162,7 @@ export default function CompanyLookupSandbox() {
   ]
 
   return (
-    <div ref={rootRef} className="flex flex-col gap-6 text-sm">
+    <div ref={rootRef} className="flex scroll-mt-24 flex-col gap-6 text-sm">
       <div aria-live="polite" className="sr-only">{announce}</div>
 
       <div className="flex flex-col gap-1">
