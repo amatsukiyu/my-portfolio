@@ -13,7 +13,7 @@ export const hub = {
   summary:
     "Rebuilding the AppSheet apps behind a Taiwanese e-commerce operations company's purchasing, access and customer & supplier records as web systems whose approval chains all come from the same org data.",
   context: [
-    'At a Taiwanese e-commerce operations company, internal requests ran on AppSheet apps that had become costly to maintain. I led their rebuild as separate web systems, each with its own users and launch. Purchase Approval went live on 15 September 2026 and Access Requests on 28 October 2026. Customer & Supplier Records entered user testing on 24 November 2026, and Org Data, the layer they all draw on, is in progress.',
+    'At a Taiwanese e-commerce operations company, internal requests ran on AppSheet apps that had become costly to maintain. I led their rebuild as separate web systems, each with its own users and launch. Purchase Approval went live on 15 September 2026 and Access Requests on 28 October 2026. Customer & Supplier Records went live on 2 December 2026, and Org Data, the layer they all draw on, is in progress.',
     'On Purchase Approval and Access Requests I was the product manager and designer and built the front end with AI, working with one back-end engineer.',
   ],
   map: {
@@ -33,6 +33,7 @@ export const hub = {
         title: 'Customer & Supplier Records',
         body: 'Sets up customers and suppliers. Approved suppliers move on to purchasing.',
         input: { title: 'Government registry', body: 'Auto-fills company data' },
+        href: '/projects/customer-supplier-records.html',
       },
       {
         kind: 'mine',
@@ -72,7 +73,6 @@ export const hub = {
       link: 'Opens the case study',
     },
     linkLabel: 'View case study',
-    pendingLabel: 'Case study coming soon',
   },
   rules: {
     intro: 'The systems were built separately, but they follow the same rules.',
@@ -94,11 +94,6 @@ export const hub = {
         body: "For Customer & Supplier Records I approved 13 rules that align its approval chain with Access Requests; they don't apply to purchase orders.",
       },
     ],
-  },
-  upcoming: {
-    title: 'Customer & Supplier Records',
-    body: 'Rebuilding the AppSheet app for setting up customers and suppliers as a web system, with one record per company and company data auto-filled from the government registry.',
-    status: 'Case study coming soon',
   },
 };
 

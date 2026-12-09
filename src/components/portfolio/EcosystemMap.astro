@@ -62,14 +62,10 @@ const linkBox = 'group transition-colors duration-200 hover:border-foreground ho
               </span>
               <h3 class="text-base font-semibold">{node.title}</h3>
               <span class="text-sm text-muted-foreground">{node.body}</span>
-              {node.kind === 'mine' && (
-                Tag === 'a' ? (
-                  <span class="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-medium text-brand-text">
-                    {map.linkLabel}<ArrowUpRight class="size-4 transition-transform duration-200 group-hover:-translate-y-px group-hover:translate-x-px" aria-hidden="true" />
-                  </span>
-                ) : (
-                  <span class="mt-auto pt-2 text-sm text-muted-foreground">{map.pendingLabel}</span>
-                )
+              {node.kind === 'mine' && Tag === 'a' && (
+                <span class="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-medium text-brand-text">
+                  {map.linkLabel}<ArrowUpRight class="size-4 transition-transform duration-200 group-hover:-translate-y-px group-hover:translate-x-px" aria-hidden="true" />
+                </span>
               )}
             </Tag>
             {i < last && (

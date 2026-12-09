@@ -1,0 +1,172 @@
+---
+group: "internal-tools"
+title: "Customer & Supplier Records"
+seoTitle: "Customer & Supplier Records - Internal Tools"
+label: "Internal tools · E-commerce operations"
+summary: "Rebuilding the app for setting up customers and suppliers so each company is stored once, with its business relationships underneath, and, when it has a tax ID, its details come from the government company registry. Live since December 2026."
+hero:
+  src: "../../assets/images/customer-supplier-records-duplicate-prompt-stage.png"
+  mobile: "../../assets/images/customer-supplier-records-duplicate-prompt-stage-m.png"
+  alt: 'New-supplier form: the tax ID entered already belongs to a company in the system, so the form says so and offers "Pick this one"'
+meta:
+  - label: "Role"
+    value: "Product manager & product designer"
+  - label: "Team"
+    value: "Me + 1 engineer (front end and back end)"
+  - label: "Timeline"
+    value: "Live 2 Dec 2026"
+  - label: "Scope"
+    value: "Legacy audit, requirements, prototype, acceptance and user testing"
+card:
+  order: 9
+  industry: "E-commerce operations"
+  title: "Customer & Supplier Records"
+  blurb: "A customer and supplier system that stores each company once, fills its details from the government registry when it has a tax ID, and checks them every day."
+  image:
+    src: "../../assets/images/customer-supplier-records-duplicate-prompt-stage.png"
+    alt: "Duplicate tax ID: the form offers the company already on file"
+  metrics:
+    - value: "375"
+      label: "Companies behind 544 relationships (169 fewer duplicate records)"
+    - value: "0"
+      label: "Differences across 533 migrated relationships"
+---
+import CardGrid from '../../components/portfolio/CardGrid.astro';
+import InfoCard from '../../components/portfolio/InfoCard.astro';
+import LayerStack from '../../components/portfolio/LayerStack.astro';
+import ProcessStep from '../../components/portfolio/ProcessStep.astro';
+import ProjectImage from '../../components/portfolio/ProjectImage.astro';
+import SandboxFrame from '../../components/portfolio/SandboxFrame.astro';
+import Section from '../../components/portfolio/Section.astro';
+import StatCard from '../../components/portfolio/StatCard.astro';
+import StatGrid from '../../components/portfolio/StatGrid.astro';
+import CompanyLookupSandbox from '../../components/demos/CompanyLookupSandbox.tsx';
+import companyPage from '../../assets/images/customer-supplier-records-company-page-stage.png';
+import companyPageM from '../../assets/images/customer-supplier-records-company-page-stage-m.png';
+import registryAutofill from '../../assets/images/customer-supplier-records-registry-autofill-stage.png';
+import registryAutofillM from '../../assets/images/customer-supplier-records-registry-autofill-stage-m.png';
+import dissolvedCompany from '../../assets/images/customer-supplier-records-dissolved-company-stage.png';
+import dissolvedCompanyM from '../../assets/images/customer-supplier-records-dissolved-company-stage-m.png';
+
+export const layers = [
+  {
+    title: 'Company',
+    tag: 'Stored once',
+    note: 'Change it once and everything below follows',
+    key: 'Tax ID',
+    fields: ['Company name', 'Registered address', 'Invoice address', 'Phone', 'Responsible person', 'Founding date', 'Employees', 'Capital', 'Business contact', 'Accounts contact', 'Registration certificate copy'],
+  },
+  {
+    title: 'Relationship',
+    tag: 'Each with its own code',
+    note: 'Customer or supplier role, with group company and category; one combination can have several relationships',
+    key: 'Code',
+    fields: ['Short name', 'Status', 'Bank account', 'Payment terms', 'Payment method'],
+  },
+  {
+    title: 'Sub-customer code',
+    tag: 'Channel and managed-operation categories only',
+    note: 'One code per channel and brand',
+    key: 'Sub-code',
+    fields: ['Channel name', 'Short name', 'Vendor number'],
+  },
+];
+
+{/* Context */}
+<Section title="Context">
+
+At a Taiwanese e-commerce operations company, staff set up customers and suppliers through an AppSheet app: a colleague submits a request, a manager approves it and finance sets it up in the ERP. The app had no record of a company, only requests, with customers and suppliers in separate tables.
+
+I was the product manager and product designer: I audited the old app's logic, wrote the requirements, built the clickable prototype and ran acceptance and user testing. One engineer built both the front end and the back end, and the new system went live on schedule on 2 December 2026.
+
+</Section>
+
+{/* Problem */}
+<Section title="The Problem">
+
+**How do we stop a company from being retyped, and drifting out of date, every time we start a new kind of business with it?**
+
+Every relationship stored its own copy of the company's details, so a company that was both customer and supplier existed twice, and every new relationship meant retyping them. The tax ID was checked only for format, never for whether the company already existed.
+
+</Section>
+
+{/* Key decisions */}
+<Section title="Key Decisions" wide>
+
+<ProcessStep wide n="01" title="A company existed only as copies inside requests → One company record, with relationships underneath">
+
+Each relationship carried its own copy of the company, and nothing tied a customer record to a supplier record for the same business. The data now has three layers: the company, stored once and identified by its tax ID; its relationships, each a customer or supplier role for one group company and category with its own code; and sub-customer codes only for the channel and managed-operation categories. Before settling it, we checked the legacy data: no relationship code mapped to more than one bank account, so I decided accounts belong to the relationship, not the company.
+
+</ProcessStep>
+
+<LayerStack layers={layers} label="Three data layers: a company stored once, its relationships, and sub-customer codes" caption="Company details are stored once; codes and bank accounts sit on each relationship." />
+
+<ProjectImage src={companyPage} mobile={companyPageM} wide alt="Company page for one business, listing a customer relationship and a supplier relationship, each with its own code and status" caption="One company page lists every relationship with it, here one customer and one supplier." />
+
+<ProcessStep wide n="02" title="Duplicates were never checked → Prompt with the company on file, don't block">
+
+When someone adds a new company whose tax ID is already on file, the form says it is already in the system and offers "Pick this one", so they add a relationship to the existing company instead. The first prototype blocked duplicates outright, but I settled on a prompt because a hard block would stop legitimate new relationships from going through. It still blocks when every match is a company awaiting approval, since that company has no code yet and a second copy gains nothing.
+
+</ProcessStep>
+
+<SandboxFrame embedded title="Enter a tax ID" instruction="Try the three sample tax IDs: one company is already on file, one is new and found in the registry, and one is still awaiting approval. Then choose a category and submit.">
+  <CompanyLookupSandbox client:load />
+</SandboxFrame>
+
+<ProcessStep wide n="03" title="Company details typed by hand → Filled from the government registry and checked daily">
+
+Applicants typed company details such as name, registered address and capital by hand, and the migration turned up a request filed under another company's tax ID. I chose the government company registry as the source: a tax ID fills and locks those fields, and a daily check against the registry's change list updates the master data, logging old and new values. The cost: the ERP doesn't update with it, and finance agreed to treat the new master data as the source of truth.
+
+</ProcessStep>
+
+<ProjectImage src={registryAutofill} mobile={registryAutofillM} wide alt="New-customer form with the company name, responsible person, founding date, capital and registered address filled from the government registry and locked" caption="Entering a tax ID fills the registered fields from the registry and locks them; the live system also lets applicants switch to manual entry." />
+
+<ProjectImage src={dissolvedCompany} mobile={dissolvedCompanyM} wide alt="Company page with a warning that the registry lists the company as dissolved; its customer relationship keeps its status until someone acts" caption="When the registry shows a company as dissolved, the system flags it but leaves its relationships for a person to handle." />
+
+</Section>
+
+{/* User testing */}
+<Section title="User Testing">
+
+From 24 to 26 November, six people in four roles tested the system: two applicants, two managers, one finance colleague and me, from operations management. The top issue was finding the way into the master data, so requests now have a "View master data" button. For smaller menu issues, I reordered the payment-terms menu and put finance's "All requests" back in the sidebar myself with AI, opening pull requests for the engineer. Notification and data details, such as the name format in emails, went to the engineer.
+
+</Section>
+
+{/* Outcome */}
+<Section title="Outcome">
+
+<StatGrid>
+  <StatCard value="375" label="Companies behind 544 relationships: 169 fewer duplicate records to maintain" />
+  <StatCard value="70" label="Companies that are both customer and supplier, now stored once instead of twice" />
+  <StatCard value="0" label="Differences when 533 migrated relationships were compared field by field" />
+</StatGrid>
+
+In launch week, the daily registry check updated 4 companies on its own: one dissolution, two capital changes and one change of responsible person. The first week brought 13 requests: 10 were set up, 2 were rejected and 1 was at the finance step, and none was stuck with a manager. That week, of 8 requests to add a customer or supplier, 5 picked a company already in the master data, with no retyping; for 2 of the 3 new companies, the tax ID pulled their details from the registry.
+
+One week is too little to say whether duplicate submissions dropped; that comparison waits until the observation period ends on 16 December. In an AI-reviewed prototype walkthrough, one repeat customer request took 6 clicks versus 8 in the old app; with no production timings, I don't claim a speed-up.
+
+</Section>
+
+{/* Reflection */}
+<Section title="Reflection">
+
+<CardGrid>
+
+<InfoCard title="What Worked" full>
+
+Keeping the launch date: the old system stopped taking submissions the evening of 1 December, the new one went live the next day, and there has been no rollback so far. The cost: user testing got only three days, 2 of 9 acceptance items still needed the engineer, and one missing-code issue was chased after launch.
+
+I also approved 13 rules aligning the approval chain with Access Requests, such as taking the approver from one level up in the org data and never letting anyone approve their own request at the manager step.
+
+</InfoCard>
+
+</CardGrid>
+
+</Section>
+
+{/* AI */}
+<Section title="How I worked with AI">
+
+I owned the requirements, the prototype and acceptance; during testing I made small front-end-only changes myself with AI and opened pull requests for the engineer. The click counts come from a prototype walkthrough by an AI reviewer that had not worked on the build. The screenshots are de-identified prototype screens, so some labels differ from the live system.
+
+</Section>

@@ -1,0 +1,43 @@
+---
+// Nested data layers drawn as indented cards (e.g. company → relationship → sub-code). Each layer has a
+// title, a short tag, a note, and its fields; the identifying field (`key`) gets a dashed outline.
+interface Layer {
+  title: string;
+  tag: string;
+  note?: string;
+  key: string;
+  fields: string[];
+}
+
+interface Props {
+  layers: Layer[];
+  label: string;      // accessible name for the figure
+  caption?: string;
+}
+
+const { layers, label, caption } = Astro.props;
+const indent = ['', 'ml-4 md:ml-8', 'ml-8 md:ml-16'];
+const indentFor = (i: number) => indent.at(Math.min(i, indent.length - 1));
+---
+
+<figure aria-label={label} class="flex flex-col gap-3">
+  <ol class="flex flex-col gap-3">
+    {layers.map((layer, i) => (
+      <li class:list={['flex flex-col gap-4 rounded-xl border border-border bg-card p-4 md:p-6', indentFor(i)]}>
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="label-mono text-meta">{String(i + 1).padStart(2, '0')}</span>
+          <h4 class="text-base font-semibold">{layer.title}</h4>
+          <span class="rounded-lg bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">{layer.tag}</span>
+          {layer.note && <span class="text-sm text-muted-foreground">{layer.note}</span>}
+        </div>
+        <ul class="flex flex-wrap gap-2" aria-label={`${layer.title} fields`}>
+          <li class="rounded-lg border border-dashed border-foreground/40 px-3 py-1 text-sm font-medium">{layer.key}<span class="sr-only"> (identifier)</span></li>
+          {layer.fields.map((field) => (
+            <li class="rounded-lg bg-muted px-3 py-1 text-sm">{field}</li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ol>
+  {caption && <figcaption class="mt-3 max-w-prose text-sm text-muted-foreground">{caption}</figcaption>}
+</figure>
