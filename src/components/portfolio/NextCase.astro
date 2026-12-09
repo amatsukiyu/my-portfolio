@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 interface Props {
   next: CollectionEntry<'caseStudies'> | null; // null = the only built case study: link back only
@@ -9,6 +10,8 @@ interface Props {
 }
 
 const { next, hub } = Astro.props;
+// Both links share one outline style; the border is drawn from the foreground so it shows in light mode too.
+const linkClass = 'min-h-11 min-w-11 border-foreground/20 dark:border-foreground/20';  // cn() drops the variant's own border colours
 ---
 
 <nav aria-label="More case studies" class="mx-auto w-full max-w-page px-6 md:px-8 py-16 flex flex-col items-start gap-6">
@@ -21,7 +24,7 @@ const { next, hub } = Astro.props;
     </a>
   )}
   <div class="flex flex-wrap gap-4">
-    {hub && <a href={hub.href} class={buttonVariants({ variant: 'outline', className: 'min-h-11 min-w-11' })}>{hub.label}</a>}
-    <a href="/#case-studies" class={buttonVariants({ variant: 'link', className: 'min-h-11 min-w-11' })}>All case studies</a>
+    {hub && <a href={hub.href} class={cn(buttonVariants({ variant: 'outline' }), linkClass)}>{hub.label}</a>}
+    <a href="/#case-studies" class={cn(buttonVariants({ variant: 'outline' }), linkClass)}>All case studies</a>
   </div>
 </nav>

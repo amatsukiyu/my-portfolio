@@ -9,9 +9,11 @@ interface Props {
   caption?: string;
   wide?: boolean; // inside a wide Section: the full container width
   mobile?: ImageMetadata; // focal crop served below 768px so the screenshot stays legible on phones
+  panel?: boolean; // transparent artwork with dark text: sits on a light panel in dark mode so it stays readable
 }
 
-const { src, alt, half = false, caption, wide = false, mobile } = Astro.props;
+const { src, alt, half = false, caption, wide = false, mobile, panel = false } = Astro.props;
+const imgClass = `w-full rounded-xl border border-border dark:border-foreground/15${panel ? ' dark:bg-foreground' : ''}`;
 
 // Never request a width larger than the source image.
 const widths = (half ? [360, 720] : wide ? [640, 1280, 2240] : [480, 960, 1440]).filter((w) => w <= src.width);
@@ -29,10 +31,10 @@ const small = mobile
   {small ? (
     <picture>
       <source media="(max-width: 767px)" srcset={small.srcSet.attribute} sizes="100vw" width={mobile!.width} height={mobile!.height} type="image/webp" />
-      <Image src={src} alt={alt} class="w-full rounded-xl border border-border dark:border-foreground/15" widths={widths.length ? widths : [src.width]} sizes={sizes} />
+      <Image src={src} alt={alt} class={imgClass} widths={widths.length ? widths : [src.width]} sizes={sizes} />
     </picture>
   ) : (
-    <Image src={src} alt={alt} class="w-full rounded-xl border border-border dark:border-foreground/15" widths={widths.length ? widths : [src.width]} sizes={sizes} />
+    <Image src={src} alt={alt} class={imgClass} widths={widths.length ? widths : [src.width]} sizes={sizes} />
   )}
   {caption && <figcaption class="mt-3 max-w-prose text-sm text-muted-foreground">{caption}</figcaption>}
 </figure>

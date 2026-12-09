@@ -60,14 +60,14 @@ export default function ApprovalChain({ steps, label, className }: { steps: Chai
           )}
           <Marker state={step.state} />
           <div className="flex min-w-0 flex-col gap-1">
-            <div className="flex min-h-6 flex-wrap items-center gap-2">
-              <span className={cn("text-sm font-medium", step.state === "skipped" && "text-muted-foreground line-through")}>
+            <div className="min-h-6 leading-6">
+              <span className={cn("text-sm leading-6 font-medium", step.state === "skipped" && "text-muted-foreground line-through")}>
                 {step.title}
               </span>
               {step.state === "current" || step.state === "skipped" ? (
                 <span
                   className={cn(
-                    "rounded-lg px-2 text-xs font-medium",
+                    "ml-2 inline-block whitespace-nowrap rounded-lg px-2 align-middle text-xs font-medium",
                     step.state === "current" ? "bg-warning-subtle text-warning" : "bg-muted text-muted-foreground"
                   )}
                 >

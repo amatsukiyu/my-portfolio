@@ -45,10 +45,31 @@ export default function SupportTeamSandbox() {
   const confirmRef = useRef<HTMLButtonElement>(null)
   const focusNext = useRef<"select" | "support" | "confirm" | null>(null)
 
+  // Track whether a key is held, so focus never moves onto Confirm while the Enter/Space that picked
+  // a team is still down (its keypress/keyup would otherwise press Confirm and submit).
+  const keyHeld = useRef(false)
+  useEffect(() => {
+    const down = () => { keyHeld.current = true }
+    const up = () => { keyHeld.current = false }
+    window.addEventListener("keydown", down, true)
+    window.addEventListener("keyup", up, true)
+    window.addEventListener("blur", up)
+    return () => {
+      window.removeEventListener("keydown", down, true)
+      window.removeEventListener("keyup", up, true)
+      window.removeEventListener("blur", up)
+    }
+  }, [])
+
   useEffect(() => {
     if (focusNext.current === "select") selectRef.current?.focus()
     if (focusNext.current === "support") supportRef.current?.focus()
-    if (focusNext.current === "confirm") confirmRef.current?.focus()
+    if (focusNext.current === "confirm") {
+      // Move focus only after the choosing key is released and its event has finished.
+      const go = () => window.setTimeout(() => confirmRef.current?.focus(), 0)
+      if (keyHeld.current) window.addEventListener("keyup", go, { once: true })
+      else go()
+    }
     focusNext.current = null
   }, [mode])
 
@@ -155,32 +176,37 @@ export default function SupportTeamSandbox() {
                   </div>
                 ) : (
                   <div className="flex flex-col items-start gap-3">
-                    <div
-                      className={cn(
-                        "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 transition-colors duration-300",
-                        cross ? "bg-success-subtle" : "bg-muted"
+                    <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-start">
+                      <div className="flex flex-col gap-2 sm:flex-1">
+                        <div
+                          className={cn(
+                            "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 transition-colors duration-300",
+                            cross ? "bg-success-subtle" : "bg-muted"
+                          )}
+                        >
+                          {cross && <Lock aria-hidden="true" className="size-4 shrink-0 text-success" />}
+                          <span>
+                            <span className="font-medium">{approver.manager}</span>
+                            <span className="text-muted-foreground"> · {approver.name} manager</span>
+                          </span>
+                        </div>
+                        {cross && (
+                          <span className="block text-xs text-muted-foreground">
+                            Set by the system from the team you're supporting. It can't be edited.
+                          </span>
+                        )}
+                      </div>
+                      {cross && !submitted && (
+                        <Button variant="ghost" onClick={cancel} disabled={!ready} className="self-start">Cancel</Button>
                       )}
-                    >
-                      {cross && <Lock aria-hidden="true" className="size-4 shrink-0 text-success" />}
-                      <span>
-                        <span className="font-medium">{approver.manager}</span>
-                        <span className="text-muted-foreground"> · {approver.name} manager</span>
-                      </span>
                     </div>
-                    {submitted ? null : cross ? (
-                      <Button variant="ghost" onClick={cancel} disabled={!ready}>Cancel</Button>
-                    ) : (
+                    {!cross && !submitted && (
                       <Button ref={supportRef} variant="outline" onClick={startSupport} disabled={!ready}>
                         <ArrowLeftRight aria-hidden="true" />
                         Support another team
                       </Button>
                     )}
                   </div>
-                )}
-                {cross && (
-                  <span className="mt-2 block text-xs text-muted-foreground">
-                    Set by the system from the team you're supporting. It can't be edited.
-                  </span>
                 )}
               </dd>
               </div>
