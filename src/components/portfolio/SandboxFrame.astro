@@ -8,10 +8,24 @@ interface Props {
   title: string;
   instruction: string;
   note?: string;
+  embedded?: boolean; // inside a wide Section (next to the decision it demonstrates): no own section/container
 }
 
-const { title, instruction, note = 'Sample data. Not the live system.' } = Astro.props;
+const { title, instruction, note = 'Sample data. Not the live system.', embedded = false } = Astro.props;
 ---
+{embedded ? (
+  <div class="flex flex-col">
+    <div class="flex flex-col items-start gap-4">
+      <Badge variant="outline"><BrandDot />Try it</Badge>
+      <h3 class="text-2xl font-semibold tracking-tight">{title}</h3>
+      <p class="max-w-prose text-lg text-muted-foreground">{instruction}</p>
+    </div>
+    <div class="mt-8 rounded-xl border border-border bg-muted p-4 md:p-8">
+      <slot />
+    </div>
+    <small class="mt-4 block text-sm text-muted-foreground">{note}</small>
+  </div>
+) : (
 
 <section class="py-24 md:py-32 border-t border-border">
   <div class="mx-auto w-full max-w-page px-6 md:px-8">
@@ -26,3 +40,4 @@ const { title, instruction, note = 'Sample data. Not the live system.' } = Astro
     <small class="mt-4 block text-sm text-muted-foreground">{note}</small>
   </div>
 </section>
+)}

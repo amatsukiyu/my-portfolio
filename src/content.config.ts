@@ -17,7 +17,7 @@ const caseStudies = defineCollection({
       seoTitle: filled,                        // <title> = `${seoTitle} | Anting Yu`
       label: filled,                           // legacy .project-hero-label
       summary: filled,                         // legacy .project-hero-desc
-      hero: z.object({ src: image(), alt: filled }),
+      hero: z.object({ src: image(), alt: filled, mobile: image().optional() }), // mobile = focal crop below 768px
       meta: z.array(z.object({ label: filled, value: filled })).length(4),
       card: z.object({                         // home-page card (D6: exists by construction)
         order: z.number().int().positive(),

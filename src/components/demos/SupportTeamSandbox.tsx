@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { ArrowLeftRight, Check, Lock, RotateCcw, Shuffle } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 import ApprovalChain, { type ChainStep } from "./ApprovalChain"
 
@@ -28,12 +29,18 @@ const SYSTEMS = [
 
 type Mode = "own" | "choosing" | "supporting"
 
+// Disabled primary buttons read as inactive in both themes instead of a faded brand colour.
+const DISABLED = "disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+
 export default function SupportTeamSandbox() {
   const [mode, setMode] = useState<Mode>("own")
   const [team, setTeam] = useState<Team | null>(null)
   const [submitted, setSubmitted] = useState(false)
   const [announce, setAnnounce] = useState("")
-  const selectRef = useRef<HTMLSelectElement>(null)
+  const selectRef = useRef<HTMLButtonElement>(null)
+  // Buttons stay disabled until React has hydrated, so a click on the server HTML is never lost.
+  const [ready, setReady] = useState(false)
+  useEffect(() => setReady(true), [])
   const supportRef = useRef<HTMLButtonElement>(null)
   const focusNext = useRef<"select" | "support" | null>(null)
 
@@ -127,23 +134,19 @@ export default function SupportTeamSandbox() {
                 {mode === "choosing" ? (
                   <div className="flex flex-col gap-2 animate-in fade-in duration-200 sm:flex-row sm:items-center">
                     <label htmlFor="ar-team" className="sr-only">Team you're supporting</label>
-                    <select
-                      id="ar-team"
-                      ref={selectRef}
-                      defaultValue=""
-                      onChange={(e) => choose(e.target.value)}
-                      className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground"
-                    >
-                      <option value="" disabled>
-                        Choose the team you're supporting…
-                      </option>
-                      {TEAMS.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.manager} · {t.name}
-                        </option>
-                      ))}
-                    </select>
-                    <Button variant="ghost" onClick={cancel}>Cancel</Button>
+                    <Select onValueChange={choose}>
+                      <SelectTrigger id="ar-team" ref={selectRef} className="w-full">
+                        <SelectValue placeholder="Choose the team you're supporting…" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {TEAMS.map((t) => (
+                          <SelectItem key={t.id} value={t.id}>
+                            {t.manager} · {t.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button variant="ghost" onClick={cancel} disabled={!ready}>Cancel</Button>
                   </div>
                 ) : (
                   <div className="flex flex-col items-start gap-3">
@@ -160,9 +163,9 @@ export default function SupportTeamSandbox() {
                       </span>
                     </div>
                     {submitted ? null : cross ? (
-                      <Button variant="ghost" onClick={cancel}>Cancel</Button>
+                      <Button variant="ghost" onClick={cancel} disabled={!ready}>Cancel</Button>
                     ) : (
-                      <Button ref={supportRef} variant="outline" onClick={startSupport}>
+                      <Button ref={supportRef} variant="outline" onClick={startSupport} disabled={!ready}>
                         <ArrowLeftRight aria-hidden="true" />
                         Support another team
                       </Button>
@@ -204,12 +207,12 @@ export default function SupportTeamSandbox() {
           </section>
           <div className="flex flex-wrap gap-3">
             {submitted ? (
-              <Button variant="outline" onClick={reset}>
+              <Button variant="outline" onClick={reset} disabled={!ready}>
                 <RotateCcw aria-hidden="true" />
                 Start over
               </Button>
             ) : (
-              <Button onClick={submit} disabled={mode === "choosing"}>
+              <Button onClick={submit} disabled={!ready || mode === "choosing"} className={DISABLED}>
                 <Check aria-hidden="true" />
                 Confirm &amp; submit
               </Button>

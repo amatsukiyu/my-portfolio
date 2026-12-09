@@ -1,7 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
 import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BrandDot from '../../components/portfolio/BrandDot.astro';
 import EcosystemMap from '../../components/portfolio/EcosystemMap.astro';
@@ -37,10 +36,6 @@ const crumbLink = 'inline-flex min-h-11 min-w-11 items-center justify-center hov
     </div>
   </div>
 
-  <Section title="Context">
-    {hub.context.map((text) => <P>{text}</P>)}
-  </Section>
-
   <section id="ecosystem" class="py-24 md:py-32 border-t border-border">
     <div class="mx-auto w-full max-w-page px-6 md:px-8">
       <div class="flex flex-col items-start gap-4">
@@ -53,6 +48,11 @@ const crumbLink = 'inline-flex min-h-11 min-w-11 items-center justify-center hov
       </div>
     </div>
   </section>
+
+  <Section title="Context">
+    {hub.context.map((text) => <P>{text}</P>)}
+  </Section>
+
 
   <Section title="Shared rules">
     <P>{hub.rules.intro}</P>
@@ -68,12 +68,14 @@ const crumbLink = 'inline-flex min-h-11 min-w-11 items-center justify-center hov
         {systems.map((entry) => (
           <ProjectCard href={`/projects/${entry.id}.html`} card={entry.data.card} />
         ))}
-        <Card className="h-full rounded-xl gap-3 p-6">
-          <Badge variant="mono">{hubCard.industry}</Badge>
-          <h3 class="text-lg font-semibold">{hub.upcoming.title}</h3>
-          <p class="text-base text-muted-foreground">{hub.upcoming.body}</p>
-          <span class="mt-auto label-mono text-meta">{hub.upcoming.status}</span>
-        </Card>
+        <div class="flex flex-col gap-3 rounded-xl border border-dashed border-muted-foreground/40 p-6 md:col-span-2 md:flex-row md:items-center md:gap-8">
+          <div class="flex flex-col items-start gap-3 md:flex-1">
+            <Badge variant="mono">{hubCard.industry}</Badge>
+            <h3 class="text-lg font-semibold">{hub.upcoming.title}</h3>
+            <p class="max-w-prose text-base text-muted-foreground">{hub.upcoming.body}</p>
+          </div>
+          <span class="label-mono text-meta">{hub.upcoming.status}</span>
+        </div>
       </div>
     </div>
   </section>

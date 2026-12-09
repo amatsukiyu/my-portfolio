@@ -1,5 +1,5 @@
 import type { ImageMetadata } from 'astro';
-import cardImage from '../assets/images/internal-tools-card.png';
+import cardImage from '../assets/images/internal-tools-card-stage.png';
 
 // Internal Tools hub (D17). Every sentence is sourced in the private hub copy draft; do not reword
 // or add facts here without the owner (D7).
@@ -64,7 +64,7 @@ export const hub = {
       body: 'Departments, with sales split into groups by brand. Approval chains in all three systems are computed from it.',
       status: 'In progress',
     },
-    tags: { mine: 'My system', system: 'Company system', outside: 'Outside', layer: 'Layer', base: 'Base' },
+    tags: { mine: 'My system', system: 'Company system', outside: 'Outside', layer: 'Layer', base: 'Base', feeds: 'Feeds' },
     legend: {
       mine: 'My systems',
       system: 'Other company systems',

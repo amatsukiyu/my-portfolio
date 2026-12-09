@@ -86,6 +86,9 @@ export default function PurchaseImportSandbox() {
   const [fixed, setFixed] = useState(false)
   const [sent, setSent] = useState<PoId[] | null>(null)
   const [announce, setAnnounce] = useState("")
+  // Buttons stay disabled until React has hydrated, so a click on the server HTML is never lost.
+  const [hydrated, setHydrated] = useState(false)
+  useEffect(() => setHydrated(true), [])
   // Keyboard focus follows the change: the button that was pressed disappears, so focus moves
   // to the PO card (after Import / Fix), the results (after Send) or the first Import (after reset).
   const [focusTarget, setFocusTarget] = useState<string | null>(null)
@@ -156,7 +159,7 @@ export default function PurchaseImportSandbox() {
       {sent === null ? (
         <>
           {POS.map((po) => (
-            <PoCard key={po.id} po={po} items={itemsOf(po)} status={statusOf(po)} diff={diffOf(po)} onImport={() => doImport(po)} onFix={doFix} />
+            <PoCard key={po.id} po={po} items={itemsOf(po)} status={statusOf(po)} diff={diffOf(po)} onImport={() => doImport(po)} onFix={doFix} hydrated={hydrated} />
           ))}
 
           <div className="flex flex-col items-start gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
@@ -167,7 +170,7 @@ export default function PurchaseImportSandbox() {
                   ? "Import each PO to check it."
                   : "Every PO matches."}
             </span>
-            <Button onClick={doSend} disabled={ready.length === 0} className="min-w-44">
+            <Button onClick={doSend} disabled={!hydrated || ready.length === 0} className="min-w-44 disabled:border-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100">
               <Send aria-hidden="true" />
               {sendLabel}
             </Button>
@@ -192,7 +195,7 @@ export default function PurchaseImportSandbox() {
             </div>
           ))}
           <div className="md:col-span-2">
-            <Button variant="outline" onClick={reset}>
+            <Button variant="outline" onClick={reset} disabled={!hydrated}>
               <RotateCcw aria-hidden="true" />
               Start over
             </Button>
@@ -219,7 +222,7 @@ function Chip({ tone, children }: { tone: "success" | "danger" | "neutral"; chil
   )
 }
 
-function PoCard({ po, items, status, diff, onImport, onFix }: { po: Po; items: Item[]; status: Status; diff: number; onImport: () => void; onFix: () => void }) {
+function PoCard({ po, items, status, diff, onImport, onFix, hydrated }: { po: Po; items: Item[]; status: Status; diff: number; onImport: () => void; onFix: () => void; hydrated: boolean }) {
   const headingId = `po-${po.id}-heading`
   return (
     <section
@@ -262,7 +265,7 @@ function PoCard({ po, items, status, diff, onImport, onFix }: { po: Po; items: I
               <FileSpreadsheet aria-hidden="true" className="mt-1 size-4 shrink-0" />
               Items come from the export tab of your own sheet.
             </span>
-            <Button variant="outline" onClick={onImport} data-focus={`import-${po.id}`} aria-label={`Import items for PO ${po.n}`}>
+            <Button variant="outline" onClick={onImport} disabled={!hydrated} data-focus={`import-${po.id}`} aria-label={`Import items for PO ${po.n}`}>
               Import
             </Button>
           </div>
@@ -307,7 +310,7 @@ function PoCard({ po, items, status, diff, onImport, onFix }: { po: Po; items: I
                 <span className="text-danger">
                   Items total {money(Math.abs(diff))} {diff > 0 ? "more" : "less"} than the PO amount. This PO can't be sent yet.
                 </span>
-                <Button variant="outline" onClick={onFix}>
+                <Button variant="outline" onClick={onFix} disabled={!hydrated}>
                   Fix in sheet &amp; re-import
                 </Button>
               </div>

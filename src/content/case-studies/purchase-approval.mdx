@@ -5,7 +5,8 @@ seoTitle: "Purchase Approval - Internal Tools"
 label: "Internal tools · E-commerce operations"
 summary: "Rebuilding a purchase-order approval system so sales can send up to 10 POs in one go, checked as they import, and approved orders reach logistics within minutes. Live since September 2026."
 hero:
-  src: "../../assets/images/purchase-approval-import-reconciliation.png"
+  src: "../../assets/images/purchase-approval-hero-stage.png"
+  mobile: "../../assets/images/purchase-approval-hero-stage-m.png"
   alt: "Purchase order form with two POs sent together: one reconciles and can be sent, the other is NT$87.2 off and blocked"
 meta:
   - label: "Role"
@@ -22,7 +23,7 @@ card:
   title: "Purchase Approval"
   blurb: "An internal purchase-order system that checks items as sales import them and sends approved orders straight to logistics and the ERP."
   image:
-    src: "../../assets/images/purchase-approval-card.png"
+    src: "../../assets/images/purchase-approval-card-stage.png"
     alt: "Purchase order import with on-the-spot reconciliation"
   metrics:
     - value: "10"
@@ -40,8 +41,10 @@ import Section from '../../components/portfolio/Section.astro';
 import StatCard from '../../components/portfolio/StatCard.astro';
 import StatGrid from '../../components/portfolio/StatGrid.astro';
 import PurchaseImportSandbox from '../../components/demos/PurchaseImportSandbox.tsx';
-import approverQueue from '../../assets/images/purchase-approval-approver-queue.png';
-import receivingList from '../../assets/images/purchase-approval-logistics-receiving-list.png';
+import approverQueue from '../../assets/images/purchase-approval-approver-queue-stage.png';
+import approverQueueM from '../../assets/images/purchase-approval-approver-queue-stage-m.png';
+import receivingList from '../../assets/images/purchase-approval-logistics-receiving-list-stage.png';
+import receivingListM from '../../assets/images/purchase-approval-logistics-receiving-list-stage-m.png';
 
 export const itemEntryBefore = {
     label: 'Before',
@@ -91,7 +94,7 @@ I started with the legacy system itself: its rules, its scripts and its order hi
 </Section>
 
 {/* Key decisions */}
-<Section title="Key Decisions">
+<Section title="Key Decisions" wide>
 
 <ProcessStep n="01" title="Errors surfaced after submit → Checks at the moment of import">
 
@@ -100,6 +103,10 @@ Sales already work out quantities in their own spreadsheets, so instead of handi
 Items stay read-only on screen and change only by editing the sheet and re-importing. I chose this over editing in the system because the sales sheet deducts in-transit orders from stock automatically, and two editable copies would drift apart and overwrite each other.
 
 </ProcessStep>
+
+<SandboxFrame embedded title="Check items as you import them" instruction="Import both POs. One matches and one is off: fix it in the sheet, re-import, then send and see where each PO goes.">
+  <PurchaseImportSandbox client:load />
+</SandboxFrame>
 
 <ProcessStep n="02" title="Approval chain hinged on a typed-in field → Route from the team on the PO">
 
@@ -111,6 +118,8 @@ The new rule could let a team manager approve their own PO — something that ne
 
 </ProcessStep>
 
+<ProjectImage src={approverQueue} mobile={approverQueueM} wide alt="Approver queue sorted by expected arrival date, with urgent tags and the current step" caption="Approvers see their queue sorted by expected arrival date, so urgent orders rise to the top without a separate pin rule." />
+
 <ProcessStep n="03" title="Approved POs waited for a batch script → Write straight to logistics and the ERP">
 
 The plan was to have the new system call the old logistics script, but its code had no write interface, so the system now writes approved POs into a copy of the sheet logistics already uses and splits the items into each warehouse tab.
@@ -119,18 +128,7 @@ POs go to the ERP under the same number as in the system, minus the company pref
 
 </ProcessStep>
 
-</Section>
-
-<SandboxFrame title="Check items as you import them" instruction="Import both POs. One matches and one is off: fix it in the sheet, re-import, then send and see where each PO goes.">
-  <PurchaseImportSandbox client:visible />
-</SandboxFrame>
-
-{/* Final design */}
-<Section title="Final Design" wide>
-
-<ProjectImage src={approverQueue} wide alt="Approver queue sorted by expected arrival date, with urgent tags and the current step" caption="Approvers see their queue sorted by expected arrival date, so urgent orders rise to the top without a separate pin rule." />
-
-<ProjectImage src={receivingList} wide alt="Logistics receiving list of approved POs with delivery status" caption="Logistics sees approved POs and their delivery status on one page." />
+<ProjectImage src={receivingList} mobile={receivingListM} wide alt="Logistics receiving list of approved POs with delivery status" caption="Logistics sees approved POs and their delivery status on one page." />
 
 </Section>
 

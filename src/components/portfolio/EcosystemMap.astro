@@ -1,5 +1,5 @@
 ---
-import { ArrowDown, ArrowRight, ArrowUpDown, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, ArrowUpRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { hub } from '../../data/internal-tools';
@@ -7,7 +7,8 @@ import type { hub } from '../../data/internal-tools';
 // Ecosystem map for a hub page (D17). Static HTML/CSS, no script:
 // - >= lg: the flow is a five-column grid (subgrid rows: outside inputs above, systems below),
 //   arrows sit in the column gaps, dashed connectors drop to the ERP bar, layers below.
-// - < lg: the same ordered list reads top to bottom with down arrows.
+// - < lg: the same ordered list reads top to bottom with down arrows; an outside input sits after
+//   its system, attached by a dashed "feeds" connector, so it never reads as a step of the flow.
 // Linked systems are real links with hover and focus states.
 type MapContent = (typeof hub)['map'];
 interface Props {
@@ -31,22 +32,26 @@ const linkBox = 'group transition-colors duration-200 hover:border-foreground ho
       const Tag = 'href' in node && node.href ? 'a' : 'div';
       return (
         <li class="flex flex-col lg:row-span-2 lg:grid lg:grid-rows-subgrid">
-          <div class="flex flex-col lg:justify-end">
+          <div class="order-2 flex flex-col lg:order-none lg:justify-end">
             {'input' in node && node.input ? (
               <>
-                <div class={cn('relative flex flex-col gap-1 rounded-xl px-4 py-3', box.outside)}>
+                <div aria-hidden="true" class="flex h-16 flex-col items-center justify-center gap-1 text-muted-foreground lg:hidden">
+                  <ArrowUp class="size-4" />
+                  <span class="h-4 w-px border-l border-dashed border-muted-foreground/60"></span>
+                  <span class="label-mono text-meta">{map.tags.feeds}</span>
+                </div>
+                <div class={cn('relative flex flex-col gap-2 rounded-xl p-4', box.outside)}>
                   <span class="label-mono text-meta">{map.tags.outside}</span>
-                  <span class="text-sm font-medium">{node.input.title}</span>
+                  <span class="text-base font-semibold">{node.input.title}</span>
                   <span class="text-sm text-muted-foreground">{node.input.body}</span>
                   <div aria-hidden="true" class="absolute left-0 right-0 -bottom-8 hidden h-8 items-center justify-center text-muted-foreground lg:flex"><ArrowDown class="size-4" /></div>
                 </div>
-                <div aria-hidden="true" class="flex h-8 items-center justify-center text-muted-foreground lg:hidden"><ArrowDown class="size-4" /></div>
               </>
             ) : (
               <div aria-hidden="true" class="hidden lg:block"></div>
             )}
           </div>
-          <div class="relative flex flex-col">
+          <div class="relative order-1 flex flex-col lg:order-none">
             <Tag
               href={'href' in node ? node.href : undefined}
               class={cn('relative flex h-full flex-col gap-2 overflow-hidden rounded-xl p-4', box[node.kind as keyof typeof box], Tag === 'a' && linkBox)}
@@ -68,12 +73,12 @@ const linkBox = 'group transition-colors duration-200 hover:border-foreground ho
               )}
             </Tag>
             {i < last && (
-              <>
-                <div aria-hidden="true" class="absolute top-0 bottom-0 -right-8 hidden w-8 items-center justify-center text-muted-foreground lg:flex"><ArrowRight class="size-4" /></div>
-                <div aria-hidden="true" class="flex h-8 items-center justify-center text-muted-foreground lg:hidden"><ArrowDown class="size-4" /></div>
-              </>
+              <div aria-hidden="true" class="absolute top-0 bottom-0 -right-8 hidden w-8 items-center justify-center text-muted-foreground lg:flex"><ArrowRight class="size-4" /></div>
             )}
           </div>
+          {i < last && (
+            <div aria-hidden="true" class="order-3 flex h-12 items-center justify-center text-muted-foreground lg:hidden"><ArrowDown class="size-4" /></div>
+          )}
         </li>
       );
     })}
@@ -85,15 +90,15 @@ const linkBox = 'group transition-colors duration-200 hover:border-foreground ho
         <div class="flex justify-center">{i > 0 && <span class="h-full w-px border-l border-dashed border-muted-foreground/60"></span>}</div>
       ))}
     </div>
-    <div aria-hidden="true" class="-mt-8 flex h-8 items-center justify-center text-muted-foreground lg:hidden"><ArrowUpDown class="size-4" /></div>
-    <div class="flex flex-col gap-1 rounded-xl border border-border bg-muted px-4 py-4 md:flex-row md:items-center md:justify-between md:px-6">
-      <span class="label-mono text-meta">{map.tags.base}</span>
+    <div aria-hidden="true" class="flex h-12 items-center justify-center text-muted-foreground lg:hidden"><ArrowUpDown class="size-4" /></div>
+    <div class="flex flex-col gap-1 rounded-xl bg-foreground px-4 py-4 text-background md:flex-row md:items-center md:justify-between md:px-6">
+      <span class="label-mono">{map.tags.base}</span>
       <h3 class="text-base font-semibold md:flex-1 md:pl-4">{map.erp.title}</h3>
-      <span class="text-sm text-muted-foreground">{map.erp.body}</span>
+      <span class="text-sm">{map.erp.body}</span>
     </div>
   </div>
 
-  <div class="grid gap-4 md:grid-cols-2">
+  <div class="grid items-start gap-4 md:grid-cols-2">
     <a href={map.access.href} class={cn('relative flex flex-col gap-2 overflow-hidden rounded-xl p-4 md:p-6', box.mine, linkBox)}>
       <span aria-hidden="true" class="absolute left-0 right-0 top-0 h-1 bg-brand"></span>
       <span class="label-mono text-brand-text">{map.tags.layer} · {map.tags.mine}</span>
@@ -117,7 +122,7 @@ const linkBox = 'group transition-colors duration-200 hover:border-foreground ho
   <figcaption>
     <ul class="flex flex-wrap gap-4 text-sm text-muted-foreground" aria-label="Legend">
       <li class="flex items-center gap-2"><span aria-hidden="true" class="relative h-4 w-6 overflow-hidden rounded-lg border border-foreground/20 bg-card"><span class="absolute left-0 right-0 top-0 h-1 bg-brand"></span></span>{map.legend.mine}</li>
-      <li class="flex items-center gap-2"><span aria-hidden="true" class="h-4 w-6 rounded-lg border border-border bg-card"></span>{map.legend.system}</li>
+      <li class="flex items-center gap-2"><span aria-hidden="true" class="h-4 w-6 rounded-lg border border-muted-foreground/40 bg-card"></span>{map.legend.system}</li>
       <li class="flex items-center gap-2"><span aria-hidden="true" class="h-4 w-6 rounded-lg border border-dashed border-muted-foreground/40"></span>{map.legend.outside}</li>
       <li class="flex items-center gap-2"><ArrowUpRight class="size-4 text-brand-text" aria-hidden="true" />{map.legend.link}</li>
     </ul>
