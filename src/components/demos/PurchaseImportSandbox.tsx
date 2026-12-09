@@ -161,9 +161,15 @@ export default function PurchaseImportSandbox() {
           <span className="text-lg font-semibold">2 POs in this submission</span>
         </div>
         <div className="flex flex-wrap gap-2" aria-label="Submission status">
-          <Chip tone="success">Ready {ready.length}</Chip>
-          {blocked.length > 0 && <Chip tone="danger">Needs fixing {blocked.length}</Chip>}
-          {pending.length > 0 && <Chip tone="neutral">Not imported {pending.length}</Chip>}
+          {sent !== null ? (
+            <Chip tone="success">Sent {sent.length}</Chip>
+          ) : (
+            <>
+              <Chip tone="success">Ready {ready.length}</Chip>
+              {blocked.length > 0 && <Chip tone="danger">Needs fixing {blocked.length}</Chip>}
+              {pending.length > 0 && <Chip tone="neutral">Not imported {pending.length}</Chip>}
+            </>
+          )}
         </div>
       </div>
 

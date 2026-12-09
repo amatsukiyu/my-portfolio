@@ -214,7 +214,7 @@ export default function SupportTeamSandbox() {
           </section>
 
           <section aria-labelledby="ar-systems" className="rounded-xl border border-border bg-card p-6">
-            <h3 id="ar-systems" className="text-base font-semibold">Systems (2 requests will be created)</h3>
+            <h3 id="ar-systems" className="text-base font-semibold">{submitted ? "Systems (2 requests were created)" : "Systems (2 requests will be created)"}</h3>
             <ul className="mt-4 flex flex-col gap-3">
               {SYSTEMS.map((s) => (
                 <li key={s.name} className="flex flex-col gap-1 rounded-lg bg-muted px-4 py-3">
@@ -230,8 +230,8 @@ export default function SupportTeamSandbox() {
           <section aria-labelledby="ar-chain" className="rounded-xl border border-border bg-card p-6">
             <h3 id="ar-chain" className="text-base font-semibold">{submitted ? "Approver's view" : "Where this request goes"}</h3>
             {submitted && cross && team && (
-              <div className="mt-4 flex items-start gap-2 rounded-lg bg-info-subtle px-3 py-2 text-info animate-in fade-in duration-300">
-                <Shuffle aria-hidden="true" className="mt-1 size-4 shrink-0" />
+              <div className="mt-4 flex items-start gap-2 rounded-lg bg-muted px-3 py-2 text-foreground animate-in fade-in duration-300">
+                <Shuffle aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted-foreground" />
                 <span>Applicant belongs to {OWN.name}, supporting {team.name}</span>
               </div>
             )}
