@@ -165,7 +165,7 @@ export default function CompanyLookupSandbox() {
           tabIndex={-1}
           role="group"
           aria-label="Submitted request and its approval chain"
-          className="grid gap-4 rounded-lg animate-in fade-in duration-300 lg:grid-cols-12"
+          className="grid gap-4 rounded-lg animate-in fade-in duration-300 lg:grid-cols-12 lg:items-start"
         >
           <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-6 lg:col-span-5">
             <h3 className="text-base font-semibold">Request</h3>
@@ -214,7 +214,7 @@ export default function CompanyLookupSandbox() {
 
             {state === "picked" ? (
               <div data-focus="picked" tabIndex={-1} className="flex flex-col gap-4 rounded-lg animate-in fade-in duration-300">
-                <div className="flex items-start gap-3 rounded-lg bg-muted px-4 py-3">
+                <div className="flex items-start gap-3 rounded-lg border border-transparent bg-muted px-4 py-3 dark:border-border">
                   <Building2 aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted-foreground" />
                   <div className="flex flex-col gap-1">
                     <span className="font-medium">{ON_FILE.name}</span>

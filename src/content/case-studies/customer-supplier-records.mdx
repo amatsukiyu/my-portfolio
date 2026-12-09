@@ -14,17 +14,17 @@ meta:
   - label: "Team"
     value: "Me + 1 engineer (front end and back end)"
   - label: "Timeline"
-    value: "Live 2 Dec 2026"
+    value: "Oct–Dec 2026 · live 2 Dec 2026"
   - label: "Scope"
     value: "Legacy audit, requirements, prototype, acceptance and user testing"
 card:
-  order: 9
+  order: 7
   industry: "E-commerce operations"
   title: "Customer & Supplier Records"
   blurb: "A customer and supplier system that stores each company once, fills its details from the government registry when it has a tax ID, and checks them every day."
   image:
-    src: "../../assets/images/customer-supplier-records-duplicate-prompt-stage.png"
-    alt: "Duplicate tax ID: the form offers the company already on file"
+    src: "../../assets/images/customer-supplier-records-company-page-stage.png"
+    alt: "One company page listing both a customer and a supplier relationship"
   metrics:
     - value: "375"
       label: "Companies behind 544 relationships (169 fewer duplicate records)"
@@ -46,7 +46,6 @@ import companyPageM from '../../assets/images/customer-supplier-records-company-
 import registryAutofill from '../../assets/images/customer-supplier-records-registry-autofill-stage.png';
 import registryAutofillM from '../../assets/images/customer-supplier-records-registry-autofill-stage-m.png';
 import dissolvedCompany from '../../assets/images/customer-supplier-records-dissolved-company-stage.png';
-import dissolvedCompanyM from '../../assets/images/customer-supplier-records-dissolved-company-stage-m.png';
 
 export const layers = [
   {
@@ -121,14 +120,14 @@ Applicants typed company details such as name, registered address and capital by
 
 <ProjectImage src={registryAutofill} mobile={registryAutofillM} wide alt="New-customer form with the company name, responsible person, founding date, capital and registered address filled from the government registry and locked" caption="Entering a tax ID fills the registered fields from the registry and locks them; the live system also lets applicants switch to manual entry." />
 
-<ProjectImage src={dissolvedCompany} mobile={dissolvedCompanyM} wide alt="Company page with a warning that the registry lists the company as dissolved; its customer relationship keeps its status until someone acts" caption="When the registry shows a company as dissolved, the system flags it but leaves its relationships for a person to handle." />
+<ProjectImage src={dissolvedCompany} wide alt="Company page with a warning that the registry lists the company as dissolved; its customer relationship keeps its status until someone acts" caption="When the registry shows a company as dissolved, the system flags it but leaves its relationships for a person to handle." />
 
 </Section>
 
 {/* User testing */}
 <Section title="User Testing">
 
-From 24 to 26 November, six people in four roles tested the system: two applicants, two managers, one finance colleague and me, from operations management. The top issue was finding the way into the master data, so requests now have a "View master data" button. For smaller menu issues, I reordered the payment-terms menu and put finance's "All requests" back in the sidebar myself with AI, opening pull requests for the engineer. Notification and data details, such as the name format in emails, went to the engineer.
+From 24 to 26 November, six people in four roles tested the system: two applicants, two managers, one finance colleague and me, from operations management. The top issue was finding the way into the master data, so I added a "View master data" button to requests myself with AI. I did the same for two smaller menu issues, reordering the payment-terms menu and putting finance's "All requests" back in the sidebar, and opened pull requests for the engineer. Notification and data details, such as the name format in emails, went to the engineer.
 
 </Section>
 

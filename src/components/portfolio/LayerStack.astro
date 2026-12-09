@@ -16,7 +16,7 @@ interface Props {
 }
 
 const { layers, label, caption } = Astro.props;
-const indent = ['', 'ml-4 md:ml-8', 'ml-8 md:ml-16'];
+const indent = ['', 'ml-2 sm:ml-4 md:ml-8', 'ml-4 sm:ml-8 md:ml-16']; // half-size steps on phones
 const indentFor = (i: number) => indent.at(Math.min(i, indent.length - 1));
 ---
 
