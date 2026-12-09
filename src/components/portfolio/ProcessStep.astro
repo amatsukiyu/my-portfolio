@@ -2,19 +2,32 @@
 interface Props {
   n: string;
   title: string;
+  wide?: boolean; // inside a wide Section: number + title on 4 columns, text on 8 (the site grid)
 }
 
-const { n, title } = Astro.props;
+const { n, title, wide = false } = Astro.props;
 // "Finding → Response" titles: the finding reads quieter, the response in full colour (styling only).
 const arrow = title.indexOf(' → ');
 const finding = arrow > -1 ? title.slice(0, arrow) : null;
 const response = arrow > -1 ? title.slice(arrow + 3) : title;
 ---
 
-<div class="grid gap-2 border-t border-border pt-6">
-  <span class="label-mono text-brand-text">{n}</span>
-  <h3 class="text-lg font-semibold">
-    {finding && <span class="text-muted-foreground">{finding} → </span>}{response}
-  </h3>
-  <div class="max-w-prose space-y-4 text-base"><slot /></div>
-</div>
+{wide ? (
+  <div class="grid gap-2 border-t border-border pt-6 md:grid-cols-12 md:gap-6">
+    <div class="grid content-start gap-2 md:col-span-4">
+      <span class="label-mono text-brand-text">{n}</span>
+      <h3 class="text-lg font-semibold">
+        {finding && <span class="text-muted-foreground">{finding} → </span>}{response}
+      </h3>
+    </div>
+    <div class="max-w-prose space-y-4 text-base md:col-span-8"><slot /></div>
+  </div>
+) : (
+  <div class="grid gap-2 border-t border-border pt-6">
+    <span class="label-mono text-brand-text">{n}</span>
+    <h3 class="text-lg font-semibold">
+      {finding && <span class="text-muted-foreground">{finding} → </span>}{response}
+    </h3>
+    <div class="max-w-prose space-y-4 text-base"><slot /></div>
+  </div>
+)}

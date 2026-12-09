@@ -11,25 +11,30 @@ interface Props {
 
 const { href, card } = Astro.props;
 const Wrapper = href ? 'a' : 'div';
+// md+: the card spans two rows of the parent grid as a subgrid (top content / metrics), so the metric
+// rows of cards side by side line up however long each blurb or metric label is.
+const span = 'md:row-span-2 md:grid md:grid-rows-subgrid md:gap-0';
 const wrapperClass = href
-  ? 'group block h-full rounded-xl focus-visible:outline-2'
-  : 'group block h-full rounded-xl';
+  ? `group block h-full rounded-xl focus-visible:outline-2 ${span}`
+  : `group block h-full rounded-xl ${span}`;
 ---
 
 <Wrapper href={href ?? undefined} class={wrapperClass}>
-  <Card className="h-full rounded-xl overflow-hidden gap-0 p-0 transition-colors group-hover:ring-foreground/20">
-    <Image src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover" widths={[400, 800, 1120]} sizes="(min-width: 768px) 560px, 100vw" />
-    <div class="flex flex-1 flex-col gap-3 p-6">
-      <Badge variant="mono">{card.industry}</Badge>
-      <h3 class="text-lg font-semibold">{card.title}</h3>
-      <p class="text-base text-muted-foreground">{card.blurb}</p>
-      {card.metrics.length > 0 && (
-        <div class="mt-auto grid grid-cols-2 gap-6 pt-3">
-          {card.metrics.map((metric) => (
-            <div><div class="text-2xl font-semibold tracking-tight">{metric.value}</div><div class="text-sm text-muted-foreground">{metric.label}</div></div>
-          ))}
-        </div>
-      )}
+  <Card className={`h-full rounded-xl overflow-hidden gap-0 p-0 transition-colors group-hover:ring-foreground/20 ${span}`}>
+    <div class="flex flex-col">
+      <Image src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover" widths={[400, 800, 1120]} sizes="(min-width: 768px) 560px, 100vw" />
+      <div class="flex flex-col gap-3 p-6">
+        <Badge variant="mono">{card.industry}</Badge>
+        <h3 class="text-lg font-semibold">{card.title}</h3>
+        <p class="text-base text-muted-foreground">{card.blurb}</p>
+      </div>
     </div>
+    {card.metrics.length > 0 && (
+      <div class="mt-auto grid grid-cols-2 gap-6 px-6 pb-6 md:mt-0 md:self-start">
+        {card.metrics.map((metric) => (
+          <div><div class="text-2xl font-semibold tracking-tight">{metric.value}</div><div class="text-sm text-muted-foreground">{metric.label}</div></div>
+        ))}
+      </div>
+    )}
   </Card>
 </Wrapper>

@@ -7,7 +7,7 @@ summary: "Rebuilding a purchase-order approval system so sales can send up to 10
 hero:
   src: "../../assets/images/purchase-approval-hero-stage.png"
   mobile: "../../assets/images/purchase-approval-hero-stage-m.png"
-  alt: "Purchase order form with two POs sent together: one reconciles and can be sent, the other is NT$87.2 off and blocked"
+  alt: "Purchase order form showing PO 2, NT$87.2 off: flagged in red and blocked from sending until it is fixed"
 meta:
   - label: "Role"
     value: "Product manager, product designer, front end (built with AI)"
@@ -96,7 +96,7 @@ I started with the legacy system itself: its rules, its scripts and its order hi
 {/* Key decisions */}
 <Section title="Key Decisions" wide>
 
-<ProcessStep n="01" title="Errors surfaced after submit → Checks at the moment of import">
+<ProcessStep wide n="01" title="Errors surfaced after submit → Checks at the moment of import">
 
 Sales already work out quantities in their own spreadsheets, so instead of handing them a blank sheet, the system reads a fixed export tab added to that sheet, checks every item on the spot and shows whether the totals reconcile: green "Matches" can be sent, red "Off by NT$N" has to be fixed first.
 
@@ -108,7 +108,7 @@ Items stay read-only on screen and change only by editing the sheet and re-impor
   <PurchaseImportSandbox client:load />
 </SandboxFrame>
 
-<ProcessStep n="02" title="Approval chain hinged on a typed-in field → Route from the team on the PO">
+<ProcessStep wide n="02" title="Approval chain hinged on a typed-in field → Route from the team on the PO">
 
 In the old app the approval chain started from a "planner" email that applicants typed in by hand, and in 867 historical POs it named someone other than the applicant.
 
@@ -120,7 +120,7 @@ The new rule could let a team manager approve their own PO — something that ne
 
 <ProjectImage src={approverQueue} mobile={approverQueueM} wide alt="Approver queue sorted by expected arrival date, with urgent tags and the current step" caption="Approvers see their queue sorted by expected arrival date, so urgent orders rise to the top without a separate pin rule." />
 
-<ProcessStep n="03" title="Approved POs waited for a batch script → Write straight to logistics and the ERP">
+<ProcessStep wide n="03" title="Approved POs waited for a batch script → Write straight to logistics and the ERP">
 
 The plan was to have the new system call the old logistics script, but its code had no write interface, so the system now writes approved POs into a copy of the sheet logistics already uses and splits the items into each warehouse tab.
 

@@ -272,8 +272,15 @@ function PoCard({ po, items, status, diff, onImport, onFix, hydrated }: { po: Po
         ) : (
           <div className="flex flex-col gap-4 animate-in fade-in duration-300">
             <div className="overflow-x-auto">
-              <table className="w-full text-left">
+              <table className="w-full table-fixed text-left">
                 <caption className="sr-only">Items in PO {po.n} (read-only)</caption>
+                {/* Fixed column widths so PO 1 and PO 2 line up side by side. */}
+                <colgroup>
+                  <col />
+                  <col className="w-16" />
+                  <col className="hidden w-24 sm:table-column" />
+                  <col className="w-28" />
+                </colgroup>
                 <thead>
                   <tr className="text-xs text-muted-foreground">
                     <th scope="col" className="py-2 pr-4 font-medium">Item</th>

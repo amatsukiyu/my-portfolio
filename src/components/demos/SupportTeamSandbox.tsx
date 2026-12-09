@@ -42,11 +42,13 @@ export default function SupportTeamSandbox() {
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
   const supportRef = useRef<HTMLButtonElement>(null)
-  const focusNext = useRef<"select" | "support" | null>(null)
+  const confirmRef = useRef<HTMLButtonElement>(null)
+  const focusNext = useRef<"select" | "support" | "confirm" | null>(null)
 
   useEffect(() => {
     if (focusNext.current === "select") selectRef.current?.focus()
     if (focusNext.current === "support") supportRef.current?.focus()
+    if (focusNext.current === "confirm") confirmRef.current?.focus()
     focusNext.current = null
   }, [mode])
 
@@ -60,6 +62,8 @@ export default function SupportTeamSandbox() {
   function choose(id: string) {
     const t = TEAMS.find((x) => x.id === id)
     if (!t) return
+    // The Select unmounts once a team is chosen, so move focus on to Confirm.
+    focusNext.current = "confirm"
     setTeam(t)
     setMode("supporting")
     setAnnounce(`Approver changed to ${t.manager}, ${t.name} manager.`)
@@ -125,10 +129,11 @@ export default function SupportTeamSandbox() {
         <div className="flex flex-col gap-4 lg:col-span-7">
           <section aria-labelledby="ar-applicant" className="rounded-xl border border-border bg-card p-6">
             <h3 id="ar-applicant" className="text-base font-semibold">Applicant</h3>
-            <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-4">
+            <dl className="mt-4 flex flex-col gap-4 sm:gap-3">
               <Row label="Name" value="Sam Sample" />
               <Row label="Email" value="sam.sample@example.com" />
               <Row label="Team" value={OWN.name} />
+              <div className="grid gap-1 sm:grid-cols-4 sm:gap-6">
               <dt className="text-muted-foreground sm:pt-3">Approver</dt>
               <dd className="sm:col-span-3">
                 {mode === "choosing" ? (
@@ -138,7 +143,7 @@ export default function SupportTeamSandbox() {
                       <SelectTrigger id="ar-team" ref={selectRef} className="w-full">
                         <SelectValue placeholder="Choose the team you're supporting…" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent onCloseAutoFocus={(e) => e.preventDefault()}>
                         {TEAMS.map((t) => (
                           <SelectItem key={t.id} value={t.id}>
                             {t.manager} · {t.name}
@@ -178,6 +183,7 @@ export default function SupportTeamSandbox() {
                   </span>
                 )}
               </dd>
+              </div>
             </dl>
           </section>
 
@@ -212,7 +218,7 @@ export default function SupportTeamSandbox() {
                 Start over
               </Button>
             ) : (
-              <Button onClick={submit} disabled={!ready || mode === "choosing"} className={DISABLED}>
+              <Button ref={confirmRef} onClick={submit} disabled={!ready || mode === "choosing"} className={DISABLED}>
                 <Check aria-hidden="true" />
                 Confirm &amp; submit
               </Button>
@@ -226,9 +232,9 @@ export default function SupportTeamSandbox() {
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <>
+    <div className="grid gap-1 sm:grid-cols-4 sm:gap-6">
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="break-words sm:col-span-3">{value}</dd>
-    </>
+    </div>
   )
 }

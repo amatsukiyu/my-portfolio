@@ -29,10 +29,10 @@ const small = mobile
   {small ? (
     <picture>
       <source media="(max-width: 767px)" srcset={small.srcSet.attribute} sizes="100vw" width={mobile!.width} height={mobile!.height} type="image/webp" />
-      <Image src={src} alt={alt} class="w-full rounded-xl border border-border" widths={widths.length ? widths : [src.width]} sizes={sizes} />
+      <Image src={src} alt={alt} class="w-full rounded-xl border border-border dark:border-foreground/15" widths={widths.length ? widths : [src.width]} sizes={sizes} />
     </picture>
   ) : (
-    <Image src={src} alt={alt} class="w-full rounded-xl border border-border" widths={widths.length ? widths : [src.width]} sizes={sizes} />
+    <Image src={src} alt={alt} class="w-full rounded-xl border border-border dark:border-foreground/15" widths={widths.length ? widths : [src.width]} sizes={sizes} />
   )}
   {caption && <figcaption class="mt-3 max-w-prose text-sm text-muted-foreground">{caption}</figcaption>}
 </figure>

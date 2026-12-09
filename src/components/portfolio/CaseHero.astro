@@ -16,7 +16,7 @@ const widths = [640, 1280, 2240].filter((w) => w <= hero.src.width);
 const small = hero.mobile
   ? await getImage({ src: hero.mobile, widths: [480, 960, 1200].filter((w) => w <= hero.mobile!.width), sizes: '100vw', format: 'webp' })
   : null;
-const imgClass = 'mt-12 w-full rounded-xl border border-border';
+const imgClass = 'mt-12 w-full rounded-xl border border-border dark:border-foreground/15';
 const crumbLink = 'inline-flex min-h-11 min-w-11 items-center justify-center hover:text-foreground';
 ---
 

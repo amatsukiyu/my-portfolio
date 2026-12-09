@@ -49,18 +49,6 @@ const crumbLink = 'inline-flex min-h-11 min-w-11 items-center justify-center hov
     </div>
   </section>
 
-  <Section title="Context">
-    {hub.context.map((text) => <P>{text}</P>)}
-  </Section>
-
-
-  <Section title="Shared rules">
-    <P>{hub.rules.intro}</P>
-    {hub.rules.items.map((rule, i) => (
-      <ProcessStep n={String(i + 1).padStart(2, '0')} title={rule.title}>{rule.body}</ProcessStep>
-    ))}
-  </Section>
-
   <section id="systems" class="py-24 md:py-32 border-t border-border">
     <div class="mx-auto w-full max-w-page px-6 md:px-8">
       <h2 class="text-2xl md:text-4xl font-semibold tracking-tight">The systems</h2>
@@ -79,6 +67,17 @@ const crumbLink = 'inline-flex min-h-11 min-w-11 items-center justify-center hov
       </div>
     </div>
   </section>
+
+  <Section title="Context">
+    {hub.context.map((text) => <P>{text}</P>)}
+  </Section>
+
+  <Section title="Shared rules">
+    <P>{hub.rules.intro}</P>
+    {hub.rules.items.map((rule, i) => (
+      <ProcessStep n={String(i + 1).padStart(2, '0')} title={rule.title}>{rule.body}</ProcessStep>
+    ))}
+  </Section>
 
   <FooterCta heading="Thanks for the visit." text="Reach out and let's chat." buttonLabel="Get In Touch" />
 </BaseLayout>
