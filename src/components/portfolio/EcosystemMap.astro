@@ -11,6 +11,7 @@ import type { hub } from '../../data/internal-tools';
 //   its system, and a dashed "feeds" connector points down into that system (IT2-fix: the arrow under
 //   an input must land on the system it feeds, not on the next step).
 // Linked systems are real links with hover and focus states.
+// The whole map sits on a gray blueprint-grid panel (owner, 2026-12-09) so it reads as one block.
 type MapContent = (typeof hub)['map'];
 interface Props {
   map: MapContent;
@@ -20,14 +21,14 @@ const { map } = Astro.props;
 const last = map.flow.length - 1;
 
 const box = {
-  outside: 'border border-dashed border-muted-foreground/40 bg-transparent',
+  outside: 'border border-dashed border-muted-foreground/40 bg-muted',  /* solid gray so grid lines never cross text */
   system: 'border border-border bg-card',
   mine: 'border border-foreground/20 bg-card shadow-sm',
 };
 const linkBox = 'group transition-colors duration-200 hover:border-foreground hover:bg-accent focus-visible:outline-2';
 ---
 
-<figure class="flex flex-col gap-8">
+<figure class="flex flex-col gap-8 rounded-xl border border-border bg-blueprint p-4 md:p-8">
   <ol aria-label={map.flowLabel} class="flex flex-col lg:grid lg:grid-cols-5 lg:gap-8">
     {map.flow.map((node, i) => {
       const Tag = 'href' in node && node.href ? 'a' : 'div';
