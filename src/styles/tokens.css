@@ -42,7 +42,7 @@
   --accent: var(--neutral-75);            /* shadcn hover surface — never lime */
   --accent-foreground: var(--neutral-950);
   --border: var(--neutral-100);
-  --input: var(--neutral-100);
+  --input: var(--neutral-200);
   --ring: var(--neutral-950);
   --brand: var(--lime-400);               /* fills, dots, underlines only */
   --brand-text: var(--lime-800);          /* green text */

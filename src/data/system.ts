@@ -37,7 +37,7 @@ export const colors: ColorToken[] = [
   { name: 'accent', cls: 'bg-accent', light: '#F4F4F5', dark: '#161616' },
   { name: 'accent-foreground', cls: 'bg-accent-foreground', light: '#0A0A0A', dark: '#F5F5F5' },
   { name: 'border', cls: 'bg-border', light: '#E5E5E5', dark: '#1F1F1F' },
-  { name: 'input', cls: 'bg-input', light: '#E5E5E5', dark: '#1F1F1F' },
+  { name: 'input', cls: 'bg-input', light: '#D4D4D8', dark: '#1F1F1F' },
   { name: 'ring', cls: 'bg-ring', light: '#0A0A0A', dark: '#C8FF00' },
   { name: 'brand', cls: 'bg-brand', light: '#C8FF00', dark: '#C8FF00' },
   { name: 'brand-text', cls: 'bg-brand-text', light: '#4D6B00', dark: '#C8FF00' },
