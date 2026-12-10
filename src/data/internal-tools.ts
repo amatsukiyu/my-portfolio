@@ -8,7 +8,7 @@ export const hubHref = '/projects/internal-tools.html';
 
 export const hub = {
   name: 'Internal Tools',
-  title: "Rebuilding a company's internal tools to cut manual work",
+  title: 'Rebuilding internal tools to streamline company-wide workflows',
   seoTitle: 'Internal Tools - E-commerce Operations',
   label: 'Internal tools · E-commerce operations',
   roles: ['Product manager', 'Product designer', 'Front end, built with AI'],
