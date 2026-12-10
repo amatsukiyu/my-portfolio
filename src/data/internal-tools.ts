@@ -13,7 +13,7 @@ export const hub = {
   label: 'Internal tools · E-commerce operations',
   roles: ['Product manager', 'Product designer', 'Front end, built with AI'],
   summary:
-    'As product manager and designer, I took three systems from audit to launch between September and December 2026, and built the front end of two of them myself with AI. Sales now send 10 purchase orders in one go instead of one at a time.',
+    'As product manager and designer, I launched three systems between September and December 2026, and built the front end of two of them myself with AI. Sales can now send up to 10 purchase orders in one go instead of one at a time.',
   context: [
     'At a Taiwanese e-commerce operations company, internal requests ran on AppSheet apps that had become costly to maintain. I led their rebuild as separate web systems, each with its own users and launch. Purchase Approval went live on 15 September 2026 and Access Requests on 28 October 2026. Customer & Supplier Records went live on 2 December 2026, and Org Data, the layer they all draw on, is in progress.',
     'On Purchase Approval and Access Requests I was the product manager and designer and built the front end with AI, working with one back-end engineer.',
@@ -110,7 +110,7 @@ export const hubCard: {
 } = {
   order: 0,
   industry: 'Product builder · Internal tools',
-  title: 'Internal Tools: three systems from spec to shipped code',
+  title: 'Internal Tools: three systems, two front ends I built myself',
   blurb:
     'As product manager and designer, I replaced a company\'s hard-to-maintain AppSheet apps with three connected web systems, and built the front end of two of them myself with AI.',
   image: { src: cardImage, alt: 'Prototype screens from Access Requests and Purchase Approval' },
