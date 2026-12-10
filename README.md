@@ -76,4 +76,4 @@ Built assets (images, CSS, fonts) are emitted under `/_astro/` with hashed file 
 
 ## Repository notes
 
-The root-level `index.html`, `contact.html`, `projects/*.html`, `partials/`, `css/style.css`, `js/main.js`, `build.py` and `serve.py` are the previous hand-written version of the site. They are outside `src/` and `public/`, so Astro does not build them.
+The site was previously a hand-written static HTML version. It has been fully rebuilt in `src/` and the old files have been removed; they remain available in the git history.
