@@ -7,11 +7,13 @@ import cardImage from '../assets/images/internal-tools-card-stage.png';
 export const hubHref = '/projects/internal-tools.html';
 
 export const hub = {
-  title: 'Internal Tools',
+  name: 'Internal Tools',
+  title: 'Replacing a company\'s hard-to-maintain internal apps with connected systems that cut manual work',
   seoTitle: 'Internal Tools - E-commerce Operations',
   label: 'Internal tools · E-commerce operations',
+  roles: ['Product manager', 'Product designer', 'Front end, built with AI'],
   summary:
-    "Rebuilding the AppSheet apps behind a Taiwanese e-commerce operations company's purchasing, access and customer & supplier records as web systems whose approval chains all come from the same org data.",
+    'As product manager and designer, I took three systems from audit to launch between September and December 2026, and built the front end of two of them myself with AI. Sales now send 10 purchase orders in one go instead of one at a time.',
   context: [
     'At a Taiwanese e-commerce operations company, internal requests ran on AppSheet apps that had become costly to maintain. I led their rebuild as separate web systems, each with its own users and launch. Purchase Approval went live on 15 September 2026 and Access Requests on 28 October 2026. Customer & Supplier Records went live on 2 December 2026, and Org Data, the layer they all draw on, is in progress.',
     'On Purchase Approval and Access Requests I was the product manager and designer and built the front end with AI, working with one back-end engineer.',
@@ -106,11 +108,11 @@ export const hubCard: {
   image: { src: ImageMetadata; alt: string };
   metrics: { value: string; label: string }[];
 } = {
-  order: 6,
-  industry: 'Internal tools · E-commerce operations',
-  title: 'Internal Tools',
+  order: 0,
+  industry: 'Product builder · Internal tools',
+  title: 'Internal Tools: three systems from spec to shipped code',
   blurb:
-    "Rebuilding a Taiwanese e-commerce operations company's AppSheet apps for purchasing, access and customer & supplier records as web systems that share one set of org data.",
+    'As product manager and designer, I replaced a company\'s hard-to-maintain AppSheet apps with three connected web systems, and built the front end of two of them myself with AI.',
   image: { src: cardImage, alt: 'Prototype screens from Access Requests and Purchase Approval' },
   metrics: [
     { value: '10', label: 'POs sent in one go (was 1)' },

@@ -34,12 +34,15 @@ const crumbLink = 'inline-flex min-h-11 min-w-11 items-center justify-center hov
           <li aria-hidden="true">/</li>
           <li><a href="/projects.html" class={crumbLink}>Projects</a></li>
           <li aria-hidden="true" class="hidden md:block">/</li>
-          <li aria-current="page" class="sr-only text-foreground md:not-sr-only">{hub.title}</li>
+          <li aria-current="page" class="sr-only text-foreground md:not-sr-only">{hub.name}</li>
         </ol>
       </nav>
       <Badge variant="mono">{hub.label}</Badge>
-      <h1 class="text-4xl md:text-5xl font-semibold tracking-tight">{hub.title}</h1>
+      <h1 class="max-w-4xl text-4xl md:text-5xl font-semibold tracking-tight">{hub.title}</h1>
       <p class="max-w-prose text-lg text-muted-foreground">{hub.summary}</p>
+      <ul aria-label="My roles" class="flex flex-wrap gap-2">
+        {hub.roles.map((role) => <li><Badge variant="outline">{role}</Badge></li>)}
+      </ul>
     </div>
   </div>
 

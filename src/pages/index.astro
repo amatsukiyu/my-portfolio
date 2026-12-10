@@ -41,7 +41,7 @@ const cards = await getProjectCards();
     <div class="mx-auto w-full max-w-page px-6 md:px-8">
       {sections.caseStudies.label && <Badge variant="outline">{sections.caseStudies.label}</Badge>}
       <h2 class="text-2xl md:text-4xl font-semibold tracking-tight">{sections.caseStudies.heading}</h2>
-      {/* The first card (Rewards Hub) is featured across both columns, so 1 + 6 cards fill the 2-column grid evenly. */}
+      {/* The first card (Internal Tools) is featured across both columns, so 1 + 6 cards fill the 2-column grid evenly. */}
       <div class="mt-12 grid gap-4 md:grid-cols-2">
         {cards.map(({ href, card }, i) => (
           i === 0 ? <div class="min-w-0 md:col-span-2"><ProjectCard href={href} card={card} row featured /></div> : <ProjectCard href={href} card={card} />

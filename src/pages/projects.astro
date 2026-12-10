@@ -12,7 +12,7 @@ import { hubHref } from '../data/internal-tools';
 // already on the site: the hero's "8+ years experience" and the chip categories.
 // Chip category = the card's industry, except the Internal Tools hub: its label ("Internal tools · E-commerce
 // operations") also names the company's field, so its chip keeps only what the work is.
-// The first card (Rewards Hub) is featured: a larger image column than the other rows, as on the home page.
+// The first card (Internal Tools) is featured: a larger image column than the other rows, as on the home page.
 const cards = (await getProjectCards()).map((c) => ({ ...c, category: c.href === hubHref ? 'Internal tools' : c.card.industry }));
 const categories = [...new Set(cards.map((c) => c.category))];
 const count = (category: string) => cards.filter((c) => c.category === category).length;
