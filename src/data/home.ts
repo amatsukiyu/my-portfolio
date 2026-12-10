@@ -31,8 +31,8 @@ export interface Cta {
 export const hero: Hero = {
   avatar: { src: avatarSrc, alt: 'Anting Yu' },
   badge: 'Open to Work',
-  heading: "Hi, I'm Anting, a passionate product designer now based in Taipei",
-  subtitle: 'Outcome-oriented product designer with 8+ years experience',
+  heading: "Hi, I'm Anting, a product designer who builds.",
+  subtitle: 'Designing for crypto, e-commerce and insurance, and now building what I design.',
 };
 
 export const sections: Record<'caseStudies' | 'expertise' | 'tools' | 'recommendations', HomeSection> = {
