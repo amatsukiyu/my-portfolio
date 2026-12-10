@@ -1,0 +1,172 @@
+---
+title: "Redesign Referral Program for Maternity E-commerce Platform - Mamilove"
+seoTitle: "Redesign Referral Program - Mamilove"
+label: "Mamilove - E-commerce"
+summary: "Mamilove is an e-commerce platform selling baby and kids' products. It helps parents find products they can trust through real unboxings, a careful selection of good-quality products and an active review community."
+hero:
+  src: "../../assets/images/mamilove-referral-hero.png"
+  alt: "Three Mamilove app screens on a pink background: the shopping tab with an invite banner, the invite page and a friend's coupon page"
+meta:
+  - label: "Industry"
+    value: "E-commerce"
+  - label: "Role"
+    value: "UX / UI / Prototyping"
+  - label: "Timeline"
+    value: "Aug 2016 – Mar 2018"
+  - label: "Research"
+    value: "User interviews, usability tests, cognitive walkthroughs"
+card:
+  order: 10
+  industry: "E-commerce"
+  title: "Redesign Referral Program for Maternity E-commerce Platform - Mamilove"
+  blurb: "A redesign of the MGM (Moms Gather Moms) referral program of a mom and baby e-commerce platform."
+  image:
+    src: "../../assets/images/mamilove-referral-hero.png"
+    alt: "Mamilove referral program app screens"
+---
+import CardGrid from '../../components/portfolio/CardGrid.astro';
+import ImageGrid from '../../components/portfolio/ImageGrid.astro';
+import InfoCard from '../../components/portfolio/InfoCard.astro';
+import ProcessStep from '../../components/portfolio/ProcessStep.astro';
+import ProjectImage from '../../components/portfolio/ProjectImage.astro';
+import ProjectVideo from '../../components/portfolio/ProjectVideo.astro';
+import Section from '../../components/portfolio/Section.astro';
+import Subheading from '../../components/portfolio/Subheading.astro';
+import appScreens from '../../assets/images/mamilove-app-screens.png';
+import journeyMap from '../../assets/images/mamilove-buyer-journey-map.jpg';
+import originalFlow from '../../assets/images/mamilove-original-mgm-flow.png';
+import originalFlowM from '../../assets/images/mamilove-original-mgm-flow-m.png';
+import inviteScreen from '../../assets/images/mamilove-mgm-invite-screen-bare.png';
+import giftBoxPopup from '../../assets/images/mamilove-gift-box-popup.png';
+import referrerPage from '../../assets/images/mamilove-referrer-page.png';
+import refereeLanding from '../../assets/images/mamilove-referee-landing-page.png';
+import facebookShare from '../../assets/images/mamilove-facebook-share-dialog.png';
+import referralFlowPoster from '../../assets/images/mamilove-video-referral-flow-poster.png';
+
+{/* Overview */}
+<Section title="Overview">
+
+I led the user research, user experience and interface of Mamilove from August 2016 to March 2018. I was involved in buyer personalization, increasing app downloads, calling back first-time buyers and the Moms Gather Moms (MGM) referral program.
+
+In the MGM program, I conducted user interviews to find out when and why users would want to refer their friends, and usability tests and cognitive walkthroughs to find the frustrating steps for referrers and referees in the original process.
+
+Based on those findings, I made the MGM program fit the Mamilove buyer's journey better and connected referrers with referees, which increased the program's referrers and referees.
+
+<ProjectImage src={appScreens} panel zoom alt="Four Mamilove app screens: product listing, product page, account tab and the MGM invite page" caption="Mamilove app screens; the MGM invite page is on the right." />
+
+</Section>
+
+{/* Goals */}
+<Section title="High Level Goals">
+
+<ProcessStep n="01" title="Increase the number of referrers and referees." />
+
+<ProcessStep n="02" title="Increase the new buyer rate and coupon redemption rate of the referral program." />
+
+</Section>
+
+{/* Discovery */}
+<Section title="The Discovery">
+
+After walking through the original MGM process, these questions came up:
+
+- Why and when would users recommend Mamilove to their friends from the heart?
+- Did our users know about the referral program?
+- How did they use the original referral program, and which part of it frustrated them most?
+
+<Subheading>Findings From Data and Buyer's Journey Map</Subheading>
+
+- Only 20% of buyers knew about the MGM program.
+- Buyers felt Mamilove was worth using when they had a great purchase experience, especially when a product turned out better than they expected.
+- Users who wrote reviews were more willing to share Mamilove with others.
+
+</Section>
+
+{/* Journey map */}
+<Section title="Buyer's Journey Map" wide>
+
+<ProjectImage src={journeyMap} wide scroll="tall" zoom alt="Buyer's journey map: a working-mom persona, then the Surfing, Consideration steps from browsing the homepage curations to paying the bill, and the Waiting, Receive the product steps up to the extra review bonus, with green notes on the moments buyers felt good" caption="The buyer's journey map: the persona, then every step from browsing the homepage to the extra review bonus. Green notes mark the high points: finally finding the ideal product, being satisfied with the purchase, recalling it while writing a review, and gaining the bonus." />
+
+</Section>
+
+{/* Existing process */}
+<Section title="Analysing the Existing Process">
+
+- Users easily overlooked the MGM program where it was displayed.
+- They felt lost when moving between pages of the MGM program.
+- They had no idea when they would get the reward.
+
+<Subheading>Problems</Subheading>
+
+- Program discoverability issues.
+- Users didn't feel emotionally connected when they saw the MGM promotion.
+- The MGM program's visuals were inconsistent.
+
+<ProjectImage src={originalFlow} mobile={originalFlowM} zoom alt="Three screens from the original MGM flow in Chinese: the side menu with the invite-friends entry, the referee's sign-up page and a welcome pop-up" caption="Part of the original MGM flow (UI in Chinese): the invite entry inside the side menu, the referee's sign-up page and the welcome pop-up after joining." />
+
+</Section>
+
+{/* Design goals and solutions */}
+<Section title="MGM Program">
+
+According to the research above, we concluded three main directions to work on and broke them down into tasks by outcome.
+
+<ProcessStep n="01" title="Program discoverability issues → Promote the MGM program at the right time and place">
+
+Based on the findings from the buyer's journey map, we tried promoting the MGM program at 3 different touch points of the journey in usability tests. The most effective timing was the next time buyers opened the Mamilove app after receiving a product they had bought from Mamilove.
+
+- Promote the MGM program in the shopping tab after buyers finish a complete purchase journey.
+- Keep it in the account tab at all times.
+
+</ProcessStep>
+
+<ProcessStep n="02" title="Inconsistent visuals → Unify the visual identity of the MGM program">
+
+To help users recognize the MGM program instinctively, I redesigned the program's visual identity and applied its key visual element in every situation.
+
+</ProcessStep>
+
+<ProjectImage src={giftBoxPopup} zoom alt="Mamilove website with a gift-box pop-up announcing a $100 friend coupon" caption="The program's key visual on the website: a pop-up telling the user they have received a $100 friend coupon." />
+
+<ProcessStep n="03" title="No emotional connection → Connect the referrers and referees">
+
+- Make the referral process shorter and easier.
+- Show information about the referees on the referrer's MGM page.
+- Redesign the description and image of the share link, so referees can easily get to know the program.
+
+</ProcessStep>
+
+<ImageGrid caption="The referrer's invite page in the app, “You get $100, I get $100” with a share-link button, and the referral flow (UI in Chinese): the invite page, sharing the link, and the list of invited friends with their status.">
+  <ProjectImage src={inviteScreen} stage="portrait" screen half alt="Mamilove app invite page with the $100 coupon key visual and a share-link button" />
+  <ProjectVideo src="/videos/mamilove-referral-program/mgm-referral-flow-prototype.mp4" poster={referralFlowPoster} width={920} height={1630} half stage="portrait" label="Prototype of the MGM referral flow in the Mamilove app" />
+</ImageGrid>
+
+<ImageGrid>
+  <ProjectImage src={refereeLanding} half stage zoom alt="Referee landing page showing the referring mom's photo and a $100 friend coupon above the sign-up options" caption="The referee's landing page shows who sent the coupon before asking them to sign up." />
+  <ProjectImage src={referrerPage} half stage zoom alt="Referrer's MGM page on the web with a share link, three steps to the reward and a list of three invited friends with their status" caption="The referrer's MGM page on the web: share link, the three steps to a reward, and each invited friend's status." />
+</ImageGrid>
+
+<ProjectImage src={facebookShare} zoom alt="Facebook share dialog showing the redesigned Mamilove share card with a $100 offer" caption="The redesigned share link as it appears when shared to Facebook." />
+
+</Section>
+
+{/* Result */}
+<Section title="Result & Learning">
+
+<CardGrid>
+
+<InfoCard title="Result">
+
+Two weeks after launch, the program's referrers and referees had increased. However, new buyers from the MGM program didn't increase significantly.
+
+</InfoCard>
+
+<InfoCard title="Learning">
+
+This shows referees might run into problems when they try to purchase for the first time. The post-launch retro also found that Mamilove was unfriendly to potential new buyers.
+
+</InfoCard>
+
+</CardGrid>
+
+</Section>

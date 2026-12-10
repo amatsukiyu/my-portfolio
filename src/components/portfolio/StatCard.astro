@@ -7,9 +7,11 @@ interface Props {
 }
 
 const { value, label } = Astro.props;
+// A trailing parenthetical such as "(7-day)" never breaks across lines.
+const paren = label.match(/^(.*?)\s*(\([^)]*\))$/);
 ---
 
 <Card className="rounded-xl p-6 gap-2">
   <div class="text-4xl font-semibold tracking-tight">{value}</div>
-  <div class="text-sm text-muted-foreground">{label}</div>
+  <div class="text-sm text-muted-foreground">{paren ? <>{paren[1]} <span class="whitespace-nowrap">{paren[2]}</span></> : label}</div>
 </Card>

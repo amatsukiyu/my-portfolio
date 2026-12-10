@@ -3,12 +3,13 @@ import type { CollectionEntry } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import { Badge } from '@/components/ui/badge';
 import { hub, hubHref } from '../../data/internal-tools';
+import BtseWordmark from '../../assets/images/btse-wordmark.svg';
 
 interface Props {
   entry: CollectionEntry<'caseStudies'>;
 }
 
-const { title, label, summary, hero, group } = Astro.props.entry.data;
+const { title, label, summary, hero, group, client } = Astro.props.entry.data;
 
 // Never request a width larger than the source image.
 const widths = [640, 1280, 2240].filter((w) => w <= hero.src.width);
@@ -22,29 +23,24 @@ const crumbLink = 'inline-flex min-h-11 min-w-11 items-center justify-center hov
 
 <div class="mx-auto w-full max-w-page px-6 md:px-8 pt-12 pb-16">
   <div class="flex flex-col gap-6">
+  {/* Phones: the trail stops at the parent page (no trailing "/"); the current page's title is the h1 right
+      below, so its crumb is kept for screen readers only. */}
   <nav aria-label="Breadcrumb">
     <ol class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
       <li><a href="/" class={crumbLink}>Home</a></li>
       <li aria-hidden="true">/</li>
-      {group === 'internal-tools' ? (
+      <li><a href="/projects.html" class={crumbLink}>Projects</a></li>
+      {group === 'internal-tools' && (
         <>
-          {/* Below md the two middle crumbs collapse into one "…" link to the hub. */}
-          <li class="md:hidden"><a href={hubHref} class={crumbLink} aria-label={hub.title}>…</a></li>
-          <li aria-hidden="true" class="md:hidden">/</li>
-          <li class="hidden md:block"><a href="/#case-studies" class={crumbLink}>Case studies</a></li>
-          <li aria-hidden="true" class="hidden md:block">/</li>
-          <li class="hidden md:block"><a href={hubHref} class={crumbLink}>{hub.title}</a></li>
-          <li aria-hidden="true" class="hidden md:block">/</li>
-        </>
-      ) : (
-        <>
-          <li><a href="/#case-studies" class={crumbLink}>Case studies</a></li>
           <li aria-hidden="true">/</li>
+          <li><a href={hubHref} class={crumbLink}>{hub.title}</a></li>
         </>
       )}
-      <li aria-current="page" class="text-foreground">{title}</li>
+      <li aria-hidden="true" class="hidden md:block">/</li>
+      <li aria-current="page" class="sr-only text-foreground md:not-sr-only">{title}</li>
     </ol>
   </nav>
+  {client === 'btse' && <BtseWordmark role="img" aria-label="BTSE" class="h-6 w-auto self-start text-foreground" />}
   <Badge variant="mono">{label}</Badge>
   <h1 class="text-4xl md:text-5xl font-semibold tracking-tight">{title}</h1>
   <p class="max-w-prose text-lg text-muted-foreground">{summary}</p>

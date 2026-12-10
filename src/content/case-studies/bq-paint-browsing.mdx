@@ -28,20 +28,31 @@ card:
 import ImageGrid from '../../components/portfolio/ImageGrid.astro';
 import ProcessStep from '../../components/portfolio/ProcessStep.astro';
 import ProjectImage from '../../components/portfolio/ProjectImage.astro';
+import ProjectVideo from '../../components/portfolio/ProjectVideo.astro';
 import Section from '../../components/portfolio/Section.astro';
 import Subheading from '../../components/portfolio/Subheading.astro';
 import research from '../../assets/images/bq-paint-research.png';
+import journeyMap from '../../assets/images/bq-paint-buyer-journey-map.jpg';
 import desktopDesign from '../../assets/images/bq-paint-desktop-design.png';
 import colourPicker from '../../assets/images/bq-paint-colour-picker.png';
+import colourSearch from '../../assets/images/bq-paint-colour-search.png';
+import emulsionPage from '../../assets/images/bq-paint-interior-emulsion-page.png';
 import mobile from '../../assets/images/bq-paint-mobile.png';
 import fullDesign from '../../assets/images/bq-paint-full-design.png';
+import desktopPrototypePoster from '../../assets/images/bq-paint-video-desktop-prototype-poster.png';
+import competitorTestPoster from '../../assets/images/bq-paint-video-competitor-test-poster.png';
+import mobilePrototypePoster from '../../assets/images/bq-paint-video-mobile-prototype-poster.png';
 
 {/* Overview */}
 <Section title="Overview">
 
-I led the User Experience and prototyping in the online paint browsing & purchasing journey. I was involved in the project of Kitchen Visualiser, Appointment Booking, Paint Browsing etc. In the Paint Browsing project, I collaborated with service designer and researcher to find out the paint point of purchasing journey and define the proof of value journey for testing.
+I led the User Experience and prototyping in the online paint browsing & purchasing journey. I was involved in the project of Kitchen Visualiser, Appointment Booking, Paint Browsing etc. In the Paint Browsing project, I collaborated with a service designer and a researcher to find out the pain points of the purchasing journey and define the proof of value journey for testing.
+
+We synthesized two main opportunities we could start from: paint colour findability and paint colour confidence level.
 
 I shared the finding and defined the initial proof of value paint browsing journey by considering the feasibility, business goals and other constraints with stakeholders.
+
+<ProjectVideo src="/videos/bq-paint-browsing/explore-paint-by-colour-desktop-prototype.mp4" poster={desktopPrototypePoster} width={1740} height={1080} trim label="Desktop prototype of the Explore Paint by Colour page" caption="Desktop prototype of the Explore Paint by Colour page: picking a colour range and a shade, then browsing the colours." />
 
 </Section>
 
@@ -61,35 +72,56 @@ I shared the finding and defined the initial proof of value paint browsing journ
 
 To discover the opportunities in the paint purchasing journey, I collaborated with service designer who held shadowing sessions to define the journey map and opportunities.
 
+<ProjectImage src={journeyMap} scroll zoom alt="Paint buyer's journey map across six stages, from Needs & Triggers and Inspire & Visualise to Plan & Evaluate, Purchase & Deliver, Execute and Use & Enjoy, with rows for the timeline, customer journey, insights, quotes, touch points and emotional status" caption="The buyer's journey map from the shadowing sessions: each step of one paint project with insights, quotes, touch points and the buyer's emotional status." />
+
 <Subheading>Findings From Data and Buyer's Journey Map</Subheading>
 
 - 70% of paint buyers start from browsing journey on B&Q website.
 - People think "Picking a color is the hardest and most important decision!"
 - People are not confident about the paint colour displaying on the screen.
-- It's hard for people to imagine what would a colour be like in their room.
+- It's hard for people to imagine what a colour would be like in their room.
 
 <Subheading>Existing Process Analysis</Subheading>
 
 - Users were left unsure if their choice of colour was the right one.
-- Users were unsatisfied with small selection of shades in the colour chosen and was therefore unsatisfied.
+- Users were unsatisfied with the small selection of shades in the colour they chose.
 - Users want to have some samples/test pots before they purchase actual amount of paint.
 
-<ProjectImage src={research} alt="B&Q Research" />
+<ProjectImage src={research} stage alt="B&Q Research" />
 
 </Section>
 
-{/* HMW */}
-<Section title="How Might We">
+{/* Opportunities */}
+<Section title="Opportunities">
+
+<Subheading>How Might We</Subheading>
 
 - How might we improve the findability of paint colour range for online customers.
 - How might we increase the confidence level while picking paint colours for online customers.
 
 </Section>
 
+{/* Design Goals */}
+<Section title="Design Goals">
+
+After sharing the findings and defining the initial proof of value paint browsing journey with stakeholders, considering the feasibility, business goals and other constraints, we concluded three main directions to work on and broke them down into tasks by outcome.
+
+<ProcessStep n="01" title="Help customers explore the paint colour range quickly." />
+
+<ProcessStep n="02" title="Help customers find the paint colour/paint product they want easily." />
+
+<ProcessStep n="03" title="Help customers have a clearer idea about the paint colour in a room." />
+
+</Section>
+
 {/* Competitors Analysis */}
 <Section title="Competitors Analysis">
 
-Before jumping into the solutions, I collaborated with researcher to conduct the competitors remote usability testing to explore different ideas and learn from them.
+Before jumping into the solutions, I collaborated with a researcher to conduct remote usability testing of competitors' sites to explore different ideas and learn from them.
+
+<ImageGrid>
+<ProjectVideo src="/videos/bq-paint-browsing/competitor-remote-usability-test.mp4" poster={competitorTestPoster} width={896} height={1578} half toggleTop label="Recording from the remote usability testing of competitors' sites on a phone" caption="From the remote usability testing of competitors' sites: a participant browsing paint colours on competitor sites such as Valspar and Home Depot." />
+<div class="flex flex-col justify-center">
 
 - All users could easily choose a colour of preference from the selection.
 - Some users complained about the length of the page.
@@ -97,41 +129,52 @@ Before jumping into the solutions, I collaborated with researcher to conduct the
 - Range of useful features such as 'comparing colours' and 'seeing colours in different rooms' made it easier for users to make a decision.
 - All users said they would write down the colour code, name and/or brand in own notes.
 
+</div>
+</ImageGrid>
+
 </Section>
 
 {/* Solutions */}
 <Section title="Paint Browsing Proof of Value">
 
-Based on the findings, I grouped the feasible ideas by goals and turned them into full-on solutions journey for proof of value testing. After 4 iterations on the solution prototype with internal members and stakeholders we then defined the final proof of value journey for testing.
+Based on the findings, I grouped the feasible ideas by goals and turned them into a full solution journey for proof of value testing. After 4 iterations on the solution prototype with internal members and stakeholders we then defined the final proof of value journey for testing.
 
 <ProcessStep n="01" title="Explore the paint colour range easily">
 
-Build color ranges and shades picker to help customers explore paint color easier.
+Build a colour range and shade picker to help customers explore paint colours more easily.
 
-Build paint featured filter allow customers to have reasonable results to explore from.
+Build a paint featured filter that gives customers a reasonable set of results to explore.
 
 </ProcessStep>
 
 <ProcessStep n="02" title="Find the paint colour/product quickly and confidently">
 
-Build color search function allow the customers who already know the color they want find it quickly.
+Build a colour search function that lets customers who already know the colour they want find it quickly.
 
-Show the different style room images in a selected paint color to help customer imagine how the colour might look like in a room.
+Show room images in different styles in the selected paint colour to help customers imagine how the colour might look in a room.
 
 </ProcessStep>
+
+<ImageGrid caption="The mobile prototype, from the interior emulsion paint page to the colour grid, a colour in room images, its products and a product page; beside it, the Explore Paint by Colour page with all 780 colours.">
+  <ProjectVideo src="/videos/bq-paint-browsing/mobile-proof-of-value-prototype.mp4" poster={mobilePrototypePoster} width={376} height={666} half stage="portrait" label="Mobile prototype of the proof of value paint browsing journey" />
+  <ProjectImage src={mobile} alt="Paint Browsing Mobile" half stage="portrait" />
+</ImageGrid>
 
 </Section>
 
 {/* Final Design */}
 <Section title="Final Design">
 
-<ProjectImage src={desktopDesign} alt="Paint Browsing Desktop Design" />
+<ProjectImage src={desktopDesign} stage alt="Paint Browsing Desktop Design" />
 
-<ImageGrid>
-  <ProjectImage src={colourPicker} alt="Paint Browsing Colour Picker" half />
-  <ProjectImage src={mobile} alt="Paint Browsing Mobile" half />
+<ImageGrid caption="The colour range and shade picker, and colour search for customers who already know the colour they want.">
+  <ProjectImage src={colourPicker} alt="Paint Browsing Colour Picker" half stage="square" />
+  <ProjectImage src={colourSearch} alt="Explore Paint by Colour page with a colour name typed into the colour search above 780 colours" half stage="square" />
 </ImageGrid>
 
-<ProjectImage src={fullDesign} alt="Paint Browsing Full Design" />
+<ImageGrid caption="The interior emulsion paint page, with Shop by Colour and colour-range tiles above the paint categories; beside it, the same journey on mobile: the paint page, a colour's products and the filters.">
+  <ProjectImage src={emulsionPage} alt="B&Q Interior emulsion paint page with a Dulux Colour of the Year 2021 banner, a Shop by Colour menu, colour-range tiles and paint categories" half stage="portrait" />
+  <ProjectImage src={fullDesign} alt="Paint Browsing Full Design" half stage="portrait" />
+</ImageGrid>
 
 </Section>

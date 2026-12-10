@@ -1,40 +1,155 @@
 ---
 import type { ImageMetadata } from 'astro';
 import { Image, getImage } from 'astro:assets';
+import ImageZoom from './ImageZoom.tsx';
 
 interface Props {
   src: ImageMetadata;
   alt: string;
-  half?: boolean; // inside an ImageGrid: half the body column
+  half?: boolean; // inside an ImageGrid: half the body column (half + wide: half the full container)
   caption?: string;
   wide?: boolean; // inside a wide Section: the full container width
   mobile?: ImageMetadata; // focal crop served below 768px so the screenshot stays legible on phones
   panel?: boolean; // transparent artwork with dark text: sits on a light panel in dark mode so it stays readable
+  scroll?: boolean | 'tall'; // wide diagram/board: below 768px it keeps a 1152px width (tall: a 384px height, for very wide maps) and scrolls sideways
+  scrollStart?: number; // 0-1: where the sideways scroller starts (e.g. 0.5 = centred on the root of a centred tree)
+  zoom?: boolean; // shown much smaller than its natural size: click/tap opens the full-size viewer
+  // Stage: the image sits centred on a muted, padded panel (mockups with a transparent background, and the two
+  // images of a pair). 'square' / 'portrait' (2:3) also fix the panel's shape, so both images of a pair get the
+  // same frame and their captions line up.
+  stage?: boolean | 'square' | 'portrait';
+  // With stage="portrait": a bare phone screenshot (no device frame), framed like ProjectVideo's recording (rounded,
+  // bordered, fitted to the panel height), so a screenshot + screen-recording pair is presented the same way.
+  screen?: boolean;
 }
 
-const { src, alt, half = false, caption, wide = false, mobile, panel = false } = Astro.props;
-const imgClass = `w-full rounded-xl border border-border dark:border-foreground/15${panel ? ' dark:bg-foreground' : ''}`;
+const { src, alt, half = false, caption, wide = false, mobile, panel = false, scroll = false, scrollStart, zoom = false, stage = false, screen = false } = Astro.props;
+// Frame: rounded, 1px border; in dark mode a lighter border and a slight dim so big white boards don't glare.
+const scrollClass = scroll === 'tall' ? ' h-96 w-auto max-w-none md:h-auto md:w-full md:max-w-full' : scroll ? ' min-w-6xl md:min-w-0' : '';
+const imgClass = stage
+  ? `dark:brightness-90${screen ? ' h-full min-h-0 w-auto max-w-full rounded-xl border border-border dark:border-foreground/20' : stage === true ? ' h-auto w-full' : ' h-full w-full object-contain'}`
+  : `${scroll === 'tall' ? '' : 'w-full '}rounded-xl border border-border dark:border-foreground/20 dark:brightness-90${panel ? ' dark:bg-foreground' : ''}${scrollClass}`;
+// stage={true} grows to its grid row (the pair's frames end level); a fixed shape never stretches, so the two frames stay identical.
+const stageClass = `flex items-center justify-center rounded-xl border border-border bg-muted p-6 dark:border-foreground/20${stage === 'square' ? ' aspect-square' : stage === 'portrait' ? ' aspect-2/3' : ' flex-1'}`;
 
 // Never request a width larger than the source image.
-const widths = (half ? [360, 720] : wide ? [640, 1280, 2240] : [480, 960, 1440]).filter((w) => w <= src.width);
-const sizes = half
-  ? '(min-width: 1200px) 365px, (min-width: 768px) 33vw, 100vw'
-  : wide
-    ? '(min-width: 1200px) 1136px, 100vw'
-    : '(min-width: 1200px) 747px, (min-width: 768px) 66vw, 100vw';
+const widths = (half && wide ? [560, 1120] : half ? [360, 720] : wide || scroll ? [640, 1280, 2240] : [480, 960, 1440]).filter((w) => w <= src.width);
+const sizes = half && wide
+  ? '(min-width: 1200px) 560px, (min-width: 768px) 50vw, 100vw'
+  : half
+    ? '(min-width: 1200px) 365px, (min-width: 768px) 33vw, 100vw'
+    : scroll === 'tall'
+      ? `(min-width: 1200px) ${wide ? 1136 : 747}px, (min-width: 768px) 100vw, ${Math.round((384 * src.width) / src.height)}px`
+      : scroll
+        ? (wide ? '(min-width: 1200px) 1136px, (min-width: 768px) 100vw, 1152px' : '(min-width: 1200px) 747px, (min-width: 768px) 66vw, 1152px')
+        : wide
+          ? '(min-width: 1200px) 1136px, 100vw'
+          : '(min-width: 1200px) 747px, (min-width: 768px) 66vw, 100vw';
 const small = mobile
   ? await getImage({ src: mobile, widths: [480, 960, 1200].filter((w) => w <= mobile.width), sizes: '100vw', format: 'webp' })
   : null;
+const list = widths.length ? widths : [src.width];
+const full = zoom ? await getImage({ src, width: Math.min(src.width, 2800), format: 'webp' }) : null;
+const fullHeight = full ? Math.round((src.height * Math.min(src.width, 2800)) / src.width) : 0;
 ---
 
-<figure>
-  {small ? (
+<figure class:list={[stage === true && 'flex h-full flex-col']}>
+  {stage ? (
+    <div class={stageClass}>
+      {full ? (
+        <ImageZoom client:visible src={full.src} width={Math.min(src.width, 2800)} height={fullHeight} alt={alt}>
+          <Image src={src} alt={alt} class={imgClass} widths={list} sizes={sizes} />
+        </ImageZoom>
+      ) : (
+        <Image src={src} alt={alt} class={imgClass} widths={list} sizes={sizes} />
+      )}
+    </div>
+  ) : scroll ? (
+    <div class="relative" data-scroller-wrap>
+      <div
+        class="overflow-x-auto md:overflow-visible"
+        tabindex="0"
+        role="region"
+        aria-label={`${alt}, scrolls sideways`}
+        data-scroller
+        data-scroll-start={scrollStart}
+      >
+        {full ? (
+          <ImageZoom client:visible src={full.src} width={Math.min(src.width, 2800)} height={fullHeight} alt={alt} inScroller>
+            <Image src={src} alt={alt} class={imgClass} widths={list} sizes={sizes} />
+          </ImageZoom>
+        ) : (
+          <Image src={src} alt={alt} class={imgClass} widths={list} sizes={sizes} />
+        )}
+      </div>
+      <div class="pointer-events-none absolute top-0 right-0 bottom-0 w-12 rounded-r-xl bg-linear-to-l from-background to-transparent md:hidden" aria-hidden="true" data-scroll-fade></div>
+      <span class="pointer-events-none absolute top-3 right-3 rounded-lg border border-border bg-background/90 px-3 py-1 text-sm font-medium text-foreground shadow-sm md:hidden" aria-hidden="true" data-scroll-chip>Swipe →</span>
+    </div>
+  ) : full ? (
+    <ImageZoom client:visible src={full.src} width={Math.min(src.width, 2800)} height={fullHeight} alt={alt}>
+      {small ? (
+        <picture>
+          <source media="(max-width: 767px)" srcset={small.srcSet.attribute} sizes="100vw" width={mobile!.width} height={mobile!.height} type="image/webp" />
+          <Image src={src} alt={alt} class={imgClass} widths={list} sizes={sizes} />
+        </picture>
+      ) : (
+        <Image src={src} alt={alt} class={imgClass} widths={list} sizes={sizes} />
+      )}
+    </ImageZoom>
+  ) : small ? (
     <picture>
       <source media="(max-width: 767px)" srcset={small.srcSet.attribute} sizes="100vw" width={mobile!.width} height={mobile!.height} type="image/webp" />
-      <Image src={src} alt={alt} class={imgClass} widths={widths.length ? widths : [src.width]} sizes={sizes} />
+      <Image src={src} alt={alt} class={imgClass} widths={list} sizes={sizes} />
     </picture>
   ) : (
-    <Image src={src} alt={alt} class={imgClass} widths={widths.length ? widths : [src.width]} sizes={sizes} />
+    <Image src={src} alt={alt} class={imgClass} widths={list} sizes={sizes} />
   )}
-  {caption && <figcaption class="mt-3 max-w-prose text-sm text-muted-foreground">{caption}</figcaption>}
+  {scroll && full ? (
+    /* Phones: the enlarge button sits under the scroller's visible right edge, so it never covers the image and
+       never scrolls away with it (the in-image chip is hidden there). Plain link to the large file until the
+       viewer island hydrates, then it opens the viewer (ImageZoom picks it up by data-zoom-open). */
+    <figcaption class="mt-3 flex items-start gap-4 text-sm text-muted-foreground">
+      <span class="max-w-prose flex-1"><span class="md:hidden">Scroll sideways to see all of it. </span>{caption}</span>
+      <a
+        href={full.src}
+        data-zoom-open={full.src}
+        aria-haspopup="dialog"
+        aria-label={`Enlarge: ${alt}`}
+        class="group/zoom inline-flex size-11 shrink-0 items-start justify-end rounded-lg md:hidden"
+      >
+        {/* 32px visual button inside a 44px touch target */}
+        <span class="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-background text-foreground shadow-sm group-active/zoom:bg-muted">
+          <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 3h6v6" /><path d="m21 3-7 7" /><path d="m3 21 7-7" /><path d="M9 21H3v-6" /></svg>
+        </span>
+      </a>
+    </figcaption>
+  ) : (caption || scroll) && (
+    <figcaption class="mt-3 max-w-prose text-sm text-muted-foreground">
+      {scroll && <span class="md:hidden">Scroll sideways to see all of it. </span>}{caption}
+    </figcaption>
+  )}
 </figure>
+
+<script>
+  // Sideways scrollers (phones): optional start position, and the "Swipe →" chip and right-edge fade go away
+  // once the user has scrolled (the fade also when the end is reached).
+  for (const el of document.querySelectorAll<HTMLElement>('[data-scroller]')) {
+    const wrap = el.closest<HTMLElement>('[data-scroller-wrap]');
+    const chip = wrap?.querySelector<HTMLElement>('[data-scroll-chip]');
+    const fade = wrap?.querySelector<HTMLElement>('[data-scroll-fade]');
+    const setup = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      if (max <= 1) return;
+      const start = Number(el.dataset.scrollStart);
+      if (start > 0) el.scrollLeft = max * start;
+      let moved = false;
+      el.addEventListener('scroll', () => {
+        if (!moved && Math.abs(el.scrollLeft - max * (start || 0)) > 8) { moved = true; chip?.setAttribute('hidden', ''); }
+        fade?.toggleAttribute('hidden', el.scrollLeft >= el.scrollWidth - el.clientWidth - 2);
+      }, { passive: true });
+    };
+    const img = el.querySelector('img');
+    if (img && !img.complete) img.addEventListener('load', setup, { once: true });
+    else setup();
+  }
+</script>

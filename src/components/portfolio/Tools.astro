@@ -1,0 +1,34 @@
+---
+import type { Tool } from '../../data/tools';
+
+interface Props {
+  tools: Tool[];
+}
+
+const { tools } = Astro.props;
+// One tile per tool: monochrome mark (currentColor, so it follows light/dark) + name, linking to the
+// tool's plain homepage in a new tab.
+---
+
+<ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
+  {tools.map((tool) => (
+    <li>
+      <a
+        href={tool.href}
+        target="_blank"
+        rel="noopener"
+        class="group flex min-h-11 items-center gap-3 rounded-xl border border-border px-4 py-4 text-base font-medium transition-colors hover:border-foreground/20 hover:bg-muted"
+      >
+        {tool.icon && (
+          <svg viewBox={tool.icon.viewBox} class="size-6 shrink-0" fill="currentColor" fill-rule={tool.icon.evenodd ? 'evenodd' : undefined} aria-hidden="true" focusable="false">
+            {tool.icon.paths.map((p) => (
+              <path d={p.d} transform={p.transform} fill-opacity={p.opacity} />
+            ))}
+          </svg>
+        )}
+        <span>{tool.name}</span>
+        <span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    </li>
+  ))}
+</ul>

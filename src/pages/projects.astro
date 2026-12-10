@@ -1,0 +1,78 @@
+---
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FooterCta from '../components/portfolio/FooterCta.astro';
+import ProjectCard from '../components/portfolio/ProjectCard.astro';
+import { getProjectCards } from '../data/cards';
+import { cta } from '../data/home';
+import { hubHref } from '../data/internal-tools';
+
+// Projects listing (D18: the Framer site had /projects with category chips). Intro uses only facts
+// already on the site: the hero's "8+ years experience" and the chip categories.
+// Chip category = the card's industry, except the Internal Tools hub: its label ("Internal tools · E-commerce
+// operations") also names the company's field, so its chip keeps only what the work is.
+// The first card (Rewards Hub) is featured: a larger image column than the other rows, as on the home page.
+const cards = (await getProjectCards()).map((c) => ({ ...c, category: c.href === hubHref ? 'Internal tools' : c.card.industry }));
+const categories = [...new Set(cards.map((c) => c.category))];
+const count = (category: string) => cards.filter((c) => c.category === category).length;
+const chip = cn(
+  buttonVariants({ variant: 'outline' }),
+  'flex-none border-foreground/20 dark:border-foreground/20 aria-pressed:border-transparent dark:aria-pressed:border-transparent aria-pressed:bg-primary dark:aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/80',
+);
+---
+
+<BaseLayout title="Projects | Anting Yu">
+  <section class="pt-16 pb-16 md:pt-24">
+    <div class="mx-auto w-full max-w-page px-6 md:px-8">
+      <h1 class="text-5xl md:text-6xl font-semibold tracking-tight">Projects</h1>
+      <p class="mt-6 max-w-prose text-lg text-muted-foreground">Case studies from my 8+ years as an outcome-oriented product designer: crypto, e-commerce, insurance and internal tools.</p>
+    </div>
+  </section>
+
+  <section class="pb-24 md:pb-32" data-project-filter>
+    <div class="mx-auto w-full max-w-page px-6 md:px-8">
+      <h2 class="sr-only">All case studies</h2>
+      {/* Chips stay hidden until the script runs, so without JS the full list shows with no dead controls.
+          Phones: one row that scrolls sideways (bleeding to the screen edges) instead of wrapping. */}
+      <div role="group" aria-label="Filter projects by category" class="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0" data-chips hidden>
+        <button type="button" class={chip} aria-pressed="true" data-filter="">All ({cards.length})</button>
+        {categories.map((category) => (
+          <button type="button" class={chip} aria-pressed="false" data-filter={category}>{category} ({count(category)})</button>
+        ))}
+      </div>
+      <p class="sr-only" aria-live="polite" data-status></p>
+      <ul class="mt-8 flex flex-col gap-4">
+        {cards.map(({ href, card, category }, i) => (
+          <li data-industry={category}>
+            <ProjectCard href={href} card={card} row featured={i === 0} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <FooterCta heading={cta.heading} buttonLabel={cta.buttonLabel} />
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-project-filter]');
+  if (root) {
+    const chips = root.querySelector<HTMLElement>('[data-chips]')!;
+    const buttons = [...chips.querySelectorAll<HTMLButtonElement>('button[data-filter]')];
+    const items = [...root.querySelectorAll<HTMLElement>('li[data-industry]')];
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const apply = (filter: string) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+      let shown = 0;
+      items.forEach((li) => {
+        const match = !filter || li.dataset.industry === filter;
+        li.hidden = !match;
+        if (match) shown++;
+      });
+      status.textContent = `Showing ${shown} ${shown === 1 ? 'project' : 'projects'}${filter ? `: ${filter}` : ''}`;
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter ?? '')));
+    chips.hidden = false;
+  }
+</script>

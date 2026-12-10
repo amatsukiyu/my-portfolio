@@ -1,1 +1,18 @@
-<div class="grid gap-4 md:grid-cols-2"><slot /></div>
+---
+// Two images (or an image and a recording) side by side from md up. `caption`: one caption for the pair, under
+// both (the items then carry none), so a pair reads as one figure.
+interface Props {
+  caption?: string;
+}
+
+const { caption } = Astro.props;
+---
+
+{caption ? (
+  <figure>
+    <div class="grid gap-4 md:grid-cols-2"><slot /></div>
+    <figcaption class="mt-3 max-w-prose text-sm text-muted-foreground">{caption}</figcaption>
+  </figure>
+) : (
+  <div class="grid gap-4 md:grid-cols-2"><slot /></div>
+)}

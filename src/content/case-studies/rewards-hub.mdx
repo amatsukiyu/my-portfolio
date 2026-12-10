@@ -7,13 +7,16 @@ summary: "Designing a rewards engine that drove 2,000+ registrations and increas
 hero:
   src: "../../assets/images/rewards-hub.jpg"
   alt: "Rewards Hub Hero"
+client: "btse"
 meta:
+  - label: "Industry"
+    value: "Crypto"
   - label: "Role"
     value: "Lead Product Designer"
   - label: "Team"
     value: "2 PMs, 8 Engineers, Data Scientist, QA, Designer"
   - label: "Timeline"
-    value: "{MVP 到上線的時間，例如 3 months / 2023 Q2-Q3}"
+    value: "2023 – 2024"
   - label: "Scope"
     value: "User Research, UX/UI Design, Usability Testing"
 card:
@@ -31,6 +34,7 @@ card:
       label: "Registrations"
 ---
 import CardGrid from '../../components/portfolio/CardGrid.astro';
+import ImageGrid from '../../components/portfolio/ImageGrid.astro';
 import InfoCard from '../../components/portfolio/InfoCard.astro';
 import ProcessStep from '../../components/portfolio/ProcessStep.astro';
 import ProjectAnimation from '../../components/portfolio/ProjectAnimation.astro';
@@ -45,6 +49,12 @@ import taskSystem from '../../assets/images/task-system.png';
 import rewardPrograms from '../../assets/images/reward-programs.png';
 import gamificationFeatures from '../../assets/images/gamification-features.png';
 import solutionsOverview from '../../assets/images/solutions-overview.png';
+import interviewProcess from '../../assets/images/rewards-hub-interview-process.png';
+import analysisDiscussion from '../../assets/images/rewards-hub-analysis-and-discussion.png';
+import interviewResults from '../../assets/images/rewards-hub-interview-results-board.png';
+import myRewardsDashboard from '../../assets/images/rewards-hub-my-rewards-dashboard.png';
+import userFlowMap from '../../assets/images/rewards-hub-user-flow-map.png';
+import breakpoints from '../../assets/images/rewards-hub-responsive-breakpoints.png';
 
 {/* Context */}
 <Section title="Context">
@@ -52,6 +62,26 @@ import solutionsOverview from '../../assets/images/solutions-overview.png';
 BTSE's 2024 strategic priority was user growth. Competitors like Bitget and MEXC were aggressively acquiring users through reward campaigns and sign-up bonuses, and it was working — \{補充：你們觀察到的具體影響，例如 "we noticed a growing number of users mentioning competitor rewards during support interactions" 或留空刪掉這段\}.
 
 Leadership decided to invest in a Rewards Hub: a centralized system where users could complete tasks, earn vouchers, and claim rewards such as tokens, discounts, and trial funds. My role was to lead the end-to-end design — from defining who we were designing for, to shipping the MVP, to iterating based on real user feedback.
+
+</Section>
+
+{/* Role */}
+<Section title="My Role">
+
+<Subheading>Lead Product Designer</Subheading>
+
+- Coordinated with stakeholders for alignment on business goals.
+- Collaborated with product managers, engineers, and data scientists to align design with product goals, technical feasibility, and data insights.
+- Created and implemented the product design strategy, including product vision, design principles, UX guidelines, and design system.
+
+</Section>
+
+{/* Challenge */}
+<Section title="Challenges">
+
+- Create a seamless and engaging user experience that consolidates multiple reward programs.
+- Ensure that the design is scalable and adaptable to future reward program additions.
+- Maintain a consistent design language aligned with the overall platform.
 
 </Section>
 
@@ -71,9 +101,22 @@ I conducted \{補充：研究方法，例如 "user interviews with N participant
 
 The research revealed that the **General Retail (Coupon Clipper)** segment showed the highest willingness to try a new exchange when incentivized. This became our primary design target.
 
-<ProjectImage src={userSegmentsResearch} alt="User Segments Research" />
+The segments came from survey results. Interviews then showed that each segment had a different willingness to try a new exchange, and that the reward mechanism was most attractive to the General Retail segment.
+
+<ProjectImage src={userSegmentsResearch} zoom alt="User Segments Research" caption="The four segments as non-validated personas; the thumbs-up marks the two General Retail segments." />
 
 {/* {建議補圖：user segment 分析的圖表或 affinity map，如果有的話可以替換上面這張} */}
+
+</Section>
+
+{/* Goals */}
+<Section title="Goals">
+
+<ProcessStep n="01" title="Increase user engagement and platform activity">Engage the General Retail segment and spark their curiosity about earning on the BTSE exchange.</ProcessStep>
+
+<ProcessStep n="02" title="Simplify the experience across reward programs">Create a streamlined, intuitive interface that brings every reward program into one accessible place, so users can easily understand, track, and take part in different reward opportunities.</ProcessStep>
+
+<ProcessStep n="03" title="Give business and marketing flexible event tools">Build versatile tools that let the business and marketing teams quickly create, customize, and launch new reward events and promotions, so they can respond to market trends and user needs.</ProcessStep>
 
 </Section>
 
@@ -106,12 +149,33 @@ After the MVP launched, I ran usability tests with \{補充：人數，例如 "9
 
 </Section>
 
+{/* Research artefacts (restored from the owner's Framer page; image titles are Framer's own: Interview Process,
+    Analysis and Discussion, Interview Results). Heading: interviews (Framer) and usability tests (page text). */}
+<Section title="Interviews & Usability Testing">
+
+<ImageGrid>
+  <ProjectImage src={interviewProcess} half zoom alt="Interview Process: four photos of interview sessions, a participant working on a laptop beside a team member in a meeting room; faces blurred" caption="Interview Process (faces blurred)." />
+  <ProjectImage src={analysisDiscussion} half zoom alt="Analysis and Discussion: two online boards of sticky notes, one sorted by segment and task, one clustered into themes" caption="Analysis and Discussion: the notes clustered into themes." />
+</ImageGrid>
+
+<Fragment slot="full">
+
+<ProjectImage src={rewardsDashboard} wide zoom alt="Main Issues board: the three problems across the top, with rows of sticky notes for their reasons, touch points and solutions" caption="Main Issues: each of the three problems traced to its reasons, the touch points involved and possible solutions (notes in Chinese)." />
+
+<ProjectImage src={interviewResults} wide scroll zoom alt="Interview Results board: sticky notes in rows for pain points, observations, suggestions and bugs, in columns by task for the New to Crypto, General Retail and Experienced Retail segments" caption="Interview Results for each segment and task, sorted into pain points, observations, suggestions and feedback, and bugs." />
+
+</Fragment>
+
+</Section>
+
 {/* Solution */}
 <Section title="Iterating on the Solution">
 
 Each usability finding led to a specific design response:
 
 <ProcessStep n="01" title="Reward Clarity → My Rewards Dashboard">Created a personalized dashboard where users could see all their rewards in one place, with clear labels explaining each reward type and how to redeem them. This directly addressed the "What is BTSE Cash?" confusion.</ProcessStep>
+
+<ProjectImage src={myRewardsDashboard} alt="Rewards Hub dashboard, Rewards Hub: Unleash the Perks!, with a My Rewards panel: 20 vouchers in total, 10 unredeemed, and redeemed BTSE Cash, Tokens and Trial Funds" caption="My Rewards: vouchers in total and unredeemed, and each redeemed reward type with an info icon and a link to its history or wallet." />
 
 {/* {建議補圖：Dashboard 的 before/after 對比，或標注改善點的 UI 截圖} */}
 
@@ -124,30 +188,29 @@ Each usability finding led to a specific design response:
 </Section>
 
 {/* Final Design */}
-<Section title="Final Design">
+<Section title="Final Design" wide>
 
-<Subheading>Simplified Rewards Claiming Process</Subheading>
+<ProjectAnimation tint="lavender" title="Simplified Rewards Claiming Process" src="/lottie/rewards-hub/claiming-process.json" label="Simplified Rewards Claiming Process" width={900} height={1000} staticFrame={850} frame={[900, 890]} align="top" />
 
-<ProjectAnimation src="/lottie/rewards-hub/claiming-process.json" label="Simplified Rewards Claiming Process" width={900} height={1000} staticFrame={850} />
+<ProjectAnimation tint="lavender" reverse title="Gamification Micro Interactions" src="/lottie/rewards-hub/gamification-micro-interactions.json" label="Gamification Micro Interactions" width={900} height={1000} staticFrame={300} />
 
-<ProjectImage src={rewardsDashboard} alt="Rewards Dashboard" />
+<ImageGrid>
+  <ProjectImage src={taskSystem} half wide alt="Task System" caption="New-user tasks and a Challenge Task: each card shows the reward, its condition and a countdown." />
+  <ProjectImage src={gamificationFeatures} half wide alt="Gamification Features" caption="Progress toward a bonus, a completed bar that confirms the reward, and vouchers ready to redeem." />
+  <ProjectImage src={rewardPrograms} half wide alt="Reward Programs" caption="A reward email and an in-app notification, each linking back to the Rewards Hub." />
+  <ProjectImage src={solutionsOverview} half wide alt="Solutions Overview" caption="A co-branded WOLF PACK × BTSE sign-up page that welcomes invited users before they register." />
+</ImageGrid>
 
-<ProjectImage src={taskSystem} alt="Task System" />
+<ProjectImage src={userFlowMap} wide scroll scrollStart={0.39} zoom alt="User-flow map from the pre-login Rewards Hub landing page through the Register and Login screens to the logged-in Rewards Hub" caption="User flow: from the pre-login landing page, through Register or Login, into the Rewards Hub." />
 
-<ProjectImage src={rewardPrograms} alt="Reward Programs" />
-
-<ProjectImage src={gamificationFeatures} alt="Gamification Features" />
-
-<Subheading>Gamification Micro Interactions</Subheading>
-
-<ProjectAnimation src="/lottie/rewards-hub/gamification-micro-interactions.json" label="Gamification Micro Interactions" width={900} height={1000} staticFrame={300} />
-
-<ProjectImage src={solutionsOverview} alt="Solutions Overview" />
+<ProjectImage src={breakpoints} wide scroll zoom alt="The Rewards Hub page at four breakpoints: wider than 1280, 1279 to 1024, 1023 to 768 and narrower than 768 pixels" caption="Responsive layouts at four breakpoints: above 1280px, 1279–1024px, 1023–768px and below 768px." />
 
 </Section>
 
 {/* Impact */}
 <Section title="Impact">
+
+The Rewards Hub centralized all reward programs within the cryptocurrency exchange, enhancing user engagement and retention. This initiative drove platform activity, resulting in 2,000+ registrations and a 17% increase in user retention within the first 7 days. Continuous user feedback and iterations ensured ongoing optimization.
 
 <StatGrid>
   <StatCard value="+17%" label="Increase in User Retention (7-day)" />
@@ -170,9 +233,18 @@ Post-launch user interviews confirmed the strategy was working: many new users s
 
 Targeting a specific user segment (General Retail) rather than designing for everyone gave the team a clear focus. The iterative approach — shipping an MVP, testing with real users, then improving — allowed us to catch critical usability issues before they became entrenched.
 
+Positive user feedback highlighted the improved visibility and ease of use of the reward programs.
+
 </InfoCard>
 
-<InfoCard title="What I'd Do Differently">
+<InfoCard title="Learnings">
+
+- The initial rollout highlighted the importance of user education on the new features, leading to the First Action Guides.
+- Regular updates and iterations based on user feedback are crucial for maintaining the relevance and appeal of the Rewards Hub.
+
+</InfoCard>
+
+<InfoCard title="What I'd Do Differently" full>
 
 \{補充你的反思，例如： "I would have pushed for usability testing before the MVP launch, not after. Several issues we found in testing (especially the reward confusion) could have been caught with low-fidelity prototypes, saving engineering effort." 或你自己的真實反思\}
 

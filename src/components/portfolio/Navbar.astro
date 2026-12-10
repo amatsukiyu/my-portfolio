@@ -10,7 +10,7 @@ const page = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/\/$/, ''
 
 const links: NavLink[] = [
   { href: '/', label: 'Home', active: page === '/' },
-  { href: '/#case-studies', label: 'Case studies', active: false },
+  { href: '/projects.html', label: 'Projects', active: page === '/projects' }, // Framer nav: Home, Projects, Contact (D18)
   { href: '/contact.html', label: 'Contact', active: page === '/contact' },
 ];
 ---

@@ -24,12 +24,19 @@ card:
   image:
     src: "../../assets/images/my83-insurance.jpg"
     alt: "MY83 Insurance"
+  metrics:
+    - value: "+40%"
+      label: "REV growth"
+    - value: "+33%"
+      label: "MAU growth"
 ---
 import ProcessStep from '../../components/portfolio/ProcessStep.astro';
 import ProjectImage from '../../components/portfolio/ProjectImage.astro';
 import Section from '../../components/portfolio/Section.astro';
 import StatCard from '../../components/portfolio/StatCard.astro';
 import StatGrid from '../../components/portfolio/StatGrid.astro';
+import ImageGrid from '../../components/portfolio/ImageGrid.astro';
+import ProjectVideo from '../../components/portfolio/ProjectVideo.astro';
 import Subheading from '../../components/portfolio/Subheading.astro';
 import analyticsData from '../../assets/images/my83-analytics-data.png';
 import userResearch from '../../assets/images/my83-user-research.png';
@@ -38,6 +45,10 @@ import keyIndicators from '../../assets/images/my83-key-indicators.png';
 import quoteComparisonCards from '../../assets/images/my83-quote-comparison-cards.png';
 import productPageRedesign from '../../assets/images/my83-product-page-redesign.png';
 import designSystem from '../../assets/images/my83-design-system.png';
+import mobileQuotePlans from '../../assets/images/my83-mobile-quote-plans.png';
+import walkthroughPoster from '../../assets/images/my83-video-desktop-walkthrough-poster.png';
+import navigationPoster from '../../assets/images/my83-video-forum-navigation-poster.png';
+import mobileQuotePoster from '../../assets/images/my83-video-mobile-quote-poster.png';
 
 {/* Overview */}
 <Section title="Overview">
@@ -46,7 +57,14 @@ I led the Product Design — Project management, User research, User experience 
 
 I conducted the product key metrics building, main features flow redesign, navigation redesign, design system, and SEO. The outcome reflected on the increasing of Leads, MAU, CVR and REV.
 
+<StatGrid>
+  <StatCard value="+40%" label="REV growth" />
+  <StatCard value="+33%" label="MAU growth" />
+</StatGrid>
+
 Compared to my previous team at UPN, MY83 was a lot smaller and more scrappy. The resource is really limited but we work really close to each other. This startup-like culture was something I greatly valued.
+
+<ProjectVideo src="/videos/my83-insurance/desktop-quote-and-agent-walkthrough.mp4" poster={walkthroughPoster} width={1732} height={1080} trim label="Desktop walkthrough of the redesigned MY83 website" caption="Desktop walkthrough (UI in Chinese): from the home page to a quote's three plans, the free consultation form and the matched agent (name and photo blurred)." />
 
 </Section>
 
@@ -73,7 +91,7 @@ At first, we didn't have a clear path to follow, so we sorted out the funnels an
   <StatCard value="80%" label="Bounce rate on forum & blog" />
 </StatGrid>
 
-<ProjectImage src={analyticsData} alt="MY83 Analytics Data" panel />
+<ProjectImage src={analyticsData} alt="MY83 Analytics Data" panel scroll zoom />
 
 <Subheading>Key Data Findings</Subheading>
 
@@ -83,7 +101,7 @@ At first, we didn't have a clear path to follow, so we sorted out the funnels an
 
 To find out the reason for the analytic results and what users think about the site, we did the user interview with both sides of users. We also did the contextual inquiry and usability testing with insureds to help us target the problems.
 
-<ProjectImage src={userResearch} alt="MY83 User Research" panel />
+<ProjectImage src={userResearch} alt="MY83 User Research" panel scroll zoom />
 
 <Subheading>Insureds Side Findings</Subheading>
 
@@ -113,7 +131,9 @@ According to the researches above, we concluded three main directions to work on
 
 <ProcessStep n="02" title="Improve the experience in consideration and decision during the insurance buying process.">Redesign product pages.</ProcessStep>
 
-<ProcessStep n="03" title="Help insureds clarify their need for better understanding by agents." />
+<ProcessStep n="03" title="Help insureds clarify their need for better understanding by agents.">Redesign forms.</ProcessStep>
+
+<ProjectImage src={keyIndicators} alt="MY83 Insurance Key Indicators" caption="Scope and indicators: what each direction covers, and the key indicators used to measure the results." />
 
 </Section>
 
@@ -130,7 +150,11 @@ To make sure the experience of this navigation is appropriate and better to user
 
 </ProcessStep>
 
-<ProjectImage src={inContentNavigation} alt="MY83 In-Content Navigation" />
+<ProjectVideo src="/videos/my83-insurance/forum-in-content-navigation.mp4" poster={navigationPoster} width={1732} height={1080} trim label="Navigation on a MY83 article page" caption="Navigation on an article page (UI in Chinese): the new menu, CTA cards beside the article, and on to a quote page." />
+
+<ProjectImage src={inContentNavigation} alt="MY83 In-Content Navigation" caption="Different CTAs match different situations." />
+
+<ProjectImage src={quoteComparisonCards} alt="MY83 Quote Comparison Cards" caption="Entrances to the main features." />
 
 <ProcessStep n="02" title="Improve the Experience in Consideration and Decision">
 
@@ -140,6 +164,7 @@ We interviewed the insureds aged between 22-40 based on our demographics. Found 
 
 - **Fresh Graduate** — age 24-27
 - **Start A Family** — age 28-35
+- **Thrisis** — 31-40
 
 None of them want to spend too much time on insurance but they can't make a decision. They are not sure if those insurance products really meet their needs.
 
@@ -149,15 +174,16 @@ None of them want to spend too much time on insurance but they can't make a deci
 
 We collaborated with an insurance consultant to design 3 quotes for adults in different life periods and transform complicated terms into some key indicators.
 
-<ProjectImage src={keyIndicators} alt="MY83 Insurance Key Indicators" />
-
 <Subheading>Measurable Requirements and Quotes</Subheading>
 
 Quantified and visualized the Pros and Cons to help insureds compare different quotes based on their requirements.
 
-<ProjectImage src={quoteComparisonCards} alt="MY83 Quote Comparison Cards" />
+<ImageGrid>
+  <ProjectImage src={mobileQuotePlans} half alt="MY83 quote page on an iPhone, UI in Chinese: the 3 plans, led by the complete plan at 30,561 a year, each cover shown as an indicator bar" caption="A quote on mobile (UI in Chinese): each plan's cover shown as indicator bars." />
+  <ProjectVideo src="/videos/my83-insurance/mobile-quote-plans.mp4" poster={mobileQuotePoster} width={750} height={1624} half label="Mobile prototype of a MY83 quote page" caption="Swiping between the three plans to compare them." />
+</ImageGrid>
 
-<ProjectImage src={productPageRedesign} alt="MY83 Product Page Redesign" />
+<ProjectImage src={productPageRedesign} stage alt="MY83 Product Page Redesign" />
 
 </Section>
 
@@ -166,6 +192,6 @@ Quantified and visualized the Pros and Cons to help insureds compare different q
 
 To accelerate the communication between designers and developers, I worked with developers to build a design system. I produced a sketch file documenting all elements to keep the designs as consistent and re-usable as possible. This was an important tool for the development team to use and build an understanding of.
 
-<ProjectImage src={designSystem} alt="MY83 Design System" />
+<ProjectImage src={designSystem} zoom alt="MY83 Design System" />
 
 </Section>

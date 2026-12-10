@@ -1,20 +1,44 @@
 ---
-// A case-study animation: the generic ui LottiePlayer in ProjectImage's frame (rounded-xl, border, muted fill
-// while loading). Capped at max-w-md (448px) and left-aligned in the body column, so portrait animations
-// don't grow taller than the viewport.
+// A case-study animation as a labelled split card, like the owner's Framer page: the title on one side, the
+// animation on the other (`reverse` swaps sides from md up, so consecutive cards alternate); stacked on phones.
+// The animation sits in a frame with its own aspect (`frame`, default about 1.06:1) and fills it centred
+// (LottiePlayer fit="cover"), so the composition's outer margin - where the export tool's badge sits - falls
+// outside the frame, as Framer's player cropped it. The Lottie files themselves are untouched.
+// Claiming-process (FR-5): the composition is transparent below y=900 while the sign-up modal shows (frames 0-140)
+// and the badge sits at y 936-980, so that card uses frame={[900, 890]} align="top": full width, rows 0-890 (a few rows of margin so no sub-pixel line shows).
+// `tint="lavender"`: the artwork's original backdrop (Framer's lavender card), kept in both colour modes like a
+// screenshot's own background; it shows only where the composition is transparent.
 import LottiePlayer from '../ui/lottie-player.astro';
 
 interface Props {
   src: string;
   label: string;
-  width: number;
+  width: number; // composition size (JSON w/h)
   height: number;
+  title: string;
   staticFrame?: number;
+  tint?: 'lavender';
+  reverse?: boolean;
+  frame?: [number, number]; // visible frame aspect, width:height
+  align?: 'center' | 'top'; // top: crop only from the bottom of the composition
 }
 
-const { src, label, width, height, staticFrame } = Astro.props;
+const { src, label, width, height, title, staticFrame, tint, reverse = false, frame = [106, 100], align = 'center' } = Astro.props;
+const bg = tint === 'lavender' ? 'bg-artwork-lavender' : 'bg-muted';
 ---
 
-<figure class="w-full max-w-md">
-  <LottiePlayer src={src} label={label} width={width} height={height} staticFrame={staticFrame} class="rounded-xl border border-border bg-muted" />
+<figure class="grid items-center gap-6 rounded-xl border border-border bg-muted p-6 md:grid-cols-2 md:gap-12 md:p-12">
+  <h3 class:list={['text-2xl font-semibold tracking-tight', reverse && 'md:order-2']}>{title}</h3>
+  <LottiePlayer
+    src={src}
+    label={label}
+    width={width}
+    height={height}
+    staticFrame={staticFrame}
+    fit="cover"
+    frameWidth={frame[0]}
+    frameHeight={frame[1]}
+    align={align}
+    class={`rounded-xl border border-border dark:border-foreground/20 ${bg}`}
+  />
 </figure>

@@ -3,26 +3,33 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import CaseStudyLayout from '../../layouts/CaseStudyLayout.astro';
 import List from '../../components/portfolio/List.astro';
 import P from '../../components/portfolio/P.astro';
+import { getProjectCards } from '../../data/cards';
 
 export async function getStaticPaths() {
   // All entries (drafts included) in home-card order; only non-drafts get a page.
   const entries = (await getCollection('caseStudies')).sort((a, b) => a.data.card.order - b.data.card.order);
   const built = entries.filter((entry) => !entry.data.draft);
+  // Ungrouped pages rotate through the home cards (the Internal Tools hub included); grouped pages (D17)
+  // rotate within their group. Wraps around; none when there is nothing else.
+  const cards = (await getProjectCards()).filter((c) => c.href).map((c) => ({ href: c.href!, title: c.card.title }));
   return built.map((entry) => {
-    // Next built case study in the same rotation (ungrouped pages, or the pages of one hub group),
-    // wrapping around; none when this is the only one.
-    const ring = built.filter((other) => other.data.group === entry.data.group);
-    const i = ring.indexOf(entry);
-    return {
-      params: { slug: entry.id },
-      props: { entry, next: ring.length > 1 ? ring[(i + 1) % ring.length] : null },
-    };
+    let next: { href: string; title: string } | null = null;
+    if (entry.data.group) {
+      const ring = built.filter((other) => other.data.group === entry.data.group);
+      const i = ring.indexOf(entry);
+      const n = ring[(i + 1) % ring.length];
+      if (ring.length > 1) next = { href: `/projects/${n.id}.html`, title: n.data.card.title };
+    } else {
+      const i = cards.findIndex((c) => c.href === `/projects/${entry.id}.html`);
+      if (cards.length > 1 && i >= 0) next = cards[(i + 1) % cards.length];
+    }
+    return { params: { slug: entry.id }, props: { entry, next } };
   });
 }
 
 interface Props {
   entry: CollectionEntry<'caseStudies'>;
-  next: CollectionEntry<'caseStudies'> | null;
+  next: { href: string; title: string } | null;
 }
 
 const { entry, next } = Astro.props;

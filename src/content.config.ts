@@ -18,7 +18,8 @@ const caseStudies = defineCollection({
       label: filled,                           // legacy .project-hero-label
       summary: filled,                         // legacy .project-hero-desc
       hero: z.object({ src: image(), alt: filled, mobile: image().optional() }), // mobile = focal crop below 768px
-      meta: z.array(z.object({ label: filled, value: filled })).length(4),
+      client: z.enum(['btse']).optional(),     // real client wordmark shown above the hero label (only BTSE has one)
+      meta: z.array(z.object({ label: filled, value: filled })).min(4).max(5),
       card: z.object({                         // home-page card (D6: exists by construction)
         order: z.number().int().positive(),
         industry: filled,

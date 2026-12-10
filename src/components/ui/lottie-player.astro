@@ -6,6 +6,9 @@
  * - Lazy: lottie-web (light build, SVG renderer) and the JSON load only when the box nears the viewport.
  * - Loops while visible, pauses off-screen.
  * - prefers-reduced-motion: shows one static frame (`staticFrame`), never autoplays.
+ * - fit="cover" + frameWidth/frameHeight: the box takes the frame's aspect and the animation fills it, centred,
+ *   cropping what overflows (e.g. a margin of the composition) instead of letterboxing. align="top" keeps the
+ *   composition's top edge and crops only from the bottom (e.g. a transparent strip or a badge along the bottom).
  * The JSON and its image assets must be self-hosted (served from public/).
  */
 interface Props {
@@ -14,10 +17,14 @@ interface Props {
   width: number; // composition width (JSON "w"), for the aspect box
   height: number; // composition height (JSON "h")
   staticFrame?: number; // frame shown under reduced motion
+  fit?: 'contain' | 'cover';
+  frameWidth?: number; // aspect of the visible frame (defaults to the composition's)
+  frameHeight?: number;
+  align?: 'center' | 'top';
   class?: string;
 }
 
-const { src, label, width, height, staticFrame = 0, class: className } = Astro.props;
+const { src, label, width, height, staticFrame = 0, fit = 'contain', frameWidth = width, frameHeight = height, align = 'center', class: className } = Astro.props;
 ---
 
 <div
@@ -26,8 +33,10 @@ const { src, label, width, height, staticFrame = 0, class: className } = Astro.p
   data-lottie-player
   data-src={src}
   data-static-frame={staticFrame}
+  data-fit={fit}
+  data-align={align}
   class:list={['relative block w-full overflow-hidden', className]}
-  style={`aspect-ratio: ${width} / ${height};`}
+  style={`aspect-ratio: ${frameWidth} / ${frameHeight};`}
 >
 </div>
 
@@ -60,7 +69,10 @@ const { src, label, width, height, staticFrame = 0, class: className } = Astro.p
         loop: true,
         autoplay: false,
         path: el.dataset.src,
-        rendererSettings: { preserveAspectRatio: 'xMidYMid meet', progressiveLoad: true },
+        rendererSettings: {
+          preserveAspectRatio: `${el.dataset.align === 'top' ? 'xMidYMin' : 'xMidYMid'} ${el.dataset.fit === 'cover' ? 'slice' : 'meet'}`,
+          progressiveLoad: true,
+        },
       });
       s.anim.addEventListener('DOMLoaded', () => {
         el.querySelector('svg')?.setAttribute('aria-hidden', 'true');

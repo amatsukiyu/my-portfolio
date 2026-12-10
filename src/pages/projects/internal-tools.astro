@@ -5,16 +5,22 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import BrandDot from '../../components/portfolio/BrandDot.astro';
 import EcosystemMap from '../../components/portfolio/EcosystemMap.astro';
 import FooterCta from '../../components/portfolio/FooterCta.astro';
+import NextCase from '../../components/portfolio/NextCase.astro';
 import P from '../../components/portfolio/P.astro';
 import ProcessStep from '../../components/portfolio/ProcessStep.astro';
 import ProjectCard from '../../components/portfolio/ProjectCard.astro';
 import Section from '../../components/portfolio/Section.astro';
-import { hub } from '../../data/internal-tools';
+import { getProjectCards } from '../../data/cards';
+import { hub, hubHref } from '../../data/internal-tools';
 
 // Internal Tools hub (D17): intro, ecosystem map, shared rules, one card per system.
 const systems = (await getCollection('caseStudies'))
   .filter((entry) => entry.data.group === 'internal-tools' && !entry.data.draft)
   .sort((a, b) => a.data.card.order - b.data.card.order);
+// Next case study after the hub in the home-card rotation (same block as on every case-study page).
+const cards = (await getProjectCards()).filter((c) => c.href).map((c) => ({ href: c.href!, title: c.card.title }));
+const at = cards.findIndex((c) => c.href === hubHref);
+const next = at >= 0 && cards.length > 1 ? cards[(at + 1) % cards.length] : null;
 const crumbLink = 'inline-flex min-h-11 min-w-11 items-center justify-center hover:text-foreground';
 ---
 
@@ -22,12 +28,13 @@ const crumbLink = 'inline-flex min-h-11 min-w-11 items-center justify-center hov
   <div class="mx-auto w-full max-w-page px-6 md:px-8 pt-12 pb-16">
     <div class="flex flex-col gap-6">
       <nav aria-label="Breadcrumb">
+        {/* Same trail as CaseHero: on phones it stops at Projects; the title crumb stays for screen readers. */}
         <ol class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <li><a href="/" class={crumbLink}>Home</a></li>
           <li aria-hidden="true">/</li>
-          <li><a href="/#case-studies" class={crumbLink}>Case studies</a></li>
-          <li aria-hidden="true">/</li>
-          <li aria-current="page" class="text-foreground">{hub.title}</li>
+          <li><a href="/projects.html" class={crumbLink}>Projects</a></li>
+          <li aria-hidden="true" class="hidden md:block">/</li>
+          <li aria-current="page" class="sr-only text-foreground md:not-sr-only">{hub.title}</li>
         </ol>
       </nav>
       <Badge variant="mono">{hub.label}</Badge>
@@ -71,5 +78,6 @@ const crumbLink = 'inline-flex min-h-11 min-w-11 items-center justify-center hov
     ))}
   </Section>
 
+  <NextCase next={next} />
   <FooterCta heading="Thanks for the visit." text="Reach out and let's chat." buttonLabel="Get In Touch" />
 </BaseLayout>

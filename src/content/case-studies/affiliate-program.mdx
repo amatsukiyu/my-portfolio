@@ -7,6 +7,7 @@ summary: "The BTSE Affiliate Program is a referral-based system that allows infl
 hero:
   src: "../../assets/images/affiliate-program.png"
   alt: "Affiliate Program Hero"
+client: "btse"
 meta:
   - label: "Industry"
     value: "Crypto"
@@ -30,7 +31,7 @@ import InfoCard from '../../components/portfolio/InfoCard.astro';
 import ProcessStep from '../../components/portfolio/ProcessStep.astro';
 import ProjectImage from '../../components/portfolio/ProjectImage.astro';
 import Section from '../../components/portfolio/Section.astro';
-import finalDesign1 from '../../assets/images/affiliate-program-final-design-1.png';
+import siteMap from '../../assets/images/affiliate-dashboard-site-map.png';
 import finalDesign2 from '../../assets/images/affiliate-program-final-design-2.png';
 
 {/* Overview */}
@@ -73,11 +74,11 @@ BTSE is a crypto exchange focused on the Southeast Asian and Korean markets. As 
 </Section>
 
 {/* Final Design */}
-<Section title="Final Design">
+<Section title="Final Design" wide>
 
-<ProjectImage src={finalDesign1} alt="Affiliate Program Final Design 1" />
+<ProjectImage src={siteMap} wide scroll scrollStart={0.5} zoom panel alt="Affiliate Dashboard site map: Share Link beside the root, then seven sections (User List, Partner List, Performance, Trading Summary, Commission History, Link Management, Custom Link) with their actions below" caption="The Affiliate Dashboard site map: seven sections and the actions inside each." />
 
-<ProjectImage src={finalDesign2} alt="Affiliate Program Final Design 2" />
+<ProjectImage src={finalDesign2} wide alt="Affiliate Program Final Design 2" />
 
 </Section>
 

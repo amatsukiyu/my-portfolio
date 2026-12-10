@@ -1,13 +1,15 @@
 ---
 import Marquee from './Marquee.astro';
+import { contact } from '../../data/contact';
 
 // Copied verbatim from legacy partials/footer-marquee.html (unique phrases, in order) and partials/footer.html.
 const phrases = ['Elevate Your Experience.', 'Get Started Now.'];
 
 const links = [
   { href: '/index.html', label: 'Home' },
+  { href: '/projects.html', label: 'Projects' }, // Framer footer: Home, Projects, Contact (D18)
   { href: '/contact.html', label: 'Contact' },
-  { href: 'https://www.linkedin.com/in/an-ting-yu-09b14a159/', label: 'LinkedIn', external: true },
+  { href: contact.linkedin, label: 'LinkedIn', external: true },
   { href: '/system.html', label: 'Design system' },
 ];
 ---
@@ -15,13 +17,15 @@ const links = [
 <footer class="border-t border-border">
   <Marquee items={phrases} repeat={6} />
   <div class="mx-auto w-full max-w-page px-6 md:px-8 flex flex-col gap-6 py-12 md:flex-row md:items-center md:justify-between">
-    <div class="flex flex-wrap gap-6">
+    {/* One row that wraps on phones with no extra row gap (each link is already a 44px-tall target); the space
+        between links is a right margin, and the text sits left in its target so the row lines up with the page edge. */}
+    <div class="flex flex-wrap">
       {links.map((link) => (
         <a
           href={link.href}
           target={link.external ? '_blank' : undefined}
           rel={link.external ? 'noopener' : undefined}
-          class="inline-flex min-h-11 min-w-11 items-center justify-center text-sm text-muted-foreground hover:text-foreground"
+          class="mr-6 inline-flex min-h-11 min-w-11 items-center text-sm text-muted-foreground hover:text-foreground"
         >{link.label}</a>
       ))}
     </div>

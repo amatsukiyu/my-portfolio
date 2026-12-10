@@ -79,6 +79,12 @@
   background-position: -1px -1px;
 }
 
+/* Artwork backdrop, not a UI colour: the lavender card the Rewards Hub "Gamification Micro Interactions"
+   Lottie sat on in the owner's Framer page (sampled #D0C9FB). Same in both modes, like a screenshot's own background. */
+@utility bg-artwork-lavender {
+  background-color: #D0C9FB;
+}
+
 @layer base {
   * { @apply border-border; }
   html { scroll-padding-top: 64px; }

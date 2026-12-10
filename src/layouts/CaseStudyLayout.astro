@@ -9,7 +9,7 @@ import { hub as internalTools, hubHref } from '../data/internal-tools';
 
 interface Props {
   entry: CollectionEntry<'caseStudies'>;
-  next: CollectionEntry<'caseStudies'> | null;
+  next: { href: string; title: string } | null;
 }
 
 const { entry, next } = Astro.props;

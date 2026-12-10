@@ -107,7 +107,7 @@ export const hubCard: {
   metrics: { value: string; label: string }[];
 } = {
   order: 6,
-  industry: 'E-commerce operations',
+  industry: 'Internal tools · E-commerce operations',
   title: 'Internal Tools',
   blurb:
     "Rebuilding a Taiwanese e-commerce operations company's AppSheet apps for purchasing, access and customer & supplier records as web systems that share one set of org data.",

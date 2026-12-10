@@ -1,0 +1,120 @@
+---
+// A case-study screen recording, framed like ProjectImage (rounded-xl, border, muted fill while loading).
+// - No layout shift: width/height attributes give the box its aspect ratio before anything loads.
+// - Muted, inline, looping; preload="metadata"; poster = a real frame of the recording (never invented).
+// - Plays only while in view, never on its own under prefers-reduced-motion; the visible play/pause button
+//   always works, and a pause by the user sticks until they press play again.
+// - `half`: one cell of an ImageGrid. `narrow`: portrait phone recordings outside a grid are capped at
+//   max-w-sm and left-aligned so they don't grow taller than the viewport.
+// - `stage`: the recording sits centred on a muted, padded panel, framed like ProjectImage's stage (a pair of
+//   phone image + phone recording then gets the same frame). stage="portrait" fixes the panel at 2:3 and fits the
+//   recording to its height, like ProjectImage stage="portrait", so both halves of a pair match exactly (min-h-0
+//   on the panel and its frame stops the recording's own height from stretching the 2:3 panel).
+// - `caption` may be left out when the pair has one shared caption (ImageGrid caption).
+// - `trim`: hides the 1px dark edge some screen recordings have (scaled 1% inside a clipped frame).
+// - `toggleTop`: the play/pause button sits top-right instead of bottom-right (recordings with burned-in subtitles
+//   at the bottom, so the button never covers them).
+// Files live in public/videos/<page>/ (self-hosted, D4).
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+
+interface Props {
+  src: string; // e.g. /videos/bq-paint-browsing/x.mp4
+  poster: ImageMetadata;
+  width: number; // the recording's pixel size
+  height: number;
+  label: string; // accessible name of the video
+  caption?: string;
+  half?: boolean;
+  narrow?: boolean;
+  stage?: boolean | 'portrait';
+  trim?: boolean;
+  toggleTop?: boolean;
+}
+
+const { src, poster, width, height, label, caption, half = false, narrow = false, stage = false, trim = false, toggleTop = false } = Astro.props;
+const posterImg = await getImage({ src: poster, width: Math.min(poster.width, half || narrow ? 760 : 1500), format: 'webp' });
+---
+
+<figure data-project-video class:list={['flex w-full flex-col', narrow && 'max-w-sm', stage === true && 'h-full']}>
+  <div class:list={[
+    stage && 'flex items-center justify-center rounded-xl border border-border bg-muted p-6 dark:border-foreground/20',
+    stage === true && 'flex-1',
+    stage === 'portrait' && 'aspect-2/3 min-h-0',
+  ]}>
+    <div class:list={['relative overflow-hidden rounded-xl border border-border bg-muted dark:border-foreground/20', stage === 'portrait' ? 'h-full min-h-0' : 'w-full']}>
+      <video
+        class:list={['block dark:brightness-90', stage === 'portrait' ? 'h-full w-auto' : 'h-auto w-full', trim && 'scale-101']}
+        width={width}
+        height={height}
+        poster={posterImg.src}
+        muted
+        playsinline
+        loop
+        preload="metadata"
+        aria-label={label}
+      >
+        <source src={src} type="video/mp4" />
+      </video>
+      <button
+        type="button"
+        data-video-toggle
+        data-label={label}
+        aria-label={`Play video: ${label}`}
+        class:list={['absolute right-3 inline-flex size-11 items-center justify-center rounded-lg border border-border bg-background/90 text-foreground shadow-sm transition-colors hover:bg-muted', toggleTop ? 'top-3' : 'bottom-3']}
+      >
+        <svg data-icon-play viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" /></svg>
+        <svg data-icon-pause viewBox="0 0 24 24" class="hidden size-5" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" /></svg>
+      </button>
+    </div>
+  </div>
+  {caption && <figcaption class="mt-3 max-w-prose text-sm text-muted-foreground">{caption}</figcaption>}
+</figure>
+
+<script>
+  const figures = Array.from(document.querySelectorAll<HTMLElement>('[data-project-video]'));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const fig of figures) {
+    const video = fig.querySelector('video')!;
+    const button = fig.querySelector<HTMLButtonElement>('[data-video-toggle]')!;
+    const label = button.dataset.label ?? '';
+    let userPaused = false;
+    let visible = false;
+
+    const sync = () => {
+      const playing = !video.paused;
+      button.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} video: ${label}`);
+      button.querySelector('[data-icon-play]')!.classList.toggle('hidden', playing);
+      button.querySelector('[data-icon-pause]')!.classList.toggle('hidden', !playing);
+    };
+    const play = () => video.play().catch(() => sync());
+
+    video.addEventListener('play', sync);
+    video.addEventListener('pause', sync);
+    button.addEventListener('click', () => {
+      if (video.paused) {
+        userPaused = false;
+        play();
+      } else {
+        userPaused = true;
+        video.pause();
+      }
+    });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(
+        ([entry]) => {
+          visible = entry.isIntersecting;
+          if (!visible) video.pause();
+          else if (!userPaused && !reduce.matches) play();
+        },
+        { threshold: 0.35 },
+      ).observe(video);
+    }
+    reduce.addEventListener('change', () => {
+      if (reduce.matches) video.pause();
+      else if (visible && !userPaused) play();
+    });
+  }
+</script>

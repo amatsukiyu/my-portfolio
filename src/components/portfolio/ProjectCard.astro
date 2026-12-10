@@ -7,34 +7,62 @@ import { Card } from '@/components/ui/card';
 interface Props {
   href: string | null; // null = draft: same markup in a <div>, so no link points to an unbuilt page
   card: CollectionEntry<'caseStudies'>['data']['card'];
+  row?: boolean; // projects listing: image left, text right from md up (one card per row)
+  featured?: boolean; // with row: the first card - a larger, 16:9 image column (7 of 12) at least 360px tall
 }
 
-const { href, card } = Astro.props;
+const { href, card, row = false, featured = false } = Astro.props;
 const Wrapper = href ? 'a' : 'div';
-// md+: the card spans two rows of the parent grid as a subgrid (top content / metrics), so the metric
-// rows of cards side by side line up however long each blurb or metric label is.
-const span = 'md:row-span-2 md:grid md:grid-rows-subgrid md:gap-0';
-const wrapperClass = href
-  ? `group block h-full rounded-xl focus-visible:outline-2 ${span}`
-  : `group block h-full rounded-xl ${span}`;
+// Grid (home): md+ the card spans two rows of the parent grid as a subgrid (top content / metrics), so
+// the metric rows of cards side by side line up however long each blurb or metric label is.
+const span = row ? '' : 'md:row-span-2 md:grid md:grid-rows-subgrid md:gap-0';
+// min-w-0: a grid item never grows past its column, so no long label can widen the page on phones.
+const wrapperClass = `group block h-full min-w-0 rounded-xl ${href ? 'focus-visible:outline-2 ' : ''}${span}`;
+const cardClass = row
+  ? 'h-full rounded-xl overflow-hidden gap-0 p-0 transition-colors group-hover:ring-foreground/20 md:grid md:grid-cols-12'
+  : `h-full rounded-xl overflow-hidden gap-0 p-0 transition-colors group-hover:ring-foreground/20 ${span}`;
 ---
 
 <Wrapper href={href ?? undefined} class={wrapperClass}>
-  <Card className={`h-full rounded-xl overflow-hidden gap-0 p-0 transition-colors group-hover:ring-foreground/20 ${span}`}>
-    <div class="flex flex-col">
-      <Image src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover" widths={[400, 800, 1120]} sizes="(min-width: 768px) 560px, 100vw" />
-      <div class="flex flex-col gap-3 p-6">
-        <Badge variant="mono">{card.industry}</Badge>
-        <h3 class="text-lg font-semibold">{card.title}</h3>
-        <p class="text-base text-muted-foreground">{card.blurb}</p>
-      </div>
-    </div>
-    {card.metrics.length > 0 && (
-      <div class="mt-auto grid grid-cols-2 gap-6 px-6 pb-6 md:mt-0 md:self-start">
-        {card.metrics.map((metric) => (
-          <div><div class="text-2xl font-semibold tracking-tight">{metric.value}</div><div class="text-sm text-muted-foreground">{metric.label}</div></div>
-        ))}
-      </div>
+  <Card className={cardClass}>
+    {row ? (
+      <>
+        {featured ? (
+          <Image src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover md:col-span-7 md:h-full md:min-h-90" widths={[400, 800, 1120, 1400]} sizes="(min-width: 1200px) 663px, (min-width: 768px) 58vw, 100vw" />
+        ) : (
+          <Image src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover md:col-span-5 md:h-full" widths={[400, 800, 1120]} sizes="(min-width: 1200px) 470px, (min-width: 768px) 40vw, 100vw" />
+        )}
+        <div class:list={['flex flex-col gap-3 p-6 md:p-8', featured ? 'md:col-span-5' : 'md:col-span-7']}>
+          <Badge variant="mono" className="h-auto max-w-full rounded-xl whitespace-normal text-left">{card.industry}</Badge>
+          <h3 class="text-lg md:text-2xl font-semibold tracking-tight">{card.title}</h3>
+          <p class="text-base text-muted-foreground">{card.blurb}</p>
+          {card.metrics.length > 0 && (
+            <div class="mt-auto grid grid-cols-2 gap-6 pt-3">
+              {card.metrics.map((metric) => (
+                <div><div class="text-2xl font-semibold tracking-tight">{metric.value}</div><div class="text-sm text-muted-foreground">{metric.label}</div></div>
+              ))}
+            </div>
+          )}
+        </div>
+      </>
+    ) : (
+      <>
+        <div class="flex flex-col">
+          <Image src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover" widths={[400, 800, 1120]} sizes="(min-width: 768px) 560px, 100vw" />
+          <div class="flex flex-col gap-3 p-6">
+            <Badge variant="mono" className="h-auto max-w-full rounded-xl whitespace-normal text-left">{card.industry}</Badge>
+            <h3 class="text-lg font-semibold">{card.title}</h3>
+            <p class="text-base text-muted-foreground">{card.blurb}</p>
+          </div>
+        </div>
+        {card.metrics.length > 0 && (
+          <div class="mt-auto grid grid-cols-2 gap-6 px-6 pb-6 md:mt-0 md:self-start">
+            {card.metrics.map((metric) => (
+              <div><div class="text-2xl font-semibold tracking-tight">{metric.value}</div><div class="text-sm text-muted-foreground">{metric.label}</div></div>
+            ))}
+          </div>
+        )}
+      </>
     )}
   </Card>
 </Wrapper>

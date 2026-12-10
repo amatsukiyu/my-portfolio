@@ -3,6 +3,7 @@ interface Props {
   title: string;
   id?: string;
   wide?: boolean; // title above, body across all 12 columns (large screenshots)
+  // Standard (heading left, body right) sections may add a `full` slot: large boards across all 12 columns below.
 }
 
 const { title, id, wide = false } = Astro.props;
@@ -14,12 +15,13 @@ const { title, id, wide = false } = Astro.props;
       {wide ? (
         <>
           <h2 class="md:col-span-12 text-2xl md:text-4xl font-semibold tracking-tight">{title}</h2>
-          <div class="md:col-span-12 flex flex-col gap-12"><slot /></div>
+          <div class="md:col-span-12 flex min-w-0 flex-col gap-12"><slot /></div>
         </>
       ) : (
         <>
           <h2 class="md:col-span-4 text-2xl md:text-4xl font-semibold tracking-tight">{title}</h2>
-          <div class="md:col-span-8 flex flex-col gap-6"><slot /></div>
+          <div class="md:col-span-8 flex min-w-0 flex-col gap-6"><slot /></div>
+          {Astro.slots.has('full') && <div class="md:col-span-12 mt-4 flex min-w-0 flex-col gap-12"><slot name="full" /></div>}
         </>
       )}
     </div>
