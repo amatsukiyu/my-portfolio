@@ -8,12 +8,12 @@ export const hubHref = '/projects/internal-tools.html';
 
 export const hub = {
   name: 'Internal Tools',
-  title: 'Replacing a company\'s hard-to-maintain internal apps with connected systems that cut manual work',
+  title: "Rebuilding a company's internal tools to cut manual work",
   seoTitle: 'Internal Tools - E-commerce Operations',
   label: 'Internal tools · E-commerce operations',
   roles: ['Product manager', 'Product designer', 'Front end, built with AI'],
   summary:
-    'As product manager and designer, I launched three systems between September and December 2026, and built the front end of two of them myself with AI. Sales can now send up to 10 purchase orders in one go instead of one at a time.',
+    'Three systems launched Sep–Dec 2026. I was product manager and designer on all three, and built two of the front ends myself with AI.',
   context: [
     'At a Taiwanese e-commerce operations company, internal requests ran on AppSheet apps that had become costly to maintain. I led their rebuild as separate web systems, each with its own users and launch. Purchase Approval went live on 15 September 2026 and Access Requests on 28 October 2026. Customer & Supplier Records went live on 2 December 2026, and Org Data, the layer they all draw on, is in progress.',
     'On Purchase Approval and Access Requests I was the product manager and designer and built the front end with AI, working with one back-end engineer.',
@@ -112,7 +112,7 @@ export const hubCard: {
   industry: 'Product builder · Internal tools',
   title: 'Internal Tools: three systems, two front ends I built myself',
   blurb:
-    'As product manager and designer, I replaced a company\'s hard-to-maintain AppSheet apps with three connected web systems, and built the front end of two of them myself with AI.',
+    'Three AppSheet apps rebuilt as connected web systems, as product manager and designer.',
   image: { src: cardImage, alt: 'Prototype screens from Access Requests and Purchase Approval' },
   metrics: [
     { value: '10', label: 'POs sent in one go (was 1)' },
