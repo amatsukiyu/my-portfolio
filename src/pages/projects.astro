@@ -42,7 +42,7 @@ const chip = cn(
         ))}
       </div>
       <p class="sr-only" aria-live="polite" data-status></p>
-      <ul class="mt-8 flex flex-col gap-4">
+      <ul class="mt-8 flex flex-col gap-8 md:gap-12">
         {cards.map(({ href, card, category }, i) => (
           <li data-industry={category}>
             <ProjectCard href={href} card={card} row featured={i === 0} />

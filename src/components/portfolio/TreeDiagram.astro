@@ -1,0 +1,96 @@
+---
+import { cn } from '@/lib/utils';
+
+// Native tree diagram (site maps, org-style hierarchies). Replaces raster site maps so every box shares one
+// corner radius (rounded-lg = the --radius token) and the diagram follows light/dark (owner, 2026-12-10).
+// - >= xl: the root sits centred over the branches; an optional `aside` node sits beside the root, joined by a
+//   short line; a bus line drops into each branch; a branch's items hang below it on a left rail.
+// - < xl: the same tree reads top to bottom on left rails (root -> branches -> items), so phones never scroll
+//   sideways; the column is capped at max-w-xl so tablets don't stretch it.
+// Connector lines are drawn by the tree-* utilities in global.css on each node's wrapper <div> (a borderless
+// box, so the lines meet the rails exactly). The drawing is aria-hidden; screen readers get
+// the same tree as a visually hidden nested list (each node's label exactly as drawn).
+interface TreeNode {
+  label: string;
+  stacked?: boolean; // drawn as a stack of cards, as in the source diagram
+  items?: string[];
+}
+interface Props {
+  label: string; // accessible name of the diagram
+  root: string;
+  aside?: string; // a node joined to the root, drawn beside it
+  branches: TreeNode[];
+  caption?: string;
+}
+
+const { label, root, aside, branches, caption } = Astro.props;
+
+// Literal class names (Tailwind only generates classes it can see). Root spans the middle three columns,
+// the aside sits in the next column; branch counts other than these fall back to a full-width root.
+const layout: Record<number, { cols: string; root: string; aside: string }> = {
+  5: { cols: 'xl:grid-cols-5', root: 'xl:col-start-2 xl:col-span-3', aside: 'xl:col-start-5' },
+  7: { cols: 'xl:grid-cols-7', root: 'xl:col-start-3 xl:col-span-3', aside: 'xl:col-start-6' },
+  9: { cols: 'xl:grid-cols-9', root: 'xl:col-start-4 xl:col-span-3', aside: 'xl:col-start-7' },
+};
+const grid = layout[branches.length] ?? { cols: 'xl:grid-cols-1', root: 'xl:col-span-1', aside: '' };
+
+const box = {
+  root: 'flex items-center justify-center rounded-lg bg-foreground px-4 py-4 text-center text-base font-semibold text-background xl:text-lg dark:border dark:border-foreground/40 dark:bg-card dark:text-foreground',
+  branch: 'relative flex min-h-12 items-center justify-center overflow-hidden rounded-lg border border-foreground/20 bg-card px-3 py-3 text-center text-sm font-semibold xl:min-h-16 xl:py-2',
+  item: 'flex min-h-12 items-center justify-center rounded-lg border border-border bg-card px-3 py-2 text-center text-sm dark:border-foreground/20',
+};
+---
+
+<figure class="flex flex-col gap-6">
+  <div class="rounded-xl border border-border bg-blueprint p-4 md:p-6">
+    <div aria-hidden="true" class="tree-diagram mx-auto max-w-xl xl:max-w-none">
+      <div class={cn('flex items-stretch gap-4 xl:mb-8 xl:grid xl:gap-0', grid.cols)}>
+        <div class={cn('min-w-0 flex-1 xl:px-2', grid.root)}>
+          <div class={cn(box.root, 'tree-root h-full')}>{root}</div>
+        </div>
+        {aside && (
+          <div class={cn('flex shrink-0 items-center xl:px-2', grid.aside)}>
+            <div class={cn(box.item, 'tree-aside w-full')}>{aside}</div>
+          </div>
+        )}
+      </div>
+      <ul class={cn('tree-branches', grid.cols)}>
+        {branches.map((b) => (
+          <li>
+            {/* The wrapper carries the connectors and the stack layers; the box clips its brand strip to the radius. */}
+            <div class={cn('rounded-lg', b.stacked && 'tree-stack')}>
+              <div class={cn(box.branch, !b.stacked && 'shadow-sm')}>
+                <span class="absolute left-0 right-0 top-0 h-1 bg-brand"></span>
+                {b.label}
+              </div>
+            </div>
+            {b.items && b.items.length > 0 && (
+              <ul class="tree-rail">
+                {b.items.map((item) => (
+                  <li><div><div class={box.item}>{item}</div></div></li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+    <ul class="sr-only" aria-label={label}>
+      <li>
+        {root}
+        <ul>
+          {aside && <li>{aside}</li>}
+          {branches.map((b) => (
+            <li>
+              {b.label}
+              {b.items && b.items.length > 0 && (
+                <ul>{b.items.map((item) => <li>{item}</li>)}</ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </li>
+    </ul>
+  </div>
+  {caption && <figcaption class="max-w-prose text-sm text-muted-foreground">{caption}</figcaption>}
+</figure>

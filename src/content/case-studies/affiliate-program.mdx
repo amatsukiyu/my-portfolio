@@ -31,7 +31,7 @@ import InfoCard from '../../components/portfolio/InfoCard.astro';
 import ProcessStep from '../../components/portfolio/ProcessStep.astro';
 import ProjectImage from '../../components/portfolio/ProjectImage.astro';
 import Section from '../../components/portfolio/Section.astro';
-import siteMap from '../../assets/images/affiliate-dashboard-site-map.png';
+import TreeDiagram from '../../components/portfolio/TreeDiagram.astro';
 import finalDesign2 from '../../assets/images/affiliate-program-final-design-2.png';
 
 {/* Overview */}
@@ -76,7 +76,23 @@ BTSE is a crypto exchange focused on the Southeast Asian and Korean markets. As 
 {/* Final Design */}
 <Section title="Final Design" wide>
 
-<ProjectImage src={siteMap} wide scroll scrollStart={0.5} zoom panel alt="Affiliate Dashboard site map: Share Link beside the root, then seven sections (User List, Partner List, Performance, Trading Summary, Commission History, Link Management, Custom Link) with their actions below" caption="The Affiliate Dashboard site map: seven sections and the actions inside each." />
+{/* Site map: redrawn natively from the owner's artwork (src/assets/images/affiliate-dashboard-site-map.png) so all
+    boxes share one corner radius (owner, 2026-12-10). Nodes, labels and connections exactly as in the artwork. */}
+<TreeDiagram
+  label="Affiliate Dashboard site map: Share Link beside the root, then seven sections (User List, Partner List, Performance, Trading Summary, Commission History, Link Management, Custom Link) with their actions below"
+  root="Affiliate Dashboard"
+  aside="Share Link"
+  branches={[
+    { label: 'User List', items: ['Upgrade to Partner', 'Edit Self Rebate'] },
+    { label: 'Partner List', items: ['Edit Partner', 'View Partner Details'] },
+    { label: 'Performance', stacked: true, items: ['Edit Partner'] },
+    { label: 'Trading Summary' },
+    { label: 'Commission History' },
+    { label: 'Link Management', items: ['Create New Link', 'Edit Link', 'Delete Link', 'Set as Default Link'] },
+    { label: 'Custom Link', items: ['Create Custom Link', 'Edit Custom Link', 'Delete Custom Link'] },
+  ]}
+  caption="The Affiliate Dashboard site map: seven sections and the actions inside each."
+/>
 
 <ProjectImage src={finalDesign2} wide alt="Affiliate Program Final Design 2" />
 

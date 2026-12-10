@@ -85,6 +85,165 @@
   background-color: #D0C9FB;
 }
 
+/* Tree diagram connectors (TreeDiagram.astro, e.g. the Affiliate Dashboard site map). Lines are pseudo-elements,
+   so the boxes stay plain; one line colour, opaque, in both themes. Rail geometry: items are indented 24px and
+   their rail runs 12px in from the parent's left edge; the gap between nodes is 12px.
+   tree-rail: a vertical list hanging from the node above it (elbow into each node, rail past all but the last).
+   tree-branches: the root's branches - a tree-rail below 1280px, a bus with drop lines from 1280px up.
+   tree-root / tree-aside: the root's drop line to the bus (>= 1280px) and the short line to the node beside it.
+   tree-stack: a node drawn as a stack of cards (two offset layers), as in the source diagram. */
+@utility tree-diagram {
+  --tree-line: color-mix(in oklab, var(--foreground) 40%, var(--muted));
+}
+
+@utility tree-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+  padding-left: 24px;
+  :where(.tree-stack) + & { padding-top: 20px; }
+  & > li { position: relative; }
+  & > li > :first-child { position: relative; }
+  & > li > :first-child::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    width: 12px;
+    top: -12px;
+    bottom: 50%;
+    border-left: 1px solid var(--tree-line);
+    border-bottom: 1px solid var(--tree-line);
+    border-bottom-left-radius: var(--radius);
+  }
+  & > li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    top: 0;
+    bottom: -12px;
+    border-left: 1px solid var(--tree-line);
+  }
+}
+
+@utility tree-branches {
+  @media (width < 80rem) {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 12px;
+    padding-left: 24px;
+    & > li { position: relative; }
+    & > li > :first-child { position: relative; }
+    & > li > :first-child::before {
+      content: "";
+      position: absolute;
+      left: -12px;
+      width: 12px;
+      top: -12px;
+      bottom: 50%;
+      border-left: 1px solid var(--tree-line);
+      border-bottom: 1px solid var(--tree-line);
+      border-bottom-left-radius: var(--radius);
+    }
+    & > li:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      left: -12px;
+      top: 0;
+      bottom: -12px;
+      border-left: 1px solid var(--tree-line);
+    }
+  }
+  @media (width >= 80rem) {
+    display: grid;
+    & > li { position: relative; padding: 32px 8px 0; }
+    & > li::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      border-top: 1px solid var(--tree-line);
+    }
+    & > li::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      height: 32px;
+      border-left: 1px solid var(--tree-line);
+    }
+    & > li:first-child::before {
+      left: 50%;
+      height: 32px;
+      border-left: 1px solid var(--tree-line);
+      border-top-left-radius: var(--radius);
+    }
+    & > li:last-child::before {
+      right: 50%;
+      height: 32px;
+      border-right: 1px solid var(--tree-line);
+      border-top-right-radius: var(--radius);
+    }
+    & > li:first-child::after, & > li:last-child::after { content: none; }
+  }
+}
+
+@utility tree-root {
+  position: relative;
+  @media (width >= 80rem) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      height: 32px;
+      border-left: 1px solid var(--tree-line);
+    }
+  }
+}
+
+@utility tree-aside {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    width: 16px;
+    border-top: 1px solid var(--tree-line);
+  }
+}
+
+@utility tree-stack {
+  box-shadow:
+    4px 4px 0 -1px var(--secondary), 4px 4px 0 0 var(--tree-line),
+    8px 8px 0 -1px var(--secondary), 8px 8px 0 0 var(--tree-line);
+}
+
+/* Home hero backdrop (owner, 2026-12-10): the hero artwork blown up behind the hero and heavily blurred.
+   Light: soft pastel glow; dark: dimmer so it never glares. The veil fades it into the page at the bottom and
+   keeps the text area calm enough for AA contrast (measured on the rendered page, FR-7). */
+@utility hero-glow {
+  filter: blur(64px) saturate(1.2);
+  opacity: 0.7;
+  &:where(.dark, .dark *) { opacity: 0.35; }
+}
+
+@utility hero-glow-veil {
+  background-image: linear-gradient(to bottom,
+    color-mix(in oklab, var(--background) 35%, transparent),
+    color-mix(in oklab, var(--background) 15%, transparent) 55%,
+    var(--background));
+  &:where(.dark, .dark *) {
+    background-image: linear-gradient(to bottom,
+      color-mix(in oklab, var(--background) 55%, transparent),
+      color-mix(in oklab, var(--background) 45%, transparent) 55%,
+      var(--background));
+  }
+}
+
 @layer base {
   * { @apply border-border; }
   html { scroll-padding-top: 64px; }

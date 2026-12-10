@@ -16,13 +16,23 @@ const cards = await getProjectCards();
 ---
 
 <BaseLayout title="Anting Yu - Product Designer">
-  <section class="pt-16 pb-24 md:pt-24 md:pb-32">
+  {/* Hero backdrop (owner, 2026-12-10): the gradient artwork that used to sit above the badge as a 128px square,
+      now blown up and heavily blurred behind the whole hero. Decorative (alt="", aria-hidden), absolutely placed so
+      it never shifts layout, and the same 128/256px files as before (sizes="128px"), so no extra download.
+      hero-glow (global.css) sets the blur and a per-theme opacity; the veil fades it out at the bottom. The subtitle uses
+      text-meta (one step darker than muted-foreground in light mode, the same in dark) to keep AA over the glow. */}
+  <section class="relative isolate overflow-hidden pt-16 pb-24 md:pt-24 md:pb-32">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+      <div class="absolute -inset-16">
+        <Image src={hero.avatar.src} alt="" class="hero-glow size-full object-cover" widths={[128, 256]} sizes="128px" loading="eager" />
+      </div>
+      <div class="hero-glow-veil absolute inset-0"></div>
+    </div>
     <div class="mx-auto w-full max-w-page px-6 md:px-8">
       <div class="flex flex-col gap-6">
-        <Image src={hero.avatar.src} alt={hero.avatar.alt} class="size-32 rounded-xl object-cover" widths={[128, 256]} sizes="128px" loading="eager" />
         <Badge variant="outline"><BrandDot />{hero.badge}</Badge>
         <h1 class="max-w-3xl text-5xl md:text-6xl font-semibold tracking-tight">{hero.heading}</h1>
-        <p class="max-w-prose text-lg text-muted-foreground">{hero.subtitle}</p>
+        <p class="max-w-prose text-lg text-meta">{hero.subtitle}</p>
       </div>
     </div>
   </section>

@@ -59,7 +59,7 @@ import breakpoints from '../../assets/images/rewards-hub-responsive-breakpoints.
 {/* Context */}
 <Section title="Context">
 
-BTSE's 2024 strategic priority was user growth. Competitors like Bitget and MEXC were aggressively acquiring users through reward campaigns and sign-up bonuses, and it was working — \{補充：你們觀察到的具體影響，例如 "we noticed a growing number of users mentioning competitor rewards during support interactions" 或留空刪掉這段\}.
+BTSE's 2024 strategic priority was user growth. Competitors like Bitget and MEXC were aggressively acquiring users through reward campaigns and sign-up bonuses, and competitive rewards and incentive programs had become crucial for attracting and retaining users.
 
 Leadership decided to invest in a Rewards Hub: a centralized system where users could complete tasks, earn vouchers, and claim rewards such as tokens, discounts, and trial funds. My role was to lead the end-to-end design — from defining who we were designing for, to shipping the MVP, to iterating based on real user feedback.
 
@@ -92,7 +92,7 @@ Before jumping into design, I needed to understand: **who should we target, and 
 
 <Subheading>User Segmentation Research</Subheading>
 
-I conducted \{補充：研究方法，例如 "user interviews with N participants" 或 "a survey of N users combined with interviews"\} to identify distinct user segments:
+I conducted a survey combined with interviews with 5 users to identify distinct user segments:
 
 - **New to Crypto** — Curious but hesitant, high barrier to entry
 - **General Retail (Coupon Clipper)** — Motivated by rewards and bonuses, open to trying new platforms
@@ -104,8 +104,6 @@ The research revealed that the **General Retail (Coupon Clipper)** segment showe
 The segments came from survey results. Interviews then showed that each segment had a different willingness to try a new exchange, and that the reward mechanism was most attractive to the General Retail segment.
 
 <ProjectImage src={userSegmentsResearch} zoom alt="User Segments Research" caption="The four segments as non-validated personas; the thumbs-up marks the two General Retail segments." />
-
-{/* {建議補圖：user segment 分析的圖表或 affinity map，如果有的話可以替換上面這張} */}
 
 </Section>
 
@@ -133,19 +131,15 @@ Based on the segmentation insight, I designed the MVP around three core mechanic
 
 <ProcessStep n="03" title="Flexible Event Tools">A backend system allowing marketing to quickly launch new reward campaigns without engineering support — critical for responding to competitor promotions in a fast-moving market.</ProcessStep>
 
-{/* {建議補圖：MVP 階段的 wireframe 或 early concept，展示最初的設計方向} */}
-
 <Subheading>Usability Testing & Key Findings</Subheading>
 
-After the MVP launched, I ran usability tests with \{補充：人數，例如 "9 participants"\} recruited across the three user segments. Three critical issues emerged:
+After the MVP launched, I ran usability tests with 2 testers. Three critical issues emerged:
 
 <ProcessStep n="01" title='"What is BTSE Cash?"'>Users didn't understand what rewards they earned or how to use them. The reward types (tokens, BTSE Cash, trial funds) were confusing without clear explanation.</ProcessStep>
 
 <ProcessStep n="02" title='"Did I finish the task?"'>Users were unsure whether they had completed tasks or received rewards. The feedback loop was too slow — status updates were delayed, leaving users uncertain.</ProcessStep>
 
 <ProcessStep n="03" title='"Where do I go next?"'>The flow between completing a task and finding the next opportunity was unclear. Users got lost after claiming a reward.</ProcessStep>
-
-{/* {建議補圖：usability testing 的筆記、session 截圖、或 finding 整理的圖} */}
 
 </Section>
 
@@ -177,13 +171,9 @@ Each usability finding led to a specific design response:
 
 <ProjectImage src={myRewardsDashboard} alt="Rewards Hub dashboard, Rewards Hub: Unleash the Perks!, with a My Rewards panel: 20 vouchers in total, 10 unredeemed, and redeemed BTSE Cash, Tokens and Trial Funds" caption="My Rewards: vouchers in total and unredeemed, and each redeemed reward type with an info icon and a link to its history or wallet." />
 
-{/* {建議補圖：Dashboard 的 before/after 對比，或標注改善點的 UI 截圖} */}
-
 <ProcessStep n="02" title="Delayed Feedback → Instant Rewards Feedback">The original implementation had a noticeable delay between task completion and status updates. I worked closely with engineering to redesign the feedback mechanism — replacing the batch-update approach with real-time status changes, so users immediately saw confirmation when a task was completed and a reward was credited.</ProcessStep>
 
-{/* {建議補圖：即時回饋的 interaction flow 或 micro-interaction 動畫截圖} */}
-
-<ProcessStep n="03" title="Navigation Confusion → Guided Task Flow">Added clear next-step prompts after each task completion, guiding users to related rewards and new tasks. \{補充：具體怎麼做的，例如 "Added a 'Next Task' CTA on the completion screen" 或 "Redesigned the post-task flow to surface related opportunities"\}</ProcessStep>
+<ProcessStep n="03" title="Navigation Confusion → Guided Task Flow">Added clear next-step prompts after each task completion, guiding users to related rewards and new tasks.</ProcessStep>
 
 </Section>
 
@@ -215,12 +205,9 @@ The Rewards Hub centralized all reward programs within the cryptocurrency exchan
 <StatGrid>
   <StatCard value="+17%" label="Increase in User Retention (7-day)" />
   <StatCard value="2,000+" label="New Registrations" />
-  {/* {如果有其他數據，例如 task completion rate、DAU 變化等，可以加在這裡} */}
 </StatGrid>
 
 Post-launch user interviews confirmed the strategy was working: many new users specifically cited the Rewards Hub as their reason for signing up for BTSE over competitors.
-
-{/* {補充：如果有具體的用戶引言，可以加一段 blockquote，例如 "I came for the sign-up bonus but stayed because the tasks kept giving me reasons to explore the platform."} */}
 
 </Section>
 
@@ -241,12 +228,6 @@ Positive user feedback highlighted the improved visibility and ease of use of th
 
 - The initial rollout highlighted the importance of user education on the new features, leading to the First Action Guides.
 - Regular updates and iterations based on user feedback are crucial for maintaining the relevance and appeal of the Rewards Hub.
-
-</InfoCard>
-
-<InfoCard title="What I'd Do Differently" full>
-
-\{補充你的反思，例如： "I would have pushed for usability testing before the MVP launch, not after. Several issues we found in testing (especially the reward confusion) could have been caught with low-fidelity prototypes, saving engineering effort." 或你自己的真實反思\}
 
 </InfoCard>
 
