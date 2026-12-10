@@ -25,6 +25,7 @@ const caseStudies = defineCollection({
         industry: filled,
         title: filled,
         blurb: filled,
+        role: z.string().min(1).optional(),      // her role, shown as one quiet line on the card; must match the page's Role meta row
         image: z.object({ src: image(), alt: filled }),
         metrics: z.array(metric).max(3).default([]),
       }),

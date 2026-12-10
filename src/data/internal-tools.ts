@@ -105,6 +105,7 @@ export const hubCard: {
   industry: string;
   title: string;
   blurb: string;
+  role?: string;
   image: { src: ImageMetadata; alt: string };
   metrics: { value: string; label: string }[];
 } = {
@@ -113,6 +114,7 @@ export const hubCard: {
   title: 'Internal Tools: three systems, two front ends I built myself',
   blurb:
     'Three AppSheet apps rebuilt as connected web systems, as product manager and designer.',
+  role: 'Product manager, product designer, front end (built with AI)',
   image: { src: cardImage, alt: 'Prototype screens from Access Requests and Purchase Approval' },
   metrics: [
     { value: '10', label: 'POs sent in one go (was 1)' },

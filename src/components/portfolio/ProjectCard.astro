@@ -36,6 +36,7 @@ const cardClass = row
           <Badge variant="mono" className="h-auto max-w-full rounded-xl whitespace-normal text-left">{card.industry}</Badge>
           <h3 class="text-lg md:text-2xl font-semibold tracking-tight">{card.title}</h3>
           <p class="text-base text-muted-foreground">{card.blurb}</p>
+          {card.role && <div class="text-sm text-muted-foreground"><span class="font-medium text-foreground">Role</span> · {card.role}</div>}
           {card.metrics.length > 0 && (
             <div class="mt-auto grid grid-cols-2 gap-6 pt-3">
               {card.metrics.map((metric) => (
@@ -53,6 +54,7 @@ const cardClass = row
             <Badge variant="mono" className="h-auto max-w-full rounded-xl whitespace-normal text-left">{card.industry}</Badge>
             <h3 class="text-lg font-semibold">{card.title}</h3>
             <p class="text-base text-muted-foreground">{card.blurb}</p>
+            {card.role && <div class="text-sm text-muted-foreground"><span class="font-medium text-foreground">Role</span> · {card.role}</div>}
           </div>
         </div>
         {card.metrics.length > 0 && (
