@@ -9,10 +9,16 @@ interface Props {
   card: CollectionEntry<'caseStudies'>['data']['card'];
   row?: boolean; // projects listing: image left, text right from md up (one card per row)
   featured?: boolean; // with row: the first card - a larger, 16:9 image column (7 of 12) at least 360px tall
+  wire?: boolean; // the home page's design-file drawing (HomeBurstWire): no link, no heading, image placeholders
 }
 
-const { href, card, row = false, featured = false } = Astro.props;
-const Wrapper = href ? 'a' : 'div';
+const { href, card, row = false, featured = false, wire = false } = Astro.props;
+const Wrapper = href && !wire ? 'a' : 'div';
+const Title = wire ? 'div' : 'h3';
+// wire: the image's file name as the placeholder label (Astro emits <name>.<hash>.<ext>)
+const imgFile = card.image.src.src.split('?')[0].split('/').pop() ?? 'image';
+const imgParts = imgFile.split('.');
+const imgName = imgParts.length > 2 ? `${imgParts[0]}.${imgParts[imgParts.length - 1]}` : imgFile;
 // Grid (home): md+ the card spans two rows of the parent grid as a subgrid (top content / metrics), so
 // the metric rows of cards side by side line up however long each blurb or metric label is.
 const span = row ? '' : 'md:row-span-2 md:grid md:grid-rows-subgrid md:gap-0';
@@ -28,13 +34,13 @@ const cardClass = row
     {row ? (
       <>
         {featured ? (
-          <Image src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover md:col-span-7 md:h-full md:min-h-90" widths={[400, 800, 1120, 1400]} sizes="(min-width: 1200px) 663px, (min-width: 768px) 58vw, 100vw" />
+          wire ? <div class="aspect-video w-full object-cover md:col-span-7 md:h-full md:min-h-90 hb-ph" data-ratio="16:9 · cover"><span class="hb-ph-label">IMG · {imgName}</span></div> : <Image src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover md:col-span-7 md:h-full md:min-h-90" widths={[400, 800, 1120, 1400]} sizes="(min-width: 1200px) 663px, (min-width: 768px) 58vw, 100vw" />
         ) : (
-          <Image src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover md:col-span-5 md:h-full" widths={[400, 800, 1120]} sizes="(min-width: 1200px) 470px, (min-width: 768px) 40vw, 100vw" />
+          wire ? <div class="aspect-video w-full object-cover md:col-span-5 md:h-full hb-ph" data-ratio="16:9 · cover"><span class="hb-ph-label">IMG · {imgName}</span></div> : <Image src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover md:col-span-5 md:h-full" widths={[400, 800, 1120]} sizes="(min-width: 1200px) 470px, (min-width: 768px) 40vw, 100vw" />
         )}
         <div class:list={['flex flex-col gap-3 p-6 md:p-8', featured ? 'md:col-span-5' : 'md:col-span-7']}>
           <Badge variant="mono" className="h-auto max-w-full rounded-xl whitespace-normal text-left">{card.industry}</Badge>
-          <h3 class="text-lg md:text-2xl font-semibold tracking-tight">{card.title}</h3>
+          <Title class:list={['text-lg md:text-2xl font-semibold tracking-tight', wire && 'hb-h']}>{card.title}</Title>
           <p class="text-base text-muted-foreground">{card.blurb}</p>
           {card.role && <div class="text-sm text-muted-foreground"><span class="font-medium text-foreground">Role</span> · {card.role}</div>}
           {card.metrics.length > 0 && (
@@ -49,10 +55,10 @@ const cardClass = row
     ) : (
       <>
         <div class="flex flex-col">
-          <Image src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover" widths={[400, 800, 1120]} sizes="(min-width: 768px) 560px, 100vw" />
+          {wire ? <div class="aspect-video w-full object-cover hb-ph" data-ratio="16:9 · cover"><span class="hb-ph-label">IMG · {imgName}</span></div> : <Image src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover" widths={[400, 800, 1120]} sizes="(min-width: 768px) 560px, 100vw" />}
           <div class="flex flex-col gap-3 p-6">
             <Badge variant="mono" className="h-auto max-w-full rounded-xl whitespace-normal text-left">{card.industry}</Badge>
-            <h3 class="text-lg font-semibold">{card.title}</h3>
+            <Title class:list={['text-lg font-semibold', wire && 'hb-h']}>{card.title}</Title>
             <p class="text-base text-muted-foreground">{card.blurb}</p>
             {card.role && <div class="text-sm text-muted-foreground"><span class="font-medium text-foreground">Role</span> · {card.role}</div>}
           </div>

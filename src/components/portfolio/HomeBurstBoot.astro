@@ -1,0 +1,43 @@
+---
+// Home "Artboard burst" (D20), first-paint state. Rendered into <head> (BaseLayout's "head" slot) so the home page
+// paints as the design file from the very first frame, without waiting for the GSAP module: the hero heading is
+// never hidden or faded in (it stays the LCP element). Without JS, or with prefers-reduced-motion, nothing here
+// runs and the page is the normal built home page.
+//   hb-on      the interaction is active (HomeBurst.astro's chrome and layers are shown)
+//   hb-design  the design-file state (a fresh visit at the top of the page)
+//   hb-built   the built state: a #hash, or a reload / back-forward visit that the browser will restore below the top
+//              (home-burst.ts stores the scroll position in sessionStorage 'hb-y' on pagehide); a reload at the top
+//              paints the design file from the first frame. The module then derives the state from the scroll.
+// data-hb-restore: on such a reload the browser's own scroll restoration is turned off (it would run before the lazily
+//   loaded module builds the pinned layout and land a little off); home-burst.ts restores the position itself.
+//   light-ink  marked text ([data-light-ink]) uses the light palette, because the design file is always light
+// --hb-s0/x0/y0: the artboard's design-state scale and offset (desktop), recomputed by the module on every refresh.
+// Fallback: until the motion module reports ready (hb-ready), the first scroll gesture (wheel, touch, scroll key or
+// scroll; not the browser restoring a reload's position) turns the interaction off and shows the normal home page with a short fade (hb-fallback); so does the
+// module failing to load (HomeBurst.astro dispatches hb-fail). The design state itself is complete without the module.
+---
+
+<script is:inline>(function(){
+var d=document.documentElement,c=d.classList,h=history,y0=0;
+try{
+h.scrollRestoration='auto';
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var n=performance.getEntriesByType('navigation')[0],t=n&&n.type;
+c.add('hb-on');
+try{y0=+sessionStorage.getItem('hb-y')||0;}catch(e){}
+if(location.hash)c.add('hb-built');
+else if((t==='reload'||t==='back_forward')&&y0>=2){c.add('hb-built');h.scrollRestoration='manual';d.setAttribute('data-hb-restore',String(y0));}
+else c.add('hb-design','light-ink');
+var w=d.clientWidth,s=1,x=0,y=0;
+if(w>=768){var f=w>=1100,L=248,R=f?280:0,p=f?56:40;s=Math.min(0.48,(w-L-R-2*p)/w);x=L+((w-L-R)-w*s)/2;y=65+48;}
+d.style.setProperty('--hb-s0',String(s));d.style.setProperty('--hb-x0',x+'px');d.style.setProperty('--hb-y0',y+'px');
+var K=['End','Home','PageDown','PageUp','Space','ArrowDown','ArrowUp','Tab'],ev=['scroll','wheel','touchmove','keydown'];
+var stop=function(){ev.forEach(function(e){removeEventListener(e,early,true);});};
+var off=function(){stop();if(c.contains('hb-ready')||!c.contains('hb-on'))return;
+c.remove('hb-on','hb-design','hb-built','light-ink');c.add('hb-fallback');h.scrollRestoration='auto';
+if(d.hasAttribute('data-hb-restore')){d.removeAttribute('data-hb-restore');if(scrollY<2)scrollTo(0,y0);}};
+var early=function(e){if(c.contains('hb-ready')){stop();return;}if(e.type==='keydown'&&K.indexOf(e.code)<0)return;if(e.type==='scroll'&&d.hasAttribute('data-hb-restore'))return;off();};
+ev.forEach(function(e){addEventListener(e,early,{capture:true,passive:true});});
+document.addEventListener('hb-fail',off);
+}catch(e){}
+})();</script>

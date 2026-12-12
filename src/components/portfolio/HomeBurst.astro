@@ -1,0 +1,116 @@
+---
+// Home "Artboard burst" (D20; motion from lab 01c, docs/handoff-01c-astro.md). The home page opens as an always-light
+// design file (toolbar, layers, inspector, wireframe cards) and the first scroll bursts it into the real site, in
+// the visitor's own theme. The real page content is the default slot, untouched: the tool chrome below is
+// decoration only (aria-hidden, never focusable) and is shown only while html has .hb-on (set by
+// HomeBurstBoot.astro, never with JS off or prefers-reduced-motion). The script builds everything that depends on
+// layout (wireframe twins, HUD, ghosts) and drives the motion (home-burst.ts).
+import './home-burst.css';
+
+interface LayerRow {
+  key: string; // data-hb-layer: nav, hero, card-<i>, expertise, tools, recs, cta
+  name: string; // the row's label (UI label or the real card title)
+  component?: string; // the real component that renders it (inspector)
+  code?: string; // how index.astro / BaseLayout uses it (inspector)
+}
+
+interface Props {
+  cards: LayerRow[];
+  sections: LayerRow[];
+}
+
+const { cards, sections } = Astro.props;
+---
+
+<script>
+  // GSAP and the burst load only when HomeBurstBoot turned the interaction on (JS, no reduced motion), as a separate
+  // chunk. The inline starter below imports this entry as soon as the stylesheets have loaded (a parser-inserted
+  // classic script waits for them), so the chunk never competes with first paint but no longer waits for the whole
+  // page to be parsed; the module's setup still waits for the DOM. If the chunk fails to load, HomeBurstBoot turns
+  // the interaction off (normal home page).
+  if (document.documentElement.classList.contains('hb-on')) {
+    import('./home-burst')
+      .then((m) => {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => m.initHomeBurst(), { once: true });
+        else m.initHomeBurst();
+      })
+      .catch(() => document.dispatchEvent(new Event('hb-fail')));
+  }
+</script>
+<script is:inline>(function(){if(!document.documentElement.classList.contains('hb-on'))return;var e=document.querySelector('script[type="module"][src*="HomeBurst.astro_astro_type_script"]');if(e)import(e.src).catch(function(){document.dispatchEvent(new Event('hb-fail'));});})();</script>
+
+<svg class="hb-sprite" aria-hidden="true" focusable="false">
+  <symbol id="hb-i-frame" viewBox="0 0 16 16"><path d="M5 1.5v13M11 1.5v13M1.5 5h13M1.5 11h13" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+  <symbol id="hb-i-text" viewBox="0 0 16 16"><path d="M3 3.5h10M8 3.5v9.5M6 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="hb-i-comp" viewBox="0 0 16 16"><path d="M8 1.8 10.2 4 8 6.2 5.8 4zM4 5.8 6.2 8 4 10.2 1.8 8zM12 5.8 14.2 8 12 10.2 9.8 8zM8 9.8l2.2 2.2L8 14.2 5.8 12z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></symbol>
+  <symbol id="hb-i-section" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2 6h12" stroke="currentColor" stroke-width="1.2"/></symbol>
+  <symbol id="hb-i-caret" viewBox="0 0 16 16"><path d="m5.5 6.5 2.5 3 2.5-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="hb-i-down" viewBox="0 0 16 16"><path d="M8 3v10M4 9l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="hb-chrome hb-canvas theme-light" aria-hidden="true"></div>
+
+<div class="hb-chrome hb-toolbar theme-light" aria-hidden="true" inert>
+  <div class="hb-tb-left">
+    <span class="hb-tb-mark">AY</span>
+    <span class="hb-tb-file"><span class="hb-tb-path">Anting Yu /</span> home</span>
+  </div>
+  <div class="hb-tb-tools">
+    <span class="hb-tool is-on"><svg viewBox="0 0 16 16"><path d="M3.5 2.5 12 7.8l-3.7.9-1.8 3.6z" fill="currentColor"/></svg></span>
+    <span class="hb-tool"><svg viewBox="0 0 16 16"><use href="#hb-i-frame"/></svg></span>
+    <span class="hb-tool"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
+    <span class="hb-tool"><svg viewBox="0 0 16 16"><use href="#hb-i-text"/></svg></span>
+  </div>
+  <div class="hb-tb-right"><span class="hb-tb-zoom"><span class="hb-zoom-val">100</span>%</span></div>
+</div>
+
+{/* Layers: decoration (aria-hidden, nothing focusable). Not inert, so a mouse can still hover a row to measure it. */}
+<div class="hb-chrome hb-layers theme-light" aria-hidden="true">
+  <div class="hb-panel-head"><span class="hb-panel-title is-on">Layers</span><span class="hb-panel-meta">Home</span></div>
+  <ol class="hb-tree">
+    <li class="hb-tree-frame">
+      <span class="hb-row hb-row-static"><svg class="hb-ic"><use href="#hb-i-caret"/></svg><svg class="hb-ic"><use href="#hb-i-frame"/></svg><span class="hb-row-name">Home</span><span class="hb-row-meta hb-size-label"></span></span>
+      <ol>
+        <li><span class="hb-row" data-hb-layer="nav" data-hb-comp="Navbar" data-hb-code="<Navbar />  // BaseLayout"><svg class="hb-ic"><use href="#hb-i-section"/></svg><span class="hb-row-name">Navbar</span></span></li>
+        <li><span class="hb-row is-sel" data-hb-layer="hero"><svg class="hb-ic"><use href="#hb-i-text"/></svg><span class="hb-row-name">Heading</span></span></li>
+        <li class="hb-tree-group">
+          <span class="hb-row hb-row-static"><svg class="hb-ic"><use href="#hb-i-caret"/></svg><svg class="hb-ic"><use href="#hb-i-frame"/></svg><span class="hb-row-name">Case Studies</span><span class="hb-row-meta">{cards.length}</span></span>
+          <ol>
+            {cards.map((row) => (
+              <li><span class="hb-row hb-proj" data-hb-layer={row.key} data-hb-comp={row.component}><svg class="hb-ic hb-ic-comp"><use href="#hb-i-comp"/></svg><span class="hb-row-name">{row.name}</span></span></li>
+            ))}
+          </ol>
+        </li>
+        {sections.map((row) => (
+          <li><span class="hb-row" data-hb-layer={row.key} data-hb-comp={row.component} data-hb-code={row.code}><svg class="hb-ic"><use href="#hb-i-section"/></svg><span class="hb-row-name">{row.name}</span></span></li>
+        ))}
+      </ol>
+    </li>
+  </ol>
+  <p class="hb-panel-foot">Hover a layer to measure it.</p>
+</div>
+
+<div class="hb-chrome hb-insp theme-light" aria-hidden="true" inert>
+  <div class="hb-panel-head"><span class="hb-panel-title is-on">Design</span><span class="hb-panel-title">Inspect</span></div>
+  <div class="hb-insp-body"></div>
+</div>
+
+<p class="hb-chrome hb-hint theme-light" aria-hidden="true">Scroll to build <svg class="hb-ic hb-hint-ic"><use href="#hb-i-down"/></svg></p>
+
+<div class="hb-stage">
+  <div class="hb-artboard">
+    <div class="hb-deco hb-paper theme-light" aria-hidden="true"></div>
+    <div class="hb-deco hb-lime" aria-hidden="true"></div>
+    <div class="hb-deco hb-dark" aria-hidden="true"></div>
+    <div class="hb-deco hb-guides theme-light" aria-hidden="true">
+      <div class="mx-auto grid h-full w-full max-w-page grid-cols-1 gap-4 px-6 md:grid-cols-2 md:px-8"><i></i><i></i></div>
+    </div>
+    <slot />
+    <div class="hb-deco hb-frame theme-light" aria-hidden="true"></div>
+  </div>
+  <div class="hb-hud theme-light" aria-hidden="true">
+    <div class="hb-hud-name"></div>
+    <div class="hb-hud-design"></div>
+    <div class="hb-hud-hover"></div>
+  </div>
+</div>

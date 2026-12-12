@@ -1,0 +1,20 @@
+---
+// Home "Artboard burst" (D20): the design-file drawing of one case-study card, rendered with the page so the design
+// state is complete before the motion module loads. It sits over its card (HomeBurst cell: position relative) and is
+// shown only while the interaction is on (.hb-on); the burst wipes it away to reveal the real card. The scan is the
+// lime line of that wipe. Both are decorative: aria-hidden and inert.
+import type { CollectionEntry } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+  card: CollectionEntry<'caseStudies'>['data']['card'];
+  featured?: boolean;
+}
+
+const { card, featured = false } = Astro.props;
+---
+
+<div class="hb-wire theme-light" aria-hidden="true" inert>
+  {featured ? <ProjectCard href={null} card={card} row featured wire /> : <ProjectCard href={null} card={card} wire />}
+</div>
+<div class="hb-scan" aria-hidden="true"><b><i></i></b></div>

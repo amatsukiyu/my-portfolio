@@ -51,6 +51,9 @@
   --color-info: var(--info);         --color-info-foreground: var(--info-foreground);         --color-info-subtle: var(--info-subtle);
   --color-danger: var(--danger);     --color-danger-foreground: var(--danger-foreground);     --color-danger-subtle: var(--danger-subtle);
   --color-meta: var(--meta);
+  --color-redline: var(--redline);     --color-redline-foreground: var(--redline-foreground);     --color-redline-subtle: var(--redline-subtle);
+  --color-component: var(--component); --color-component-foreground: var(--component-foreground); --color-component-subtle: var(--component-subtle);
+  --color-brand-subtle: var(--brand-subtle);
   --color-code-bg: var(--code-bg);
   --color-kbd-border: var(--kbd-border);
   --radius-sm: var(--radius);         /* spec allows 8px and 12px only, so shadcn's rounded-sm/md are 8px too */

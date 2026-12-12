@@ -1,6 +1,9 @@
 /* Design tokens (D15/D16). Tier 1 = primitives, tier 2 = semantic (shadcn-compatible).
-   Components use tier 2 only. Protected file (HX-05 before merge). */
-:root {
+   Components use tier 2 only. Protected file (HX-05 before merge).
+   .theme-light re-applies the light tier-2 values to a subtree whatever the page theme (D20: the home page's
+   design-file chrome is always light); [data-light-ink] elements do the same while <html> has .light-ink (page text
+   drawn on the always-light design file). Both are listed before :root so contrast_check.py still reads this block. */
+.theme-light, .light-ink [data-light-ink], :root {
   /* tier 1 — neutral scale */
   --neutral-0: #FFFFFF;
   --neutral-25: #FAFAFA;
@@ -20,6 +23,10 @@
   /* tier 1 — lime */
   --lime-400: #C8FF00;
   --lime-800: #4D6B00;
+  --lime-100: #EEFFB8;      /* D20: brand-subtle (light) */
+  /* tier 1 — design-tool accents (D20, home design-file chrome) */
+  --pink-400: #FF5FA8;  --pink-700: #C2185B;      /* redline */
+  --purple-400: #B69CFF; --purple-700: #6D3FD6;   /* component */
   /* tier 1 — status */
   --green-50: #F0FDF4;  --green-400: #4ADE80; --green-700: #15803D; --green-950: #052E16;
   --amber-50: #FFFBEB;  --amber-400: #FBBF24; --amber-700: #B45309; --amber-950: #451A03;
@@ -52,6 +59,12 @@
   --danger: var(--red-700);    --danger-foreground: var(--neutral-0);  --danger-subtle: var(--red-50);
   --destructive: var(--danger);
   --meta: var(--neutral-600);
+  /* D20: design-tool colours (redline = measurements, component = component instances), and a lime tint */
+  --redline: var(--pink-700);      --redline-foreground: var(--neutral-0);
+  --redline-subtle: color-mix(in oklab, var(--pink-700) 10%, transparent);
+  --component: var(--purple-700);  --component-foreground: var(--neutral-0);
+  --component-subtle: color-mix(in oklab, var(--purple-700) 10%, transparent);
+  --brand-subtle: var(--lime-100);
   --code-bg: var(--neutral-75);
   --kbd-border: var(--neutral-200);
   --radius: 8px;
@@ -83,6 +96,11 @@
   --danger: var(--red-400);    --danger-foreground: var(--neutral-950);  --danger-subtle: var(--red-950);
   --destructive: var(--danger);
   --meta: var(--neutral-400);
+  --redline: var(--pink-400);      --redline-foreground: var(--neutral-950);
+  --redline-subtle: color-mix(in oklab, var(--pink-400) 10%, transparent);
+  --component: var(--purple-400);  --component-foreground: var(--neutral-950);
+  --component-subtle: color-mix(in oklab, var(--purple-400) 10%, transparent);
+  --brand-subtle: color-mix(in oklab, var(--lime-400) 10%, transparent);
   --code-bg: var(--neutral-900);
   --kbd-border: var(--neutral-800);
 }
