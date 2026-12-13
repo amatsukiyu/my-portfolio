@@ -1,5 +1,5 @@
 import type { ImageMetadata } from 'astro';
-import cardImage from '../assets/images/internal-tools-card-stage.png';
+import cardImage from '../assets/images/internal-tools-card-ecosystem.png';
 
 // Internal Tools hub (D17). Every sentence is sourced in the private hub copy draft; do not reword
 // or add facts here without the owner (D7).
@@ -115,7 +115,7 @@ export const hubCard: {
   blurb:
     'Three AppSheet apps rebuilt as connected web systems, as product manager and designer.',
   role: 'Product manager, product designer, front end (built with AI)',
-  image: { src: cardImage, alt: 'Prototype screens from Access Requests and Purchase Approval' },
+  image: { src: cardImage, alt: 'Ecosystem map of the internal tools, with three interface cards on top: a company name locked from the government registry, an imported purchase order that matches its items, and that order\'s approval chain' },
   metrics: [
     { value: '10', label: 'POs sent in one go (was 1)' },
     { value: 'Daily', label: 'Offboarding check, was a monthly list' },
