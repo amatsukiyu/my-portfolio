@@ -2,13 +2,16 @@ import { useEffect, useRef, useState } from "react"
 import { ArrowRight, Check, ChevronRight, Hourglass, RotateCcw, Sparkles, Ticket } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import "./rewards-hub.css"
 
 // Rewards Hub sandbox: the three usability fixes in one flow. A visitor completes a new-user task (simulated),
 // sees the status and the reward right away, follows the next-step prompt, and redeems in My Rewards, where each
 // reward type says where it goes. "Before" replays the old batch-update behaviour: the task only shows
 // "Processing", nothing is credited and no next step appears (no duration is shown: none is known).
 // Task names, rewards and My Rewards labels are from the owner's UI; only two of the six new-user tasks are
-// known, so only those two are shown. Balances are demo numbers that start at 0. Site styling, not BTSE's UI.
+// known, so only those two are shown. Balances are demo numbers that start at 0.
+// The product surface uses BTSE's own interface colours (rewards-hub.css), always in its light UI; the demo
+// controls above it (Before / After, Reset) stay in the site's style.
 
 type Mode = "before" | "after"
 type TaskId = "deposit" | "trade"
@@ -106,7 +109,8 @@ export default function RewardsHubSandbox() {
     setVouchers((list) => list.map((x) => (x.id === id ? { ...x, redeemed: true } : x)))
     setFlash(true)
     const remaining = unredeemed.filter((x) => x.id !== id)
-    setFocusTarget(remaining.length ? `redeem-${remaining[0].id}` : "redeemed-cash")
+    // After the last voucher, focus the closing note at the top of the tasks (it has a visible focus outline).
+    setFocusTarget(remaining.length ? `redeem-${remaining[0].id}` : "next")
     setAnnounce(`${v.amount} BTSE Cash redeemed. Redeemed BTSE Cash is listed in History.`)
   }
 
@@ -157,20 +161,28 @@ export default function RewardsHubSandbox() {
         </Button>
       </div>
 
-      <p className="text-base text-muted-foreground">
-        {mode === "before"
-          ? "Before: task status waited for a batch update, so a finished task gave no confirmation and no next step."
-          : "After: task status and rewards change in real time, and a prompt points to the next step."}
-      </p>
+      <div className="flex flex-col gap-1">
+        <p className="text-base text-muted-foreground">
+          {mode === "before"
+            ? "Before: task status waited for a batch update, so a finished task gave no confirmation and no next step."
+            : "After: task status and rewards change in real time, and a prompt points to the next step."}
+        </p>
+        {mode === "before" && (
+          <span className="text-muted-foreground">In this demo the task stays in "Processing"; switch to After to compare.</span>
+        )}
+      </div>
 
-      <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
-        <section aria-labelledby="rh-tasks" className="flex flex-col gap-6 rounded-xl border border-border bg-card p-6 lg:col-span-7">
-          <h3 id="rh-tasks" className="text-base font-semibold">New User Tasks - Win Up to $160</h3>
+      <div className="rh-surface grid min-w-0 gap-4 overflow-hidden rounded-xl p-4 sm:p-6 lg:grid-cols-12 lg:items-start">
+        <section aria-labelledby="rh-tasks" className="rh-panel flex min-w-0 flex-col gap-6 overflow-hidden rounded-xl p-4 sm:p-6 lg:col-span-7">
+          <h3 id="rh-tasks" className="text-lg font-semibold">New User Tasks - Win Up to $160</h3>
 
-          <div className="flex flex-col gap-3 rounded-lg bg-muted px-4 py-3">
+          <div className="rh-box flex flex-col gap-3 rounded-lg px-4 py-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <span>Complete All 6 Tasks to Win a 60 USDT Bonus</span>
-              <span className="tabular-nums text-muted-foreground">{done.length}/{TOTAL_TASKS} Tasks</span>
+              <span>
+                Complete All <span className="text-base font-semibold">6</span> Tasks to Win a{" "}
+                <span className="text-base font-semibold">60</span> USDT Bonus
+              </span>
+              <span className="rh-text-2 tabular-nums">{done.length}/{TOTAL_TASKS} Tasks</span>
             </div>
             <div
               role="progressbar"
@@ -179,33 +191,35 @@ export default function RewardsHubSandbox() {
               aria-valuemax={TOTAL_TASKS}
               aria-valuenow={done.length}
               aria-valuetext={`${done.length} of ${TOTAL_TASKS} tasks`}
-              className="h-2 w-full overflow-hidden rounded-lg bg-background"
+              className="rh-track h-2 w-full overflow-hidden rounded-lg"
             >
-              <div className={cn("h-full rounded-lg bg-foreground transition-all duration-500 motion-reduce:transition-none", FILL[done.length])} />
+              <div className={cn("rh-fill h-full rounded-lg transition-all duration-500 motion-reduce:transition-none", FILL[done.length])} />
             </div>
           </div>
 
           {next && (
             <div
               key={next.text}
-              className="flex flex-col items-start gap-3 rounded-lg border border-border bg-background px-4 py-3 animate-in fade-in slide-in-from-top-1 duration-300 motion-reduce:animate-none sm:flex-row sm:items-center sm:justify-between"
+              data-focus={next.action ? undefined : "next"}
+              tabIndex={next.action ? undefined : -1}
+              className="rh-card flex flex-col items-start gap-3 rounded-lg px-4 py-3 animate-in fade-in duration-300 motion-reduce:animate-none sm:flex-row sm:items-center sm:justify-between"
             >
-              <span data-focus={next.action ? undefined : "next"} tabIndex={next.action ? undefined : -1} className="flex items-start gap-2 rounded-lg">
-                <span aria-hidden="true" className="mt-2 inline-block size-2 shrink-0 rounded-full bg-brand" />
+              <span className="flex items-start gap-2">
+                <Sparkles aria-hidden="true" className="rh-blue-text mt-1 size-4 shrink-0" />
                 <span className="font-medium">{next.text}</span>
               </span>
-              {next.action ? (
-                <Button
+              {next.action && (
+                <button
+                  type="button"
                   data-focus="next"
-                  variant="outline"
                   disabled={!ready}
                   onClick={() => setFocusTarget(next.action!.target)}
-                  className="shrink-0"
+                  className="rh-blue-text inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 font-semibold"
                 >
                   {next.action.label}
-                  <ArrowRight aria-hidden="true" />
-                </Button>
-              ) : null}
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </button>
+              )}
             </div>
           )}
 
@@ -213,47 +227,47 @@ export default function RewardsHubSandbox() {
             {TASKS.map((task) => {
               const s = status[task.id]
               return (
-                <li
-                  key={task.id}
-                  className={cn(
-                    "flex flex-col gap-4 rounded-lg border px-4 py-4 transition-colors duration-300",
-                    s === "done" ? "border-success bg-success-subtle" : "border-border bg-background"
-                  )}
-                >
+                <li key={task.id} className="rh-card flex flex-col gap-4 rounded-lg px-4 py-4">
                   <div className="flex flex-col gap-1">
                     <span className="flex items-baseline gap-2">
-                      <span className="text-2xl font-semibold tabular-nums">{task.reward}</span>
-                      <span className="text-muted-foreground">BTSE Cash</span>
+                      <span className="rh-blue-text text-4xl font-semibold tabular-nums">{task.reward}</span>
+                      <span>BTSE Cash</span>
                     </span>
-                    <span className="font-medium">{task.title}</span>
+                    <span className="text-base font-semibold">{task.title}</span>
                   </div>
-                  <div className="mt-auto flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-4">
+                  <div className="rh-line mt-auto flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2 border-t pt-4">
                     {s === "open" && (
                       <>
-                        <Button data-focus={`task-${task.id}`} onClick={() => complete(task)} disabled={!ready}>
+                        <button
+                          type="button"
+                          data-focus={`task-${task.id}`}
+                          onClick={() => complete(task)}
+                          disabled={!ready}
+                          className="rh-btn min-h-11 rounded-lg px-4 text-base font-medium"
+                        >
                           {task.action}
-                        </Button>
-                        <span className="text-xs text-muted-foreground">Simulated</span>
+                        </button>
+                        <span className="rh-text-2 text-xs">Simulated</span>
                       </>
                     )}
                     {s === "processing" && (
                       <span
                         data-focus={`status-${task.id}`}
                         tabIndex={-1}
-                        className="inline-flex items-center gap-2 rounded-lg bg-muted px-3 py-2 font-medium text-muted-foreground animate-in fade-in duration-200 motion-reduce:animate-none"
+                        className="rh-quiet inline-flex items-center gap-2 rounded-lg px-3 py-2 font-medium animate-in fade-in duration-200 motion-reduce:animate-none"
                       >
                         <Hourglass aria-hidden="true" className="size-4" />
                         Processing
                       </span>
                     )}
                     {s === "done" && (
-                      <div className="flex flex-col gap-1 animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none">
-                        <span className="inline-flex items-center gap-2 font-medium text-success">
+                      <div className="flex flex-col items-start gap-2 animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none">
+                        <span className="rh-blue-text inline-flex items-center gap-2 font-semibold">
                           <Check aria-hidden="true" className="size-4" strokeWidth={3} />
                           Completed
                         </span>
-                        <span className="inline-flex items-center gap-2 text-foreground">
-                          <Sparkles aria-hidden="true" className="size-4 text-success" />
+                        <span className="rh-pill inline-flex items-center gap-2 rounded-lg px-3 py-1 font-medium">
+                          <Sparkles aria-hidden="true" className="size-4" />
                           Congrats! You've earned the reward
                         </span>
                       </div>
@@ -263,25 +277,25 @@ export default function RewardsHubSandbox() {
               )
             })}
           </ul>
-          <span className="text-xs text-muted-foreground">The other 4 new-user tasks aren't part of this demo.</span>
+          <span className="rh-text-2 text-xs">The other 4 new-user tasks aren't part of this demo.</span>
         </section>
 
-        <section aria-labelledby="rh-rewards" className="flex flex-col gap-6 rounded-xl border border-border bg-card p-6 lg:col-span-5">
-          <h3 id="rh-rewards" className="text-base font-semibold">My Rewards</h3>
+        <section aria-labelledby="rh-rewards" className="rh-card flex min-w-0 flex-col gap-6 overflow-hidden rounded-xl p-4 sm:p-6 lg:col-span-5">
+          <h3 id="rh-rewards" className="text-lg font-semibold">My Rewards</h3>
 
-          <dl className="grid grid-cols-2 divide-x divide-border">
+          <dl className="rh-line grid grid-cols-2 divide-x">
             <div className="flex flex-col gap-1 pr-4">
-              <dt className="text-muted-foreground">Total</dt>
+              <dt className="rh-text-2">Total</dt>
               <dd className="flex items-baseline gap-2">
                 <span key={`t${vouchers.length}`} className="text-4xl font-semibold tabular-nums animate-in fade-in duration-300 motion-reduce:animate-none">{vouchers.length}</span>
-                <span className="text-muted-foreground">Vouchers</span>
+                <span className="rh-text-2">Vouchers</span>
               </dd>
             </div>
-            <div className="flex flex-col gap-1 pl-4">
-              <dt className="text-muted-foreground">Unredeemed</dt>
+            <div className="rh-line flex flex-col gap-1 pl-4">
+              <dt className="rh-text-2">Unredeemed</dt>
               <dd className="flex items-baseline gap-2">
                 <span key={`u${unredeemed.length}`} className="text-4xl font-semibold tabular-nums animate-in fade-in duration-300 motion-reduce:animate-none">{unredeemed.length}</span>
-                <span className="text-muted-foreground">Vouchers</span>
+                <span className="rh-text-2">Vouchers</span>
               </dd>
             </div>
           </dl>
@@ -289,7 +303,7 @@ export default function RewardsHubSandbox() {
           <div className="flex flex-col gap-3">
             <h4 className="font-semibold">Unredeemed vouchers</h4>
             {unredeemed.length === 0 ? (
-              <span className="text-muted-foreground">
+              <span className="rh-text-2">
                 {vouchers.length === 0 ? "None yet. Complete a task to earn one." : "All redeemed."}
               </span>
             ) : (
@@ -297,32 +311,34 @@ export default function RewardsHubSandbox() {
                 {unredeemed.map((v) => (
                   <li
                     key={v.id}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-4 py-2 animate-in fade-in slide-in-from-left-1 duration-300 motion-reduce:animate-none"
+                    className="rh-line flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2 sm:px-4 animate-in fade-in duration-300 motion-reduce:animate-none"
                   >
                     <span className="flex items-center gap-2">
-                      <Ticket aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-                      <span className="whitespace-nowrap"><span className="font-semibold tabular-nums">{v.amount}</span> BTSE Cash</span>
+                      <Ticket aria-hidden="true" className="rh-blue-text size-4 shrink-0" />
+                      <span className="whitespace-nowrap">
+                        <span className="rh-blue-text text-base font-semibold tabular-nums">{v.amount}</span> BTSE Cash
+                      </span>
                     </span>
-                    <Button data-focus={`redeem-${v.id}`} variant="outline" onClick={() => redeem(v.id)} disabled={!ready} aria-label={`Redeem ${v.amount} BTSE Cash`}>
+                    <button
+                      type="button"
+                      data-focus={`redeem-${v.id}`}
+                      onClick={() => redeem(v.id)}
+                      disabled={!ready}
+                      aria-label={`Redeem ${v.amount} BTSE Cash`}
+                      className="rh-btn min-h-11 shrink-0 rounded-lg px-4 font-medium sm:px-6"
+                    >
                       Redeem
-                    </Button>
+                    </button>
                   </li>
                 ))}
               </ul>
             )}
           </div>
 
-          <div className="flex flex-col gap-3 rounded-lg bg-muted px-4 py-4">
+          <div className="rh-redeemed flex flex-col gap-3 rounded-lg px-4 py-4">
             <h4 className="font-semibold">Redeemed Rewards</h4>
             <ul className="flex flex-col gap-2">
-              <RewardRow
-                focusId="redeemed-cash"
-                name="BTSE Cash"
-                amount={redeemedCash}
-                unit="BTSE Cash"
-                goesTo="History"
-                flash={flash}
-              />
+              <RewardRow name="BTSE Cash" amount={redeemedCash} unit="BTSE Cash" goesTo="History" flash={flash} />
               <RewardRow name="Tokens" amount={0} unit="USDT" goesTo="Spot Wallet" />
               <RewardRow name="Trial Funds" amount={0} unit="vipUSDT" goesTo="Futures Wallet" />
             </ul>
@@ -333,41 +349,25 @@ export default function RewardsHubSandbox() {
   )
 }
 
-function RewardRow({
-  name,
-  amount,
-  unit,
-  goesTo,
-  flash = false,
-  focusId,
-}: {
-  name: string
-  amount: number
-  unit: string
-  goesTo: string
-  flash?: boolean
-  focusId?: string
-}) {
+function RewardRow({ name, amount, unit, goesTo, flash = false }: { name: string; amount: number; unit: string; goesTo: string; flash?: boolean }) {
   return (
     <li
-      data-focus={focusId}
-      tabIndex={focusId ? -1 : undefined}
       className={cn(
         "flex items-center justify-between gap-4 rounded-lg px-3 py-2 transition-colors duration-500 motion-reduce:transition-none",
-        flash ? "bg-success-subtle" : "bg-transparent"
+        flash && "rh-flash"
       )}
     >
       <span className="flex flex-col">
-        <span className="text-muted-foreground">{name}</span>
+        <span className="rh-text-2">{name}</span>
         <span>
-          <span className="text-base font-semibold tabular-nums">{amount}</span> <span className="text-xs text-muted-foreground">{unit}</span>
+          <span className="text-base font-semibold tabular-nums">{amount}</span> <span className="rh-text-2 text-xs">{unit}</span>
         </span>
       </span>
       <span className="flex flex-col items-end text-right">
-        <span className="text-xs text-muted-foreground">Find it in</span>
-        <span className="inline-flex items-center gap-1 font-medium">
+        <span className="rh-text-2 text-xs">Find it in</span>
+        <span className="rh-text-2 inline-flex items-center gap-1 font-medium">
           {goesTo}
-          <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
+          <ChevronRight aria-hidden="true" className="size-4" />
         </span>
       </span>
     </li>

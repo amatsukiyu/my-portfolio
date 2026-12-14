@@ -1,0 +1,48 @@
+/* RewardsHubSandbox (Rewards Hub page). Demo data, not site tokens: BTSE's own interface colours, sampled from the
+   owner's screenshots (task-system.png, gamification-features.png, rewards-hub-my-rewards-dashboard.png).
+   The demo surface is always BTSE's light UI, in both site themes, as a screenshot of the original would be. */
+
+.rh-surface {
+  --rh-page: #f0f4f8;      /* task-system page background */
+  --rh-panel: #f6f9fb;     /* "New User Tasks" panel */
+  --rh-box: #fafcfd;       /* bonus progress box */
+  --rh-card: #ffffff;      /* task cards, My Rewards card */
+  --rh-redeemed: #f9fbfd;  /* Redeemed Rewards panel */
+  --rh-track: #e4eaf2;     /* progress track, dividers */
+  --rh-blue: #025fe6;      /* Deposit / Trade / Redeem buttons, big numbers */
+  --rh-cyan: #31b5ff;      /* progress fill, slider, "Congrats!" pill */
+  --rh-navy: #1b2339;      /* headings and task titles */
+  --rh-text-2: #454c5d;    /* "0/6 Tasks" */
+  --rh-grey: #85919f;      /* "Rules", secondary labels */
+  background-color: var(--rh-page);
+  color: var(--rh-navy);
+}
+.rh-panel { background-color: var(--rh-panel); }
+.rh-box { background-color: var(--rh-box); }
+.rh-card { background-color: var(--rh-card); }
+.rh-redeemed { background-color: var(--rh-redeemed); }
+.rh-track { background-color: var(--rh-track); }
+.rh-fill { background-color: var(--rh-cyan); }
+.rh-line { border-color: var(--rh-track); }
+.rh-blue-text { color: var(--rh-blue); }
+.rh-text-2 { color: var(--rh-text-2); }
+.rh-grey { color: var(--rh-grey); }
+.rh-btn {
+  background-color: var(--rh-blue);
+  color: #ffffff;
+  transition: background-color 150ms ease;
+}
+.rh-btn:hover { background-color: color-mix(in oklab, var(--rh-blue) 85%, #000000); }
+.rh-btn:disabled { opacity: 0.5; }
+.rh-pill { background-color: var(--rh-cyan); color: #ffffff; }
+.rh-quiet { background-color: var(--rh-page); color: var(--rh-text-2); }
+.rh-flash { background-color: color-mix(in oklab, var(--rh-cyan) 18%, var(--rh-redeemed)); }
+
+/* Visible keyboard focus on BTSE's light surface, in both site themes. */
+.rh-surface :focus-visible { outline: 2px solid var(--rh-blue); outline-offset: 2px; }
+/* Status messages that receive focus from a script (Processing, the closing note) always show it. */
+.rh-surface [tabindex="-1"]:focus { outline: 2px solid var(--rh-blue); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rh-btn { transition: none; }
+}
