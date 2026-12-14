@@ -94,7 +94,13 @@ Every relationship stored its own copy of the company's details, so a company th
 
 <ProcessStep wide n="01" title="A company existed only as copies inside requests → One company record, with relationships underneath">
 
-Each relationship carried its own copy of the company, and nothing tied a customer record to a supplier record for the same business. The data now has three layers: the company, stored once and identified by its tax ID; its relationships, each a customer or supplier role for one group company and category with its own code; and sub-customer codes only for the channel and managed-operation categories. Before settling it, we checked the legacy data: no relationship code mapped to more than one bank account, so I decided accounts belong to the relationship, not the company.
+Each relationship carried its own copy of the company, and nothing tied a customer record to a supplier record for the same business. The data now has three layers:
+
+- The company, stored once and identified by its tax ID
+- Its relationships, each a customer or supplier role for one group company and category with its own code
+- Sub-customer codes, only for the channel and managed-operation categories
+
+Before settling it, we checked the legacy data: no relationship code mapped to more than one bank account, so I decided accounts belong to the relationship, not the company.
 
 </ProcessStep>
 
