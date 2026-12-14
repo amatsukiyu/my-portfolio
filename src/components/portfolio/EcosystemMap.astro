@@ -62,7 +62,7 @@ const linkBox = 'group transition-colors duration-200 hover:border-foreground ho
               <span class={cn('label-mono', node.kind === 'mine' ? 'text-brand-text' : 'text-meta')}>
                 {node.kind === 'mine' ? `${'n' in node ? node.n : ''} · ${map.tags.mine}` : node.kind === 'outside' ? map.tags.outside : map.tags.system}
               </span>
-              <h3 class="text-base font-semibold">{node.title}</h3>
+              <h3 class="text-lg font-semibold">{node.title}</h3>
               <span class="text-sm text-muted-foreground">{node.body}</span>
               {node.kind === 'mine' && Tag === 'a' && (
                 <span class="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-medium text-brand-text">
@@ -91,7 +91,7 @@ const linkBox = 'group transition-colors duration-200 hover:border-foreground ho
     <div aria-hidden="true" class="flex h-12 items-center justify-center text-muted-foreground lg:hidden"><ArrowUpDown class="size-4" /></div>
     <div class="flex flex-col gap-1 rounded-xl bg-foreground px-4 py-4 text-background dark:border dark:border-foreground/40 dark:bg-card dark:text-foreground md:flex-row md:items-center md:justify-between md:px-6">
       <span class="label-mono">{map.tags.base}</span>
-      <h3 class="text-base font-semibold md:flex-1 md:pl-4">{map.erp.title}</h3>
+      <h3 class="text-lg font-semibold md:flex-1 md:pl-4">{map.erp.title}</h3>
       <span class="text-sm">{map.erp.body}</span>
     </div>
   </div>
@@ -100,7 +100,7 @@ const linkBox = 'group transition-colors duration-200 hover:border-foreground ho
     <a href={map.access.href} class={cn('relative flex flex-col gap-2 overflow-hidden rounded-xl p-4 md:p-6', box.mine, linkBox)}>
       <span aria-hidden="true" class="absolute left-0 right-0 top-0 h-1 bg-brand"></span>
       <span class="label-mono text-brand-text">{map.tags.layer} · {map.tags.mine}</span>
-      <h3 class="text-base font-semibold">{map.access.title}</h3>
+      <h3 class="text-lg font-semibold">{map.access.title}</h3>
       <span class="text-sm text-muted-foreground">{map.access.body}</span>
       <span class="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-medium text-brand-text">
         {map.linkLabel}<ArrowUpRight class="size-4 transition-transform duration-200 group-hover:-translate-y-px group-hover:translate-x-px" aria-hidden="true" />
@@ -110,7 +110,7 @@ const linkBox = 'group transition-colors duration-200 hover:border-foreground ho
       <span aria-hidden="true" class="absolute left-0 right-0 top-0 h-1 bg-brand"></span>
       <span class="label-mono text-brand-text">{map.tags.layer} · {map.tags.mine}</span>
       <div class="flex flex-wrap items-center gap-2">
-        <h3 class="text-base font-semibold">{map.org.title}</h3>
+        <h3 class="text-lg font-semibold">{map.org.title}</h3>
         <Badge variant="outline">{map.org.status}</Badge>
       </div>
       <span class="text-sm text-muted-foreground">{map.org.body}</span>
