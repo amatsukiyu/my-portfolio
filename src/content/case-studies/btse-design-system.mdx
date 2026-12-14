@@ -29,8 +29,10 @@ card:
 ---
 import ProcessStep from '../../components/portfolio/ProcessStep.astro';
 import ProjectImage from '../../components/portfolio/ProjectImage.astro';
+import SandboxFrame from '../../components/portfolio/SandboxFrame.astro';
 import Section from '../../components/portfolio/Section.astro';
 import Subheading from '../../components/portfolio/Subheading.astro';
+import TokenThemeSandbox from '../../components/demos/TokenThemeSandbox.tsx';
 import centralizedLibrary from '../../assets/images/centralized-design-library.png';
 import componentBased from '../../assets/images/component-based-design.png';
 import semanticTokens from '../../assets/images/semantic-design-tokens.png';
@@ -104,5 +106,9 @@ The Design System for our cryptocurrency exchange was developed to ensure consis
 <Section title="Final Design" wide>
 
 <ProjectImage src={finalDesign} wide zoom alt="Figma board for the Input & Select Field component: Grab From Here, Styles & States, Rules and Parents sections" caption="The Figma page for the Input & Select Field component: the instances to grab, its styles and states, its rules and the parent components that use it." />
+
+<SandboxFrame embedded title="One component, two brands, two modes" instruction="Switch Day and Night, or BTSE and a sample white-label brand: the same Input-Value + Selector re-themes from its semantic tokens, and Inspect shows what each part resolves to." note="Colours sampled from the Figma screenshots above. White-label A is an illustrative sample, not a real client.">
+  <TokenThemeSandbox client:load />
+</SandboxFrame>
 
 </Section>

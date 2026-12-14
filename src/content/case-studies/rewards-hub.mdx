@@ -43,7 +43,9 @@ import ProjectImage from '../../components/portfolio/ProjectImage.astro';
 import Section from '../../components/portfolio/Section.astro';
 import StatCard from '../../components/portfolio/StatCard.astro';
 import StatGrid from '../../components/portfolio/StatGrid.astro';
+import SandboxFrame from '../../components/portfolio/SandboxFrame.astro';
 import Subheading from '../../components/portfolio/Subheading.astro';
+import RewardsHubSandbox from '../../components/demos/RewardsHubSandbox.tsx';
 import userSegmentsResearch from '../../assets/images/user-segments-research.png';
 import rewardsDashboard from '../../assets/images/rewards-dashboard.png';
 import taskSystem from '../../assets/images/task-system.png';
@@ -175,6 +177,14 @@ Each usability finding led to a specific design response:
 <ProcessStep n="02" title="Delayed Feedback → Instant Rewards Feedback">The original implementation had a noticeable delay between task completion and status updates. I worked closely with engineering to redesign the feedback mechanism — replacing the batch-update approach with real-time status changes, so users immediately saw confirmation when a task was completed and a reward was credited.</ProcessStep>
 
 <ProcessStep n="03" title="Navigation Confusion → Guided Task Flow">Added clear next-step prompts after each task completion, guiding users to related rewards and new tasks.</ProcessStep>
+
+<Fragment slot="full">
+
+<SandboxFrame embedded title="Complete a task, then compare" instruction="Complete a task and follow the next step through to redeeming your reward. Then switch to Before to see the old batch-update flow.">
+  <RewardsHubSandbox client:load />
+</SandboxFrame>
+
+</Fragment>
 
 </Section>
 

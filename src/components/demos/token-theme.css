@@ -1,0 +1,119 @@
+/* TokenThemeSandbox (BTSE Design System page). Demo data, not site tokens: these colours are BTSE's, sampled
+   from the owner's Figma screenshots (semantic-design-tokens.png, design-system-final-design.png), plus one
+   illustrative "White-label A (sample)" brand. Scoped to .tt-root; nothing here touches the site's tokens.
+
+   Three tiers, as in her Figma variables:
+     1. primitives: the brand set (.tt-brand-*) and the shared neutrals/accents (.tt-root)
+     2. semantic tokens per mode (.tt-day / .tt-night): names from her variables table
+     3. parts of the Input-Value + Selector component, which read only tier 2 (or, where her table doesn't show
+        the token, a value sampled from her board)
+   Switching brand swaps tier 1 only; switching Day/Night swaps tier 2's mapping. */
+
+.tt-root {
+  /* Tier 1, shared primitives (Color/nuetral/*, Color/accent/*) */
+  --tt-white: #ffffff;
+  --tt-denim-dark: #1b2030;
+  --tt-blue-grey-darker: #4d4e50;
+  --tt-blue-grey-lighter: #e1e2e3;
+  --tt-red: #e85f56;
+}
+
+/* Tier 1, brand primitives (Color/brand/*) */
+.tt-brand-btse {
+  --tt-primary-dark: #2546a8;
+  --tt-primary: #2a51db;
+  --tt-primary-light: #58a7fa;
+  --tt-primary-lighter: #9dd1fc;
+}
+.tt-brand-sample {
+  --tt-primary-dark: #5b2a9e;
+  --tt-primary: #7c3aed;
+  --tt-primary-light: #a78bfa;
+  --tt-primary-lighter: #ddd6fe;
+}
+
+/* Tier 2, semantic tokens per mode, plus the board values whose token names aren't shown */
+.tt-day {
+  --tt-content-neutral-500: var(--tt-blue-grey-darker);
+  --tt-content-neutral-800: var(--tt-denim-dark);
+  --tt-content-primary-oncolor: var(--tt-primary);
+  --tt-content-negative-400: var(--tt-red);
+  --tt-canvas: #ffffff;
+  --tt-field: #f0f1f8;
+  --tt-placeholder: #a5a9b2;
+}
+.tt-night {
+  --tt-content-neutral-500: var(--tt-blue-grey-lighter);
+  --tt-content-neutral-800: var(--tt-white);
+  --tt-content-primary-oncolor: var(--tt-primary);
+  --tt-content-negative-400: var(--tt-red);
+  --tt-canvas: #151923;
+  --tt-field: #202a4d;
+  --tt-placeholder: #46484d;
+}
+
+/* Tier 3, component parts */
+.tt-root {
+  --tt-p-canvas: var(--tt-canvas);
+  --tt-p-label: var(--tt-content-neutral-500);
+  --tt-p-field: var(--tt-field);
+  --tt-p-value: var(--tt-content-neutral-800);
+  --tt-p-placeholder: var(--tt-placeholder);
+  --tt-p-max: var(--tt-content-primary-oncolor);
+  --tt-p-currency: var(--tt-content-neutral-800);
+  --tt-p-border: var(--tt-primary-light);
+  --tt-p-error: var(--tt-content-negative-400);
+}
+/* Landing-page placement: the field sits on a brand band (her board: band = Color/brand/primary-dark). */
+.tt-landing {
+  --tt-p-canvas: var(--tt-primary-dark);
+  --tt-p-label: var(--tt-white);
+}
+.tt-day.tt-landing { --tt-p-field: #ffffff; }
+.tt-night.tt-landing { --tt-p-field: #151923; }
+.tt-error { --tt-p-border: var(--tt-content-negative-400); }
+
+.tt-canvas { background-color: var(--tt-p-canvas); }
+.tt-label { color: var(--tt-p-label); }
+.tt-field {
+  background-color: var(--tt-p-field);
+  border: 1px solid transparent;
+  transition: border-color 150ms ease;
+}
+.tt-field[data-state="default"]:hover,
+.tt-field[data-state="active"],
+.tt-field[data-state="error"] { border-color: var(--tt-p-border); }
+.tt-field[data-state="disable"] { opacity: 0.45; }
+/* Keyboard focus in the amount stays visible in every state, in the site's own focus-ring colour. */
+/* An outline offset outside the field, so the state border it surrounds stays visible. */
+/* The site-background halo keeps the ring readable on both the Day and the Night canvas. */
+.tt-field:has(.tt-input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px var(--background);
+}
+.tt-input { color: var(--tt-p-value); caret-color: var(--tt-p-border); background: transparent; outline: none; }
+.tt-input::placeholder { color: var(--tt-p-placeholder); opacity: 1; }
+.tt-max { color: var(--tt-p-max); }
+.tt-currency { color: var(--tt-p-currency); }
+.tt-divider { background-color: var(--tt-p-placeholder); }
+.tt-error-text { color: var(--tt-p-error); }
+
+/* Inspect swatches read the same part variables, so a swatch always shows what the part renders. */
+.tt-sw { border: 1px solid var(--border); }
+.tt-sw-canvas { background-color: var(--tt-p-canvas); }
+.tt-sw-label { background-color: var(--tt-p-label); }
+.tt-sw-field { background-color: var(--tt-p-field); }
+.tt-sw-value { background-color: var(--tt-p-value); }
+.tt-sw-placeholder { background-color: var(--tt-p-placeholder); }
+.tt-sw-max { background-color: var(--tt-p-max); }
+.tt-sw-currency { background-color: var(--tt-p-currency); }
+.tt-sw-border { background-color: var(--tt-p-border); }
+.tt-sw-error { background-color: var(--tt-p-error); }
+
+/* Token and primitive names keep their case (label-mono would uppercase them). */
+.tt-code { font: var(--text-xs) / 1.5 var(--font-mono); overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tt-field { transition: none; }
+}
