@@ -162,7 +162,7 @@ export default function RewardsHubSandbox() {
       </div>
 
       <div className="flex flex-col gap-1">
-        <p className="text-base text-muted-foreground">
+        <p className="max-w-measure text-base text-muted-foreground">
           {mode === "before"
             ? "Before: task status waited for a batch update, so a finished task gave no confirmation and no next step."
             : "After: task status and rewards change in real time, and a prompt points to the next step."}

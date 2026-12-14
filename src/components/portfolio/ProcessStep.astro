@@ -20,7 +20,7 @@ const response = arrow > -1 ? title.slice(arrow + 3) : title;
         {finding && <span class="text-muted-foreground">{finding} → </span>}{response}
       </h3>
     </div>
-    <div class="max-w-prose space-y-4 text-base md:col-span-8"><slot /></div>
+    <div class="max-w-measure space-y-4 text-base md:col-span-8"><slot /></div>
   </div>
 ) : (
   <div class="grid gap-2 border-t border-border pt-6">
@@ -28,6 +28,6 @@ const response = arrow > -1 ? title.slice(arrow + 3) : title;
     <h3 class="text-lg font-semibold">
       {finding && <span class="text-muted-foreground">{finding} → </span>}{response}
     </h3>
-    <div class="max-w-prose space-y-4 text-base"><slot /></div>
+    <div class="max-w-measure space-y-4 text-base"><slot /></div>
   </div>
 )}

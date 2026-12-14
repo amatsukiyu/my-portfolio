@@ -11,8 +11,8 @@ import { contact } from '../data/contact';
       {/* One block (FR-4 fix): legacy heading and sentence kept verbatim (content preservation), Framer's
           "Get in touch." line and visible address restored (D18), one Email action + LinkedIn. */}
       <h1 class="text-4xl md:text-5xl font-semibold tracking-tight">Let's Work Together!</h1>
-      <p class="mt-6 max-w-prose text-lg text-muted-foreground">Reach out and let's chat about your next project.</p>
-      <p class="mt-12 max-w-prose text-lg text-muted-foreground">Get in touch. You can reach me anytime via</p>
+      <p class="mt-6 max-w-measure text-lg text-muted-foreground">Reach out and let's chat about your next project.</p>
+      <p class="mt-12 max-w-measure text-lg text-muted-foreground">Get in touch. You can reach me anytime via</p>
       <a href={`mailto:${contact.email}`} class="mt-2 inline-flex min-h-11 max-w-full items-center break-all text-2xl md:text-4xl font-semibold tracking-tight underline decoration-foreground/30 underline-offset-8 hover:decoration-foreground">{contact.email}</a>
       <div class="mt-8 flex flex-wrap items-center gap-4">
         <a href={`mailto:${contact.email}`} class={buttonVariants()}>Email</a>

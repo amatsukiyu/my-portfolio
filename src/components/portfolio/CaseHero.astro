@@ -43,7 +43,7 @@ const crumbLink = 'inline-flex min-h-11 min-w-11 items-center justify-center hov
   {client === 'btse' && <BtseWordmark role="img" aria-label="BTSE" class="h-6 w-auto self-start text-foreground" />}
   <Badge variant="mono">{label}</Badge>
   <h1 class="text-4xl md:text-5xl font-semibold tracking-tight">{title}</h1>
-  <p class="max-w-prose text-lg text-muted-foreground">{summary}</p>
+  <p class="max-w-measure text-lg text-muted-foreground">{summary}</p>
   </div>
   {small ? (
     <picture>

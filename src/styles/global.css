@@ -21,6 +21,7 @@
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, monospace;
   --container-page: 1200px;
+  --container-measure: 54ch; /* running-text measure: ~70 Geist characters per line (R2-H1; 65ch rendered ~86) */
   --animate-marquee: marquee 40s linear infinite;
   @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 }

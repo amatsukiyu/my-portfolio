@@ -109,7 +109,7 @@ const fullHeight = full ? Math.round((src.height * Math.min(src.width, 2800)) / 
        never scrolls away with it (the in-image chip is hidden there). Plain link to the large file until the
        viewer island hydrates, then it opens the viewer (ImageZoom picks it up by data-zoom-open). */
     <figcaption class="mt-3 flex items-start gap-4 text-sm text-muted-foreground">
-      <span class="max-w-prose flex-1"><span class="md:hidden">Scroll sideways to see all of it. </span>{caption}</span>
+      <span class="max-w-measure flex-1"><span class="md:hidden">Scroll sideways to see all of it. </span>{caption}</span>
       <a
         href={full.src}
         data-zoom-open={full.src}
@@ -124,7 +124,7 @@ const fullHeight = full ? Math.round((src.height * Math.min(src.width, 2800)) / 
       </a>
     </figcaption>
   ) : (caption || scroll) && (
-    <figcaption class="mt-3 max-w-prose text-sm text-muted-foreground">
+    <figcaption class="mt-3 max-w-measure text-sm text-muted-foreground">
       {scroll && <span class="md:hidden">Scroll sideways to see all of it. </span>}{caption}
     </figcaption>
   )}
