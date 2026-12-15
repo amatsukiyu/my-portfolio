@@ -1,7 +1,6 @@
 ---
 import DesktopNav from './DesktopNav';
-import MobileNavMenu from './MobileNavMenu.astro';
-import type { NavLink } from './nav';
+import MobileNav, { type NavLink } from './MobileNav';
 import ThemeToggle from './ThemeToggle.astro';
 
 const siteName = 'ANTING YU';
@@ -22,7 +21,7 @@ const links: NavLink[] = [
     <div class="flex items-center gap-2">
       <div class="hidden md:block"><DesktopNav links={links} /></div>
       <ThemeToggle />
-      <div class="md:hidden"><MobileNavMenu siteName={siteName} links={links} /></div>
+      <div class="md:hidden"><MobileNav client:load siteName={siteName} links={links} /></div>
     </div>
   </div>
 </header>
