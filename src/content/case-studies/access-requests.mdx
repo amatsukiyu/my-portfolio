@@ -96,7 +96,7 @@ A "Support another team" button next to the approver lets applicants pick a team
 </ProcessStep>
 
 <SandboxFrame embedded title="Support another team" instruction={'Press "Support another team" and choose a team: the approver switches to that team\'s manager. Then submit to see the approver\'s view.'}>
-  <SupportTeamSandbox client:visible />
+  <SupportTeamSandbox client:load />
 </SandboxFrame>
 
 <ProjectImage src={approverView} mobile={approverViewM} wide alt="Approver view of a cross-team request: a banner shows the applicant's own team and the team they are supporting, and the approval timeline names the supported team's manager" caption="Approvers see the applicant's own team and the team they are supporting, and the timeline names the supported team's manager." />
