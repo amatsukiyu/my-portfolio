@@ -223,8 +223,9 @@ const GROUPS: { label: string; ids: CompId[] }[] = [
 const byId = (id: CompId) => COMPS.find((c) => c.id === id)!
 
 // ---------------------------------------------------------------- colour maths: OKLCH derivation and WCAG contrast
-// A custom primary gets primary-dark / -light / -lighter by BTSE's own offsets between its primary and each variant
-// in OKLCH (lightness added, chroma scaled, hue added), so the BTSE primary reproduces BTSE's values exactly.
+// A custom primary gets primary-dark / -light / -lighter from BTSE's own steps between its primary and each variant
+// in OKLCH (lightness added, chroma scaled). The custom hue is kept, so an orange stays orange in its light variants;
+// BTSE's small hue shift suits blue only. The BTSE theme itself always uses the variables-table values.
 type Lch = [number, number, number]
 const toLin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
 const toGamma = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)
@@ -261,12 +262,12 @@ function lchToHex([L0, C, H]: Lch) {
 const P0 = toLch(BTSE.primary)
 const OFFSETS = (["dark", "light", "lighter"] as const).map((k) => {
   const v = toLch(BTSE[k])
-  return [k, v[0] - P0[0], v[1] / P0[1], v[2] - P0[2]] as const
+  return [k, v[0] - P0[0], v[1] / P0[1]] as const
 })
 function derive(primary: string): Brand {
   const p = toLch(primary)
   const out = { primary } as Brand
-  for (const [k, dL, kC, dH] of OFFSETS) out[k] = lchToHex([p[0] + dL, p[1] * kC, p[2] + dH])
+  for (const [k, dL, kC] of OFFSETS) out[k] = lchToHex([p[0] + dL, p[1] * kC, p[2]])
   return out
 }
 function luminance(hex: string) {
@@ -1068,20 +1069,40 @@ function BrandPanel({ primary, brand, isBtse, onPick, ready }: { primary: string
   const colorId = useId()
   const hexId = useId()
   const helpId = useId()
+  const bodyId = useId()
+  const [open, setOpen] = useState(false)
+  const themeName = isBtse ? "BTSE (design system)" : (SAMPLES.find((s) => s.hex === primary)?.name ?? "Custom primary")
   const valid = HEX_RE.test(draft.trim())
   const pressed = "aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:bg-foreground aria-pressed:hover:text-background"
-  const pairs = [
+  const pairs: { name: string; where: string; fg: string; bg: string; note?: string }[] = [
     { name: "Button text on primary", where: "Day and Night", fg: "#FFFFFF", bg: brand.primary },
     { name: "MAX on field", where: "Day", fg: brand.primary, bg: "#F0F1F8" },
-    { name: "MAX on field", where: "Night", fg: brand.primary, bg: "#202A4D" },
+    { name: "MAX on field", where: "Night", fg: brand.primary, bg: "#202A4D", note: isBtse ? "As in the original Night design." : undefined },
     { name: "Label on the Landing Page band", where: "Day and Night", fg: "#FFFFFF", bg: brand.dark },
   ]
   return (
     <div role="group" aria-labelledby={headId} className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-6">
-      <div className="flex flex-col gap-1">
-        <span id={headId} className="text-base font-semibold">Brand theme</span>
-        <span className="text-muted-foreground">Pick BTSE, a sample or your own primary; every component, both themes and the token table follow it.</span>
-      </div>
+      <span id={headId} className="hidden text-base font-semibold sm:block">Brand theme</span>
+      {/* Phones: the panel starts collapsed so the components come first; from sm up it is always open. */}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={bodyId}
+        onClick={() => setOpen((o) => !o)}
+        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:hidden"
+      >
+        <span className="flex min-w-0 flex-col gap-1">
+          <span className="text-base font-semibold">Brand theme</span>
+          <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
+            <span aria-hidden="true" className="ds-sw sw-b-primary size-4 shrink-0 rounded-full" />
+            <span className="truncate">{themeName} · <span className="ds-code">{brand.primary}</span></span>
+          </span>
+        </span>
+        <ChevronDown aria-hidden="true" className={cn("size-5 shrink-0 transition-transform", open && "rotate-180")} />
+      </button>
+
+      <div id={bodyId} className={cn("flex flex-col gap-4", !open && "max-sm:hidden")}>
+      <span className="text-muted-foreground">Pick BTSE, a sample or your own primary; every component, both themes and the token table follow it.</span>
 
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" aria-pressed={isBtse} disabled={!ready} onClick={() => onPick(BTSE.primary, "BTSE (design system)")} className={pressed}>
@@ -1159,18 +1180,22 @@ function BrandPanel({ primary, brand, isBtse, onPick, ready }: { primary: string
             const r = Math.floor(contrast(p.fg, p.bg) * 10) / 10
             const pass = r >= 4.5
             return (
-              <li key={p.name + p.where} className="flex items-baseline justify-between gap-3">
-                <span className="text-muted-foreground">{p.name}, {p.where}</span>
-                <span className="flex shrink-0 items-baseline gap-2">
-                  <span className="ds-code text-foreground">{r.toFixed(1)}:1</span>
-                  <span className={cn("rounded-md border px-1.5 text-xs font-medium", pass ? "border-border text-foreground" : "border-destructive text-destructive")}>
-                    {pass ? "AA pass" : "AA fail"}
+              <li key={p.name + p.where} className="flex flex-col gap-1">
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="text-muted-foreground">{p.name}, {p.where}</span>
+                  <span className="flex shrink-0 items-baseline gap-2">
+                    <span className="ds-code text-foreground">{r.toFixed(1)}:1</span>
+                    <span className={cn("rounded-md border px-1.5 text-xs font-medium", pass ? "border-border text-foreground" : "border-destructive text-destructive")}>
+                      {pass ? "AA pass" : "AA fail"}
+                    </span>
                   </span>
                 </span>
+                {p.note && <span className="text-xs text-muted-foreground">{p.note}</span>}
               </li>
             )
           })}
         </ul>
+      </div>
       </div>
     </div>
   )
