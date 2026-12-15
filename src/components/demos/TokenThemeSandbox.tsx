@@ -222,7 +222,7 @@ const GROUPS: { label: string; ids: CompId[] }[] = [
 ]
 const byId = (id: CompId) => COMPS.find((c) => c.id === id)!
 
-// ---------------------------------------------------------------- colour maths: OKLCH derivation and WCAG contrast
+// ---------------------------------------------------------------- colour maths: OKLCH derivation
 // A custom primary gets primary-dark / -light / -lighter from BTSE's own steps between its primary and each variant
 // in OKLCH (lightness added, chroma scaled). The custom hue is kept, so an orange stays orange in its light variants;
 // BTSE's small hue shift suits blue only. The BTSE theme itself always uses the variables-table values.
@@ -269,14 +269,6 @@ function derive(primary: string): Brand {
   const out = { primary } as Brand
   for (const [k, dL, kC] of OFFSETS) out[k] = lchToHex([p[0] + dL, p[1] * kC, p[2]])
   return out
-}
-function luminance(hex: string) {
-  const [r, g, b] = rgbOf(hex).map((v) => toLin(v / 255))
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-function contrast(a: string, b: string) {
-  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p)
-  return (x + 0.05) / (y + 0.05)
 }
 const HEX_RE = /^#?[0-9a-fA-F]{6}$/
 
@@ -1074,12 +1066,6 @@ function BrandPanel({ primary, brand, isBtse, onPick, ready }: { primary: string
   const themeName = isBtse ? "BTSE (design system)" : (SAMPLES.find((s) => s.hex === primary)?.name ?? "Custom primary")
   const valid = HEX_RE.test(draft.trim())
   const pressed = "aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:bg-foreground aria-pressed:hover:text-background"
-  const pairs: { name: string; where: string; fg: string; bg: string; note?: string }[] = [
-    { name: "Button text on primary", where: "Day and Night", fg: "#FFFFFF", bg: brand.primary },
-    { name: "MAX on field", where: "Day", fg: brand.primary, bg: "#F0F1F8" },
-    { name: "MAX on field", where: "Night", fg: brand.primary, bg: "#202A4D", note: isBtse ? "As in the original Night design." : undefined },
-    { name: "Label on the Landing Page band", where: "Day and Night", fg: "#FFFFFF", bg: brand.dark },
-  ]
   return (
     <div role="group" aria-labelledby={headId} className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-6">
       <span id={headId} className="hidden text-base font-semibold sm:block">Brand theme</span>
@@ -1170,31 +1156,6 @@ function BrandPanel({ primary, brand, isBtse, onPick, ready }: { primary: string
             </div>
           ))}
         </dl>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <span className="font-medium">Contrast (WCAG AA for text: 4.5:1)</span>
-        <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
-          {pairs.map((p) => {
-            // Rounded down, so a ratio shown as 4.5:1 always passes.
-            const r = Math.floor(contrast(p.fg, p.bg) * 10) / 10
-            const pass = r >= 4.5
-            return (
-              <li key={p.name + p.where} className="flex flex-col gap-1">
-                <span className="flex items-baseline justify-between gap-3">
-                  <span className="text-muted-foreground">{p.name}, {p.where}</span>
-                  <span className="flex shrink-0 items-baseline gap-2">
-                    <span className="ds-code text-foreground">{r.toFixed(1)}:1</span>
-                    <span className={cn("rounded-md border px-1.5 text-xs font-medium", pass ? "border-border text-foreground" : "border-destructive text-destructive")}>
-                      {pass ? "AA pass" : "AA fail"}
-                    </span>
-                  </span>
-                </span>
-                {p.note && <span className="text-xs text-muted-foreground">{p.note}</span>}
-              </li>
-            )
-          })}
-        </ul>
       </div>
       </div>
     </div>
