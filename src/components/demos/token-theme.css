@@ -1,20 +1,36 @@
-/* TokenThemeSandbox (BTSE Design System page). Demo data, not site tokens: BTSE's own colours, sampled from the
-   owner's images. Board components (Input & Select Field page, design-system-final-design.png) use the values of
-   her variables table (semantic-design-tokens.png) and the board; the collage components (design-system.png) and
-   the buttons (Rewards Hub screens) use the values sampled there. Scoped to .ds-root; nothing touches site tokens. */
+/* TokenThemeSandbox (BTSE Design System page). Demo data, not site tokens. Scoped to .ds-theme / .ds-root; nothing
+   touches the site's tokens.
+   - Brand family: Color/brand/primary, -dark, -light, -lighter from the variables table (semantic-design-tokens.png).
+     These are the defaults; a custom primary overrides the four properties on .ds-theme from the client.
+   - Board roles (design-system-final-design.png + the variables table): Day and Night values.
+   - Collage and screen parts (design-system.png, Rewards Hub screens): Day values as sampled; Night values generated
+     from the Dark values of the matching board role. Brand-coloured parts all use the brand family. */
 
-/* ---------------------------------------------------------------- board: Day / Night */
-.ds-root { --ds-focus: #58a7fa; }
+.ds-theme {
+  --ds-primary: #2a51db;          /* Color/brand/primary */
+  --ds-primary-dark: #2546a8;     /* Color/brand/primary-dark */
+  --ds-primary-light: #58a7fa;    /* Color/brand/primary-light */
+  --ds-primary-lighter: #9dd1fc;  /* Color/brand/primary-lighter */
+  --ds-on-primary: #ffffff;       /* Color/nuetral/white */
+}
+.ds-root { --ds-focus: var(--ds-primary-light); }
+
+/* ---------------------------------------------------------------- Day / Night roles */
 .ds-day {
   --ds-canvas: #ffffff;
   --ds-field: #f0f1f8;
   --ds-label: #4d4e50;   /* content_neutral-500 -> Color/nuetral/blue-grey-darker */
   --ds-value: #1b2030;   /* content_neutral-800 -> Color/nuetral/denim-dark */
   --ds-ph: #a5a9b2;
-  --ds-max: #2a51db;     /* content_primary-onColor -> Color/brand/primary */
-  --ds-border: #58a7fa;  /* matches Color/brand/primary-light */
   --ds-red: #e85f56;     /* content_negative-400 -> Color/accent/red */
   --ds-band-field: #ffffff;
+  --ds-accent-text: var(--ds-primary);
+  --ds-range: var(--ds-primary-lighter);
+  /* collage and screens, as sampled */
+  --c-lav: #e5e6fa; --c-page: #f1f4f8; --c-white: #ffffff; --c-card: #ffffff; --c-search: #f1f4f8;
+  --c-ph: #b1b9c4; --c-name: #4b5566; --c-amount: #808d9f; --c-row: #f8fcfe; --c-avatar: #f1f4f8;
+  --t-off-track: #ffffff; --t-off-knob: #ced5e1;
+  --cal-card: #eae9fc; --cal-head: #35456a; --cal-week: #7584a7; --cal-day: #4b5566; --cal-off: #c0c7d6;
 }
 .ds-night {
   --ds-canvas: #151923;
@@ -22,11 +38,22 @@
   --ds-label: #e1e2e3;   /* content_neutral-500 -> Color/nuetral/blue-grey-lighter */
   --ds-value: #ffffff;   /* content_neutral-800 -> Color/nuetral/white */
   --ds-ph: #46484d;
-  --ds-max: #2a51db;
-  --ds-border: #58a7fa;
   --ds-red: #e85f56;
   --ds-band-field: #151923;
+  --ds-accent-text: var(--ds-primary-light);
+  --ds-range: var(--ds-primary-dark);
+  /* generated from the Dark values: surfaces -> Background / Field, text -> Value / Label, muted -> Placeholder */
+  --c-lav: #151923; --c-page: #151923; --c-white: #151923; --c-card: #202a4d; --c-search: #151923;
+  --c-ph: #46484d; --c-name: #ffffff; --c-amount: #e1e2e3; --c-row: #151923; --c-avatar: #151923;
+  --t-off-track: #202a4d; --t-off-knob: #46484d;
+  --cal-card: #202a4d; --cal-head: #ffffff; --cal-week: #e1e2e3; --cal-day: #ffffff; --cal-off: #46484d;
 }
+.ds-day, .ds-night {
+  --ds-max: var(--ds-primary);        /* content_primary-onColor -> Color/brand/primary */
+  --ds-border: var(--ds-primary-light);
+}
+
+/* ---------------------------------------------------------------- board fields */
 .ds-canvas { background-color: var(--ds-canvas); color: var(--ds-value); }
 .ds-label { color: var(--ds-label); }
 .ds-value { color: var(--ds-value); }
@@ -50,55 +77,55 @@
 .ds-input::-webkit-search-cancel-button { display: none; }
 
 /* Landing Page variant: the field on the brand band (Color/brand/primary-dark) */
-.ds-band { background-color: #2546a8; --ds-label: #ffffff; --ds-field: var(--ds-band-field); }
-.ds-band-text { color: #ffffff; }
-.ds-band .ds-err { color: #ffffff; }
+.ds-band { background-color: var(--ds-primary-dark); --ds-label: var(--ds-on-primary); --ds-field: var(--ds-band-field); }
+.ds-band-text { color: var(--ds-on-primary); }
+.ds-band .ds-err { color: var(--ds-on-primary); }
 
-/* Input-Copy icon (blue), with the darker square her board shows on Hover / Active */
+/* Input-Copy icon, with the darker square the board shows on Hover / Active */
 .ds-copy { color: var(--ds-max); }
 .ds-copy.is-on, .ds-copy-live:hover { background-color: color-mix(in oklab, var(--ds-field) 85%, var(--ds-value)); }
 
-/* Input-Select list (not drawn on her board: built from the field colours) */
+/* Input-Select list (not drawn on the board: built from the field colours) */
 .ds-menu { background-color: var(--ds-canvas); border: 1px solid var(--ds-field); box-shadow: 0 8px 24px rgb(0 0 0 / 0.15); }
 .ds-menu-active { background-color: var(--ds-field); }
 
-/* ---------------------------------------------------------------- collage and screens (light only) */
-.ds-c-white { background-color: #ffffff; }
-.ds-c-lav { background-color: #e5e6fa; }
-.ds-c-page { background-color: #f1f4f8; }
-.ds-c-card { background-color: #ffffff; }
-.ds-c-search { background-color: #f1f4f8; }
-.ds-c-ph { color: #b1b9c4; }
-.ds-c-input { color: #4b5566; background: transparent; outline: none; }
-.ds-c-input::placeholder { color: #b1b9c4; opacity: 1; }
+/* ---------------------------------------------------------------- collage and screens */
+.ds-c-white { background-color: var(--c-white); }
+.ds-c-lav { background-color: var(--c-lav); }
+.ds-c-page { background-color: var(--c-page); }
+.ds-c-card { background-color: var(--c-card); }
+.ds-c-search { background-color: var(--c-search); }
+.ds-c-ph { color: var(--c-ph); }
+.ds-c-input { color: var(--c-name); background: transparent; outline: none; }
+.ds-c-input::placeholder { color: var(--c-ph); opacity: 1; }
 .ds-c-input::-webkit-search-cancel-button { display: none; }
 .ds-c-search:has(.ds-c-input:focus-visible) { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
-.ds-c-avatar { background-color: #f1f4f8; color: #4b5566; }
-.ds-c-name { color: #4b5566; }
-.ds-c-amount { color: #808d9f; }
-.ds-c-check { color: #015fe5; }
-.ds-c-row.is-sel, .ds-c-hover:hover { background-color: #f8fcfe; }
+.ds-c-avatar { background-color: var(--c-avatar); color: var(--c-name); }
+.ds-c-name { color: var(--c-name); }
+.ds-c-amount { color: var(--c-amount); }
+.ds-c-check { color: var(--ds-accent-text); }
+.ds-c-row.is-sel, .ds-c-hover:hover { background-color: var(--c-row); }
 
-.ds-track { background-color: #ffffff; }
-.ds-track.is-on { background-color: #31b5ff; }
-.ds-knob { background-color: #ced5e1; }
-.ds-track.is-on .ds-knob { background-color: #ffffff; }
+.ds-track { background-color: var(--t-off-track); }
+.ds-track.is-on { background-color: var(--ds-primary); }
+.ds-knob { background-color: var(--t-off-knob); }
+.ds-track.is-on .ds-knob { background-color: var(--ds-on-primary); }
 
-.ds-btn { background-color: #025fe6; color: #ffffff; transition: background-color 150ms ease; }
-button.ds-btn:hover { background-color: color-mix(in oklab, #025fe6 85%, #000000); }
+.ds-btn { background-color: var(--ds-primary); color: var(--ds-on-primary); transition: background-color 150ms ease; }
+button.ds-btn:hover { background-color: color-mix(in oklab, var(--ds-primary) 85%, #000000); }
 
 .ds-up { background-color: #b7dbda; color: #04b34b; }
 .ds-down { background-color: #eac9da; color: #ff5b5a; }
 
-.ds-cal { background-color: #eae9fc; }
-.ds-cal-head { color: #35456a; }
-.ds-cal-week { color: #7584a7; }
-.ds-cal-day { color: #4b5566; }
-.ds-cal-today { color: #015fe5; }
-.ds-cal-sel { background-color: #0459e3; color: #ffffff; }
-.ds-cal-range { background-color: #dcdef4; }
-.ds-cal-off { color: #c0c7d6; }
-button.ds-cal-day:hover, button.ds-cal-today:hover { background-color: #dcdef4; }
+.ds-cal { background-color: var(--cal-card); }
+.ds-cal-head { color: var(--cal-head); }
+.ds-cal-week { color: var(--cal-week); }
+.ds-cal-day { color: var(--cal-day); }
+.ds-cal-today { color: var(--ds-accent-text); }
+.ds-cal-sel { background-color: var(--ds-primary); color: var(--ds-on-primary); }
+.ds-cal-range { background-color: var(--ds-range); }
+.ds-cal-off { color: var(--cal-off); }
+button.ds-cal-day:hover, button.ds-cal-today:hover { background-color: var(--ds-range); }
 
 /* ---------------------------------------------------------------- focus, highlight, table */
 .ds-root :focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
@@ -113,30 +140,35 @@ button.ds-cal-day:hover, button.ds-cal-today:hover { background-color: #dcdef4; 
 /* Tabs: no focus ring after a pointer click, only for keyboard focus. */
 .ds-tabs[data-pointer="true"] [role="tab"]:focus-visible { outline: none; --tw-ring-shadow: 0 0 #0000; border-color: transparent; }
 .ds-code { font: var(--text-xs) / 1.5 var(--font-mono); overflow-wrap: anywhere; }
+
+/* Swatches: brand slots follow the current brand family; the rest are fixed values. */
 .ds-sw { border: 1px solid var(--border); }
-.sw-015fe5 { background-color: #015fe5; }
-.sw-025fe6 { background-color: #025fe6; }
-.sw-0459e3 { background-color: #0459e3; }
+.sw-b-primary { background-color: var(--ds-primary); }
+.sw-b-dark { background-color: var(--ds-primary-dark); }
+.sw-b-light { background-color: var(--ds-primary-light); }
+.sw-b-lighter { background-color: var(--ds-primary-lighter); }
 .sw-04b34b { background-color: #04b34b; }
 .sw-151923 { background-color: #151923; }
 .sw-1b2030 { background-color: #1b2030; }
+.sw-1e7b34 { background-color: #1e7b34; }
 .sw-202a4d { background-color: #202a4d; }
 .sw-2546a8 { background-color: #2546a8; }
 .sw-2a51db { background-color: #2a51db; }
-.sw-31b5ff { background-color: #31b5ff; }
 .sw-35456a { background-color: #35456a; }
 .sw-46484d { background-color: #46484d; }
 .sw-4b5566 { background-color: #4b5566; }
 .sw-4d4e50 { background-color: #4d4e50; }
 .sw-58a7fa { background-color: #58a7fa; }
+.sw-6d28d9 { background-color: #6d28d9; }
 .sw-7584a7 { background-color: #7584a7; }
 .sw-808d9f { background-color: #808d9f; }
+.sw-9dd1fc { background-color: #9dd1fc; }
 .sw-a5a9b2 { background-color: #a5a9b2; }
 .sw-b1b9c4 { background-color: #b1b9c4; }
 .sw-b7dbda { background-color: #b7dbda; }
 .sw-c0c7d6 { background-color: #c0c7d6; }
+.sw-c2410c { background-color: #c2410c; }
 .sw-ced5e1 { background-color: #ced5e1; }
-.sw-dcdef4 { background-color: #dcdef4; }
 .sw-e1e2e3 { background-color: #e1e2e3; }
 .sw-e5e6fa { background-color: #e5e6fa; }
 .sw-e85f56 { background-color: #e85f56; }

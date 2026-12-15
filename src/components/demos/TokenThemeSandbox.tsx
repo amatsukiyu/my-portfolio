@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
 import {
   CalendarDays,
   Check,
@@ -9,11 +9,11 @@ import {
   ChevronsRight,
   ChevronUp,
   CircleCheck,
-  Columns2,
   Copy,
   Eye,
   EyeOff,
   MousePointer2,
+  RotateCcw,
   Search,
   Ticket,
   XCircle,
@@ -23,28 +23,33 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
 import "./token-theme.css"
 
-// BTSE Design System sandbox: a mini version of the owner's Figma library. Left: a component browser grouped by
-// her component tree (component-based-design.png). Right: the selected component's page in her order
-// (design-system-final-design.png): "Grab From Here" (live; follows the global Day/Night switch, or compares both side
-// by side), "Styles & States"
-// (her state names, only the states her board shows), "Tokens" (her variables table: token, Light, Dark) and
-// "Rules" (only where her rule text is readable). Colours are BTSE's own, sampled from her images; they live in
-// token-theme.css as classes, so no inline styles are needed. Components from the collage (design-system.png) and
-// the Rewards Hub screens exist only in a light version there, so they show no Night instance.
+// BTSE Design System sandbox: a mini version of the owner's Figma library. Top: the brand theme (BTSE's primary from
+// the variables table, a sample, or a custom primary whose dark / light / lighter variants are derived in OKLCH).
+// Left: a component browser grouped by the component tree (component-based-design.png). Right: the component's page
+// in the board's order (design-system-final-design.png): "Grab From Here" (live, Day and Night side by side),
+// "Styles & States" (the board's state names, Day and Night), "Tokens" (the variables table: token, Light, Dark) and
+// "Rules" (only where the rule text is readable). Colours live in token-theme.css as custom properties; the brand
+// family is written onto the root element by an effect, so the static HTML has no style attribute. Parts drawn only
+// in light (collage, Rewards screens, the month view) get a Night generated from the Dark token values.
 
 type Theme = "day" | "night"
 type St = "default" | "hover" | "active" | "typing" | "error" | "ideal" | "disable" | "loading" | "off" | "on" | "shown"
 type CompId =
   | "text" | "select" | "value" | "valuesel" | "password" | "copy" | "search"
   | "toggle" | "coin" | "date" | "buttons" | "change"
+type BrandKey = "primary" | "dark" | "light" | "lighter"
+type Brand = Record<BrandKey, string>
 
-interface Val { hex: string; prim?: string }
-interface Row { key: string; part: string; token?: string; light: Val; dark: Val | null }
+// A colour reference: a fixed value (from the variables table, or sampled) or one slot of the brand family.
+interface Ref { hex?: string; prim?: string; brand?: BrandKey }
+// gen: the Dark value is generated from the Dark token values (the part is drawn only in light).
+interface Row { key: string; part: string; token?: string; light: Ref; dark: Ref | null; gen?: boolean }
 interface Comp {
   id: CompId
   name: string
-  path: string[] // her tree: category, then group
+  path: string[] // the component tree: category, then group
   board: boolean // drawn on the Figma board in Day and Night (else: a light-only image)
+  nightNote?: string
   states: { id: St; label: string }[]
   preview: St[] // states shown above the Tokens table
   usage?: string[]
@@ -53,23 +58,47 @@ interface Comp {
   source: string
 }
 
-// ---------------------------------------------------------------- token rows (names from her variables table)
+// ---------------------------------------------------------------- brand family (Color/brand/* in the variables table)
+const BTSE: Brand = { primary: "#2A51DB", dark: "#2546A8", light: "#58A7FA", lighter: "#9DD1FC" }
+const BRAND_PRIM: Record<BrandKey, string> = {
+  primary: "Color/brand/primary", dark: "Color/brand/primary-dark", light: "Color/brand/primary-light", lighter: "Color/brand/primary-lighter",
+}
+const FAMILY: BrandKey[] = ["dark", "primary", "light", "lighter"]
+const SAMPLES = [
+  { name: "Sample green", hex: "#1E7B34" },
+  { name: "Sample orange", hex: "#C2410C" },
+  { name: "Sample purple", hex: "#6D28D9" },
+]
+const br = (k: BrandKey): Ref => ({ brand: k, prim: BRAND_PRIM[k] })
+const hx = (hex: string): Ref => ({ hex })
+const WHITE: Ref = { hex: "#FFFFFF", prim: "Color/nuetral/white" }
+// Dark values of the board roles; Night for parts drawn only in light is generated from these.
+const D = {
+  canvas: hx("#151923"),
+  field: hx("#202A4D"),
+  ph: hx("#46484D"),
+  label: { hex: "#E1E2E3", prim: "Color/nuetral/blue-grey-lighter" } as Ref,
+  value: WHITE,
+}
+
+// ---------------------------------------------------------------- token rows (names from the variables table)
 const R = {
-  canvas: { key: "canvas", part: "Background", light: { hex: "#FFFFFF" }, dark: { hex: "#151923" } },
-  label: { key: "label", part: "Label", token: "content_neutral-500", light: { hex: "#4D4E50", prim: "Color/nuetral/blue-grey-darker" }, dark: { hex: "#E1E2E3", prim: "Color/nuetral/blue-grey-lighter" } },
-  field: { key: "field", part: "Field", light: { hex: "#F0F1F8" }, dark: { hex: "#202A4D" } },
-  ph: { key: "ph", part: "Placeholder and icons", light: { hex: "#A5A9B2" }, dark: { hex: "#46484D" } },
-  value: { key: "value", part: "Value", token: "content_neutral-800", light: { hex: "#1B2030", prim: "Color/nuetral/denim-dark" }, dark: { hex: "#FFFFFF", prim: "Color/nuetral/white" } },
-  border: { key: "border", part: "Border (Hover, Active)", light: { hex: "#58A7FA", prim: "Color/brand/primary-light" }, dark: null },
+  canvas: { key: "canvas", part: "Background", light: hx("#FFFFFF"), dark: D.canvas },
+  label: { key: "label", part: "Label", token: "content_neutral-500", light: { hex: "#4D4E50", prim: "Color/nuetral/blue-grey-darker" }, dark: D.label },
+  field: { key: "field", part: "Field", light: hx("#F0F1F8"), dark: D.field },
+  ph: { key: "ph", part: "Placeholder and icons", light: hx("#A5A9B2"), dark: D.ph },
+  value: { key: "value", part: "Value", token: "content_neutral-800", light: { hex: "#1B2030", prim: "Color/nuetral/denim-dark" }, dark: WHITE },
+  border: { key: "border", part: "Border (Hover, Active)", light: br("light"), dark: null },
   errBorder: { key: "errBorder", part: "Border (Error)", light: { hex: "#E85F56", prim: "Color/accent/red" }, dark: null },
   err: { key: "err", part: "Error message", token: "content_negative-400", light: { hex: "#E85F56", prim: "Color/accent/red" }, dark: { hex: "#E85F56", prim: "Color/accent/red" } },
-  max: { key: "max", part: "MAX", token: "content_primary-onColor", light: { hex: "#2A51DB", prim: "Color/brand/primary" }, dark: { hex: "#2A51DB", prim: "Color/brand/primary" } },
-  band: { key: "band", part: "Landing Page band", light: { hex: "#2546A8", prim: "Color/brand/primary-dark" }, dark: { hex: "#2546A8", prim: "Color/brand/primary-dark" } },
-  bandText: { key: "bandText", part: "Label on the band", light: { hex: "#FFFFFF", prim: "Color/nuetral/white" }, dark: { hex: "#FFFFFF", prim: "Color/nuetral/white" } },
-  copyIcon: { key: "copyIcon", part: "Copy icon", light: { hex: "#2A51DB", prim: "Color/brand/primary" }, dark: { hex: "#2A51DB", prim: "Color/brand/primary" } },
+  max: { key: "max", part: "MAX", token: "content_primary-onColor", light: br("primary"), dark: br("primary") },
+  band: { key: "band", part: "Landing Page band", light: br("dark"), dark: br("dark") },
+  bandText: { key: "bandText", part: "Label on the band", light: WHITE, dark: WHITE },
+  copyIcon: { key: "copyIcon", part: "Copy icon", light: br("primary"), dark: br("primary") },
 } satisfies Record<string, Row>
 
-const light = (key: string, part: string, hex: string): Row => ({ key, part, light: { hex }, dark: null })
+const lo = (key: string, part: string, light: Ref, dark: Ref): Row => ({ key, part, light, dark, gen: true })
+const GEN_NOTE = "Night generated from the Dark token values; not drawn in the original designs."
 
 const SIZES = {
   title: "The usage between different sizes:",
@@ -139,37 +168,49 @@ const COMPS: Comp[] = [
     rows: [R.canvas, R.field, R.ph, R.value, R.border, R.errBorder, R.err],
   },
   {
-    id: "toggle", name: "Toggle", path: ["Forms", "Toggles group"], board: false, source: "Design-system collage",
+    id: "toggle", name: "Toggle", path: ["Forms", "Toggles group"], board: false, nightNote: GEN_NOTE, source: "Design-system collage",
     states: [{ id: "off", label: "Off" }, { id: "on", label: "On" }],
     preview: ["shown"],
-    rows: [light("tCanvas", "Background (collage card)", "#E5E6FA"), light("tOffTrack", "Track (off)", "#FFFFFF"), light("tOffKnob", "Knob (off)", "#CED5E1"), light("tOnTrack", "Track (on)", "#31B5FF"), light("tOnKnob", "Knob (on)", "#FFFFFF")],
+    rows: [
+      lo("tCanvas", "Background (collage card)", hx("#E5E6FA"), D.canvas), lo("tOffTrack", "Track (off)", hx("#FFFFFF"), D.field),
+      lo("tOffKnob", "Knob (off)", hx("#CED5E1"), D.ph), lo("tOnTrack", "Track (on)", br("primary"), br("primary")), lo("tOnKnob", "Knob (on)", hx("#FFFFFF"), WHITE),
+    ],
   },
   {
-    id: "coin", name: "Coin Selector", path: ["Forms", "Selected Menus"], board: false, source: "Design-system collage",
+    id: "coin", name: "Coin Selector", path: ["Forms", "Selected Menus"], board: false, nightNote: GEN_NOTE, source: "Design-system collage",
     states: [{ id: "shown", label: "As shown" }],
     preview: ["shown"],
-    rows: [light("cCard", "Card", "#FFFFFF"), light("cSearch", "Search field", "#F1F4F8"), light("cPh", "Search placeholder", "#B1B9C4"), light("cName", "Coin name", "#4B5566"), light("cAmount", "Amount", "#808D9F"), light("cRow", "Selected row", "#F8FCFE"), light("cCheck", "Check", "#015FE5")],
+    rows: [
+      lo("cPage", "Background", hx("#F1F4F8"), D.canvas), lo("cCard", "Card", hx("#FFFFFF"), D.field), lo("cSearch", "Search field", hx("#F1F4F8"), D.canvas),
+      lo("cPh", "Search placeholder", hx("#B1B9C4"), D.ph), lo("cName", "Coin name", hx("#4B5566"), D.value), lo("cAmount", "Amount", hx("#808D9F"), D.label),
+      lo("cRow", "Selected row", hx("#F8FCFE"), D.canvas), lo("cCheck", "Check", br("primary"), br("light")),
+    ],
   },
   {
     id: "date", name: "Datepickers", path: ["Forms", "Selected Menus"], board: true, source: "Figma board (Input-Calendar) and design-system collage (month)",
+    nightNote: "The month view is drawn only in light; its Night colours are generated from the Dark token values.",
     states: [{ id: "default", label: "Default" }, { id: "active", label: "Active" }, { id: "error", label: "Error" }, { id: "ideal", label: "Ideal" }],
     preview: ["ideal"],
     usage: ["Input-Calendar: inside Date Picker Dropdown"],
     rows: [R.canvas, R.field, R.ph, R.value, R.border, R.errBorder, R.err,
-      light("dCard", "Calendar card", "#EAE9FC"), light("dHeader", "Month (2021 Nov)", "#35456A"), light("dWeek", "Weekdays and arrows", "#7584A7"), light("dDay", "Dates", "#4B5566"),
-      light("dToday", "Highlighted date (10)", "#015FE5"), light("dSel", "Selected date", "#0459E3"), light("dRange", "Range", "#DCDEF4"), light("dOff", "Unavailable dates", "#C0C7D6")],
+      lo("dCard", "Calendar card", hx("#EAE9FC"), D.field), lo("dHeader", "Month (2021 Nov)", hx("#35456A"), D.value), lo("dWeek", "Weekdays and arrows", hx("#7584A7"), D.label),
+      lo("dDay", "Dates", hx("#4B5566"), D.value), lo("dToday", "Highlighted date (10)", br("primary"), br("light")), lo("dSel", "Selected date", br("primary"), br("primary")),
+      lo("dRange", "Range", br("lighter"), br("dark")), lo("dOff", "Unavailable dates", hx("#C0C7D6"), D.ph)],
   },
   {
-    id: "buttons", name: "Buttons", path: ["Elements"], board: false, source: "Rewards Hub screens",
+    id: "buttons", name: "Buttons", path: ["Elements"], board: false, nightNote: GEN_NOTE, source: "Rewards Hub screens, in the design-system primary",
     states: [{ id: "shown", label: "As shown" }],
     preview: ["shown"],
-    rows: [light("bFill", "Button", "#025FE6"), light("bText", "Button text", "#FFFFFF")],
+    rows: [lo("bFill", "Button", br("primary"), br("primary")), lo("bText", "Button text", hx("#FFFFFF"), WHITE)],
   },
   {
-    id: "change", name: "+0.25% / -0.25%", path: ["Elements"], board: false, source: "Design-system collage",
+    id: "change", name: "+0.25% / -0.25%", path: ["Elements"], board: false, nightNote: GEN_NOTE, source: "Design-system collage",
     states: [{ id: "shown", label: "As shown" }],
     preview: ["shown"],
-    rows: [light("gCard", "Background (collage card)", "#E5E6FA"), light("gText", "Up: text", "#04B34B"), light("gBg", "Up: fill", "#B7DBDA"), light("rText", "Down: text", "#FF5B5A"), light("rBg", "Down: fill", "#EAC9DA")],
+    rows: [
+      lo("gCard", "Background (collage card)", hx("#E5E6FA"), D.canvas), lo("gText", "Up: text", hx("#04B34B"), hx("#04B34B")), lo("gBg", "Up: fill", hx("#B7DBDA"), hx("#B7DBDA")),
+      lo("rText", "Down: text", hx("#FF5B5A"), hx("#FF5B5A")), lo("rBg", "Down: fill", hx("#EAC9DA"), hx("#EAC9DA")),
+    ],
   },
 ]
 
@@ -180,6 +221,63 @@ const GROUPS: { label: string; ids: CompId[] }[] = [
   { label: "Elements", ids: ["buttons", "change"] },
 ]
 const byId = (id: CompId) => COMPS.find((c) => c.id === id)!
+
+// ---------------------------------------------------------------- colour maths: OKLCH derivation and WCAG contrast
+// A custom primary gets primary-dark / -light / -lighter by BTSE's own offsets between its primary and each variant
+// in OKLCH (lightness added, chroma scaled, hue added), so the BTSE primary reproduces BTSE's values exactly.
+type Lch = [number, number, number]
+const toLin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+const toGamma = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)
+const rgbOf = (hex: string) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255] }
+function toLch(hex: string): Lch {
+  const [r, g, b] = rgbOf(hex).map((v) => toLin(v / 255))
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+  return [L, Math.hypot(A, B), (Math.atan2(B, A) * 180) / Math.PI]
+}
+function lchToLinear([L, C, H]: Lch) {
+  const a = C * Math.cos((H * Math.PI) / 180), b = C * Math.sin((H * Math.PI) / 180)
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s]
+}
+const inGamut = (rgb: number[]) => rgb.every((v) => v >= -1e-4 && v <= 1 + 1e-4)
+function lchToHex([L0, C, H]: Lch) {
+  const L = Math.min(1, Math.max(0, L0))
+  let rgb = lchToLinear([L, C, H])
+  if (!inGamut(rgb)) {
+    // Out of sRGB: keep lightness and hue, reduce chroma until it fits.
+    let lo = 0, hi = C
+    for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (inGamut(lchToLinear([L, mid, H]))) lo = mid; else hi = mid }
+    rgb = lchToLinear([L, lo, H])
+  }
+  return "#" + rgb.map((v) => Math.round(Math.min(1, Math.max(0, toGamma(Math.min(1, Math.max(0, v))))) * 255).toString(16).padStart(2, "0")).join("").toUpperCase()
+}
+const P0 = toLch(BTSE.primary)
+const OFFSETS = (["dark", "light", "lighter"] as const).map((k) => {
+  const v = toLch(BTSE[k])
+  return [k, v[0] - P0[0], v[1] / P0[1], v[2] - P0[2]] as const
+})
+function derive(primary: string): Brand {
+  const p = toLch(primary)
+  const out = { primary } as Brand
+  for (const [k, dL, kC, dH] of OFFSETS) out[k] = lchToHex([p[0] + dL, p[1] * kC, p[2] + dH])
+  return out
+}
+function luminance(hex: string) {
+  const [r, g, b] = rgbOf(hex).map((v) => toLin(v / 255))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+function contrast(a: string, b: string) {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p)
+  return (x + 0.05) / (y + 0.05)
+}
+const HEX_RE = /^#?[0-9a-fA-F]{6}$/
 
 // ---------------------------------------------------------------- highlight (Tokens tab: row -> part)
 const Hl = createContext<string | null>(null)
@@ -774,32 +872,37 @@ function Live({ id, announce }: { id: CompId; announce: (s: string) => void }) {
   }
 }
 
-// Night instances on the board exist for these; the Datepickers month and the collage parts are light-only.
-function LiveNight({ id, announce }: { id: CompId; announce: (s: string) => void }) {
-  if (id === "date") {
-    return (
-      <Shell className="w-full">
-        <Icon><CalendarDays className="size-4" /></Icon>
-        <Ph>Enter Date</Ph>
-      </Shell>
-    )
-  }
-  return <Live id={id} announce={announce} />
-}
-
 // ---------------------------------------------------------------- the sandbox
 type Tab = "grab" | "states" | "tokens" | "rules"
 
+const FOOTNOTE =
+  'Day and Night are shown together. Token names and Light/Dark values are from the Figma variables table; other values were sampled from the board, collage and screens, and parts are matched to tokens by colour. "Not shown" means the original designs don\'t show that value. "Generated" Night values come from the Dark token values, for parts drawn only in light. A custom primary\'s dark, light and lighter variants are derived, not designed.'
+
 export default function TokenThemeSandbox() {
   const [compId, setCompId] = useState<CompId>("valuesel")
-  const [theme, setTheme] = useState<Theme>("day")
   const [tab, setTab] = useState<Tab>("grab")
-  const [compare, setCompare] = useState(false)
   const [pointer, setPointer] = useState(false)
   const [hl, setHl] = useState<string | null>(null)
   const [announce, setAnnounce] = useState("")
   const [ready, setReady] = useState(false)
+  const [primary, setPrimary] = useState(BTSE.primary)
+  const isBtse = primary === BTSE.primary
+  const brand = useMemo(() => (isBtse ? BTSE : derive(primary)), [primary, isBtse])
+  const rootRef = useRef<HTMLDivElement>(null)
   useEffect(() => setReady(true), [])
+
+  // The brand family reaches the CSS as custom properties on the root, set on the client only, so the
+  // server-rendered HTML carries no style attribute; BTSE's values are the CSS defaults in token-theme.css.
+  useEffect(() => {
+    const el = rootRef.current
+    if (!el) return
+    const vars: [string, string][] = [["--ds-primary", brand.primary], ["--ds-primary-dark", brand.dark], ["--ds-primary-light", brand.light], ["--ds-primary-lighter", brand.lighter]]
+    for (const [k, v] of vars) {
+      if (isBtse) el.style.removeProperty(k)
+      else el.style.setProperty(k, v)
+    }
+  }, [brand, isBtse])
+
   const comp = byId(compId)
   const selectId = useId()
 
@@ -809,15 +912,21 @@ export default function TokenThemeSandbox() {
     if (tab === "rules" && !byId(id).rules) setTab("grab")
     setAnnounce(`${byId(id).name} selected.`)
   }
+  function pickPrimary(hex: string, label: string) {
+    const h = (hex.startsWith("#") ? hex : `#${hex}`).toUpperCase()
+    setPrimary(h)
+    const f = h === BTSE.primary ? BTSE : derive(h)
+    setAnnounce(`${label}. Primary ${f.primary}, primary-dark ${f.dark}, primary-light ${f.light}, primary-lighter ${f.lighter}.`)
+  }
 
   const crumb = [...comp.path, comp.name].join(" / ")
-  // Light-only components (collage, screens) always show Day; the switch remembers Night for the board components.
-  const eff: Theme = comp.board ? theme : "day"
-  const effName = eff === "day" ? "Day" : "Night"
+  const cols = compId === "date" ? "xl:grid-cols-2" : "md:grid-cols-2"
 
   return (
-    <div className="flex flex-col gap-6 text-sm">
+    <div ref={rootRef} className="ds-theme flex flex-col gap-6 text-sm">
       <div aria-live="polite" className="sr-only">{announce}</div>
+
+      <BrandPanel primary={primary} brand={brand} isBtse={isBtse} onPick={pickPrimary} ready={ready} />
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Component browser */}
@@ -872,13 +981,6 @@ export default function TokenThemeSandbox() {
             <span className="text-xs text-muted-foreground">Source: {comp.source}</span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <ThemeSwitch theme={theme} setTheme={setTheme} disabledNight={!comp.board} ready={ready} />
-            <span className="text-muted-foreground">
-              {comp.board ? "Applies to every tab below." : "Light only: Night is not shown in the original designs."}
-            </span>
-          </div>
-
           <div className="ds-tabs" data-pointer={pointer} onPointerDown={() => setPointer(true)} onKeyDown={() => setPointer(false)}>
           <Tabs value={tab} onValueChange={(v) => { setTab(v as Tab); setHl(null) }}>
             <TabsList className="h-auto max-w-full justify-start overflow-x-auto group-data-horizontal/tabs:h-auto">
@@ -889,40 +991,15 @@ export default function TokenThemeSandbox() {
             </TabsList>
 
             <TabsContent value="grab" className="mt-4 flex flex-col gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-muted-foreground">Try it: {grabHint(compId)}</span>
-                {comp.board && (
-                  <Button
-                    variant="outline"
-                    aria-pressed={compare}
-                    disabled={!ready}
-                    onClick={() => setCompare((c) => !c)}
-                    className="aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:bg-foreground aria-pressed:hover:text-background"
-                  >
-                    <Columns2 aria-hidden="true" />
-                    Compare side by side
-                  </Button>
-                )}
-              </div>
-              {comp.board && compare ? (
-                <div className="grid gap-4 md:grid-cols-2">
-                  <Canvas theme="day" title="Day" compId={compId} tight={compId === "date"}>
-                    <Live key={`d-${compId}`} id={compId} announce={setAnnounce} />
-                  </Canvas>
-                  <Canvas theme="night" title="Night" compId={compId}>
-                    <LiveNight key={`n-${compId}`} id={compId} announce={setAnnounce} />
-                  </Canvas>
-                </div>
-              ) : (
-                <Canvas theme={eff} title={effName} compId={compId} tight={compId === "date" && eff === "day"} narrow>
-                  {eff === "night" && compId === "date"
-                    ? <LiveNight id={compId} announce={setAnnounce} />
-                    : <Live key={`l-${compId}`} id={compId} announce={setAnnounce} />}
+              <span className="text-muted-foreground">Try it: {grabHint(compId)}</span>
+              <div className={cn("grid gap-4", cols)}>
+                <Canvas theme="day" comp={comp} tight={compId === "date"}>
+                  <Live key={`d-${compId}`} id={compId} announce={setAnnounce} />
                 </Canvas>
-              )}
-              {compId === "date" && (compare || eff === "night") && (
-                <span className="text-xs text-muted-foreground">The month view appears only in Day in the original designs, so Night shows the Input-Calendar field.</span>
-              )}
+                <Canvas theme="night" comp={comp} tight={compId === "date"}>
+                  <Live key={`n-${compId}`} id={compId} announce={setAnnounce} />
+                </Canvas>
+              </div>
               {comp.usage && (
                 <div className="flex flex-col gap-1">
                   <span className="font-medium">Usage:</span>
@@ -932,51 +1009,36 @@ export default function TokenThemeSandbox() {
             </TabsContent>
 
             <TabsContent value="states" className="mt-4 flex flex-col gap-3">
-              <StatesNote comp={comp} theme={eff} />
-              <Canvas theme={eff} title={effName} compId={compId} pad>
-                <dl className={cn("grid gap-x-8 gap-y-6", compId !== "valuesel" && "sm:grid-cols-2")}>
-                  {comp.states.map((s) => (
-                    <div key={s.id} className="flex min-w-0 flex-col gap-2">
-                      <dt className="ds-state text-xs font-semibold">{s.label}</dt>
-                      <dd className="min-w-0" aria-hidden="true"><StaticComp id={compId} st={s.id} /></dd>
-                    </div>
-                  ))}
-                  {compId === "valuesel" && (
-                    <div className="flex min-w-0 flex-col gap-4">
-                      <dt className="ds-state text-xs font-semibold">Landing Page</dt>
-                      <dd className="flex flex-col gap-4" aria-hidden="true">
-                        {(["default", "hover", "error", "ideal", "disable"] as St[]).map((s) => (
-                          <div key={s} className="flex flex-col gap-1">
-                            <span className="ds-state text-xs">{s === "disable" ? "Disable" : s[0].toUpperCase() + s.slice(1)}</span>
-                            <ValueSel st={s} landing />
-                          </div>
-                        ))}
-                      </dd>
-                    </div>
-                  )}
-                </dl>
-              </Canvas>
+              <StatesNote comp={comp} />
+              <div className={cn("grid gap-4", cols)}>
+                {(["day", "night"] as Theme[]).map((t) => (
+                  <Canvas key={t} theme={t} comp={comp} pad>
+                    <StatesList comp={comp} />
+                  </Canvas>
+                ))}
+              </div>
             </TabsContent>
 
             <TabsContent value="tokens" className="mt-4 flex flex-col gap-4">
               <Hl.Provider value={hl}>
-                <Canvas theme={eff} title={effName} compId={compId} pad narrow>
-                  <div className="flex flex-col gap-4" aria-hidden="true">
-                    {comp.preview.map((s) => <StaticComp key={s} id={compId} st={s} />)}
-                    {compId === "valuesel" && <ValueSel st="ideal" landing />}
-                    {compId === "date" && eff === "day" && <LiveDateStatic />}
-                  </div>
-                </Canvas>
+                <div className={cn("grid gap-4", cols)}>
+                  {(["day", "night"] as Theme[]).map((t) => (
+                    <Canvas key={t} theme={t} comp={comp} pad>
+                      <div className="flex flex-col gap-4" aria-hidden="true">
+                        {comp.preview.map((s) => <StaticComp key={s} id={compId} st={s} />)}
+                        {compId === "valuesel" && <ValueSel st="ideal" landing />}
+                        {compId === "date" && <LiveDateStatic />}
+                      </div>
+                    </Canvas>
+                  ))}
+                </div>
               </Hl.Provider>
               <p className="flex items-center gap-2 font-medium text-foreground">
                 <MousePointer2 aria-hidden="true" className="size-4 shrink-0" />
-                Hover or focus a row to outline that part in the {effName} preview above.
+                Hover or focus a row to outline that part in both previews.
               </p>
-              <TokenTable rows={comp.rows} hl={hl} setHl={setHl} active={eff} />
-              <span className="text-xs text-muted-foreground">
-                Token names and Light/Dark values are from the Figma variables table; other values were sampled from the board,
-                collage and screens. Parts are matched to tokens by colour. "Not shown" means the original designs don't show that value. The board draws states in Day only, so the Night previews of states apply the Dark values.
-              </span>
+              <TokenTable rows={comp.rows} hl={hl} setHl={setHl} brand={brand} />
+              <span className="text-xs text-muted-foreground">{FOOTNOTE}</span>
             </TabsContent>
 
             {comp.rules && (
@@ -993,6 +1055,122 @@ export default function TokenThemeSandbox() {
           </Tabs>
           </div>
         </section>
+      </div>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- brand theme control
+function BrandPanel({ primary, brand, isBtse, onPick, ready }: { primary: string; brand: Brand; isBtse: boolean; onPick: (hex: string, label: string) => void; ready: boolean }) {
+  const [draft, setDraft] = useState(primary)
+  useEffect(() => setDraft(primary), [primary])
+  const headId = useId()
+  const colorId = useId()
+  const hexId = useId()
+  const helpId = useId()
+  const valid = HEX_RE.test(draft.trim())
+  const pressed = "aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:bg-foreground aria-pressed:hover:text-background"
+  const pairs = [
+    { name: "Button text on primary", where: "Day and Night", fg: "#FFFFFF", bg: brand.primary },
+    { name: "MAX on field", where: "Day", fg: brand.primary, bg: "#F0F1F8" },
+    { name: "MAX on field", where: "Night", fg: brand.primary, bg: "#202A4D" },
+    { name: "Label on the Landing Page band", where: "Day and Night", fg: "#FFFFFF", bg: brand.dark },
+  ]
+  return (
+    <div role="group" aria-labelledby={headId} className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-6">
+      <div className="flex flex-col gap-1">
+        <span id={headId} className="text-base font-semibold">Brand theme</span>
+        <span className="text-muted-foreground">Pick BTSE, a sample or your own primary; every component, both themes and the token table follow it.</span>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" aria-pressed={isBtse} disabled={!ready} onClick={() => onPick(BTSE.primary, "BTSE (design system)")} className={pressed}>
+          <span aria-hidden="true" className="ds-sw sw-2a51db size-4 shrink-0 rounded-full" />
+          BTSE (design system)
+        </Button>
+        {SAMPLES.map((s) => (
+          <Button key={s.hex} variant="outline" aria-pressed={primary === s.hex} disabled={!ready} onClick={() => onPick(s.hex, s.name)} className={pressed}>
+            <span aria-hidden="true" className={cn("ds-sw size-4 shrink-0 rounded-full", `sw-${s.hex.slice(1).toLowerCase()}`)} />
+            {s.name}
+          </Button>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-col gap-1">
+          <label htmlFor={colorId} className="font-medium">Custom primary</label>
+          <div className="flex items-center gap-2">
+            <input
+              id={colorId}
+              type="color"
+              value={primary.toLowerCase()}
+              disabled={!ready}
+              onChange={(e) => onPick(e.target.value, "Custom primary")}
+              className="h-11 w-14 cursor-pointer rounded-lg border border-input bg-background p-1"
+            />
+            <label htmlFor={hexId} className="sr-only">Custom primary, hex</label>
+            <input
+              id={hexId}
+              value={draft}
+              disabled={!ready}
+              spellCheck={false}
+              autoComplete="off"
+              aria-invalid={!valid}
+              aria-describedby={helpId}
+              onChange={(e) => {
+                setDraft(e.target.value)
+                const v = e.target.value.trim()
+                if (HEX_RE.test(v)) onPick(v, "Custom primary")
+              }}
+              onBlur={() => setDraft(primary)}
+              className="ds-code min-h-11 w-28 rounded-lg border border-input bg-background px-3 text-foreground aria-invalid:border-destructive"
+            />
+          </div>
+        </div>
+        <Button variant="outline" disabled={!ready || isBtse} onClick={() => onPick(BTSE.primary, "Reset to BTSE")}>
+          <RotateCcw aria-hidden="true" />
+          Reset to BTSE
+        </Button>
+      </div>
+      <span id={helpId} className={cn("text-xs", valid ? "text-muted-foreground" : "text-destructive")}>
+        {valid ? "Six-digit hex, e.g. #2A51DB." : "Enter a six-digit hex, e.g. #2A51DB."}
+      </span>
+
+      <div className="flex flex-col gap-2">
+        <span className="font-medium">Brand family{isBtse ? " (from the variables table)" : " (derived)"}</span>
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {FAMILY.map((k) => (
+            <div key={k} className="flex min-w-0 items-center gap-2">
+              <span aria-hidden="true" className={cn("ds-sw size-6 shrink-0 rounded-lg", `sw-b-${k}`)} />
+              <div className="flex min-w-0 flex-col">
+                <dt className="ds-code text-muted-foreground">{BRAND_PRIM[k].replace("Color/brand/", "")}</dt>
+                <dd className="ds-code text-foreground">{brand[k]}</dd>
+              </div>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className="font-medium">Contrast (WCAG AA for text: 4.5:1)</span>
+        <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+          {pairs.map((p) => {
+            // Rounded down, so a ratio shown as 4.5:1 always passes.
+            const r = Math.floor(contrast(p.fg, p.bg) * 10) / 10
+            const pass = r >= 4.5
+            return (
+              <li key={p.name + p.where} className="flex items-baseline justify-between gap-3">
+                <span className="text-muted-foreground">{p.name}, {p.where}</span>
+                <span className="flex shrink-0 items-baseline gap-2">
+                  <span className="ds-code text-foreground">{r.toFixed(1)}:1</span>
+                  <span className={cn("rounded-md border px-1.5 text-xs font-medium", pass ? "border-border text-foreground" : "border-destructive text-destructive")}>
+                    {pass ? "AA pass" : "AA fail"}
+                  </span>
+                </span>
+              </li>
+            )
+          })}
+        </ul>
       </div>
     </div>
   )
@@ -1015,51 +1193,59 @@ function grabHint(id: CompId) {
   }
 }
 
-function Canvas({ theme, title, compId, children, pad = false, tight = false, narrow = false }: { theme: Theme; title: string | null; compId: CompId; children: ReactNode; pad?: boolean; tight?: boolean; narrow?: boolean }) {
-  const comp = byId(compId)
+function Canvas({ theme, comp, children, pad = false, tight = false }: { theme: Theme; comp: Comp; children: ReactNode; pad?: boolean; tight?: boolean }) {
+  const title = theme === "day" ? "Day" : "Night"
+  const note = theme === "night" ? comp.nightNote : undefined
   return (
-    <div className="flex min-w-0 flex-col gap-2">
-      {title && <span className="font-medium">{title}</span>}
+    <div role="group" aria-label={title} className="flex min-w-0 flex-col gap-2">
+      <span className="font-medium">{title}</span>
+      {note && <span className="text-xs text-muted-foreground">{note}</span>}
       <div
         className={cn(
           "ds-root min-w-0 rounded-xl border border-border",
           theme === "day" ? "ds-day" : "ds-night",
-          comp.board ? "ds-canvas" : compId === "toggle" || compId === "change" ? "ds-c-lav" : compId === "coin" ? "ds-c-page" : "ds-c-white",
+          comp.board ? "ds-canvas" : comp.id === "toggle" || comp.id === "change" ? "ds-c-lav" : comp.id === "coin" ? "ds-c-page" : "ds-c-white",
           pad && "sm:p-6",
           "p-4",
           // Datepickers at 375: the month runs full-bleed inside the frame so each day cell stays >= 44 x 44.
           tight && "max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0 max-sm:px-0"
         )}
       >
-        {narrow ? <div className="w-full max-w-xl">{children}</div> : children}
+        {children}
       </div>
     </div>
   )
 }
 
-function ThemeSwitch({ theme, setTheme, disabledNight, ready }: { theme: Theme; setTheme: (t: Theme) => void; disabledNight: boolean; ready: boolean }) {
+function StatesList({ comp }: { comp: Comp }) {
   return (
-    <div role="group" aria-label="Day or Night" className="inline-flex w-fit gap-1 rounded-lg border border-border bg-card p-1">
-      {(["day", "night"] as Theme[]).map((t) => (
-        <Button
-          key={t}
-          variant="ghost"
-          aria-pressed={(disabledNight ? "day" : theme) === t}
-          disabled={!ready || (t === "night" && disabledNight)}
-          onClick={() => setTheme(t)}
-          className="aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:bg-foreground aria-pressed:hover:text-background"
-        >
-          {t === "day" ? "Day" : "Night"}
-        </Button>
+    <dl className="grid gap-y-6">
+      {comp.states.map((s) => (
+        <div key={s.id} className="flex min-w-0 flex-col gap-2">
+          <dt className="ds-state text-xs font-semibold">{s.label}</dt>
+          <dd className="min-w-0" aria-hidden="true"><StaticComp id={comp.id} st={s.id} /></dd>
+        </div>
       ))}
-    </div>
+      {comp.id === "valuesel" && (
+        <div className="flex min-w-0 flex-col gap-4">
+          <dt className="ds-state text-xs font-semibold">Landing Page</dt>
+          <dd className="flex flex-col gap-4" aria-hidden="true">
+            {(["default", "hover", "error", "ideal", "disable"] as St[]).map((s) => (
+              <div key={s} className="flex flex-col gap-1">
+                <span className="ds-state text-xs">{s === "disable" ? "Disable" : s[0].toUpperCase() + s.slice(1)}</span>
+                <ValueSel st={s} landing />
+              </div>
+            ))}
+          </dd>
+        </div>
+      )}
+    </dl>
   )
 }
 
-function StatesNote({ comp, theme }: { comp: Comp; theme: Theme }) {
-  let text = "State names as on the Figma board, only the states it shows for this component."
-  if (!comp.board) text = "Shown as in the original designs; they don't label states for this component, and there is no Night version."
-  else if (theme === "night") text = "The board draws the states in Day. Night here applies the Dark values from the variables table; borders keep their Day colours."
+function StatesNote({ comp }: { comp: Comp }) {
+  let text = "State names as on the Figma board, only the states it shows for this component. The board draws the states in Day; the Night column applies the Dark values from the variables table, and borders keep their Light values."
+  if (!comp.board) text = "Shown as in the original designs, which don't label states for this component."
   if (comp.id === "select") text += " On the board the Active and Error labels look swapped; they are shown here by their look (Active open, Error red)."
   return <span className="text-muted-foreground">{text}</span>
 }
@@ -1087,31 +1273,46 @@ function LiveDateStatic() {
   )
 }
 
-function TokenTable({ rows, hl, setHl, active }: { rows: Row[]; hl: string | null; setHl: (k: string | null) => void; active: Theme }) {
+interface Resolved { hex: string; prim?: string; brand?: BrandKey }
+const resolve = (r: Ref, brand: Brand): Resolved => (r.brand ? { hex: brand[r.brand], prim: r.prim, brand: r.brand } : { hex: r.hex!, prim: r.prim })
+
+function TokenTable({ rows, hl, setHl, brand }: { rows: Row[]; hl: string | null; setHl: (k: string | null) => void; brand: Brand }) {
   // Named tokens first; parts whose token name the images don't show are grouped below, dimmed.
   const named = rows.filter((r) => r.token)
   const unnamed = rows.filter((r) => !r.token)
-  const colCls = (t: Theme) => cn("px-4 py-3 font-medium", active === t ? "text-foreground" : "text-muted-foreground")
-  const row = (r: Row) => (
-    <tr
-      key={r.key}
-      tabIndex={0}
-      onMouseEnter={() => setHl(r.key)}
-      onMouseLeave={() => setHl(null)}
-      onFocus={() => setHl(r.key)}
-      onBlur={() => setHl(null)}
-      className={cn("ds-table-row cursor-default border-b border-border transition-colors last:border-b-0 hover:bg-muted motion-reduce:transition-none", hl === r.key && "is-hl bg-muted")}
-    >
-      <th scope="row" className="px-4 py-3 align-top font-normal">
-        <span className="flex flex-col gap-1">
-          {r.token ? <span className="ds-code font-medium text-foreground">{r.token}</span> : <span className="text-muted-foreground">{r.part}</span>}
-          {r.token && <span className="text-xs text-muted-foreground">{r.part}</span>}
-        </span>
-      </th>
-      <td className="px-4 py-3 align-top"><Cell v={r.light} dim={!r.token} /></td>
-      <td className="px-4 py-3 align-top">{r.dark ? <Cell v={r.dark} dim={!r.token} /> : <span className="text-muted-foreground">Not shown</span>}</td>
-    </tr>
-  )
+  const row = (r: Row) => {
+    const isBrand = !!(r.light.brand || r.dark?.brand)
+    return (
+      <tr
+        key={r.key}
+        tabIndex={0}
+        onMouseEnter={() => setHl(r.key)}
+        onMouseLeave={() => setHl(null)}
+        onFocus={() => setHl(r.key)}
+        onBlur={() => setHl(null)}
+        className={cn("ds-table-row cursor-default border-b border-border transition-colors last:border-b-0 hover:bg-muted motion-reduce:transition-none", hl === r.key && "is-hl bg-muted")}
+      >
+        <th scope="row" className="px-4 py-3 align-top font-normal">
+          <span className="flex flex-col items-start gap-1">
+            {r.token ? <span className="ds-code font-medium text-foreground">{r.token}</span> : <span className="text-muted-foreground">{r.part}</span>}
+            {r.token && <span className="text-xs text-muted-foreground">{r.part}</span>}
+            {isBrand && <Tag>Brand</Tag>}
+          </span>
+        </th>
+        <td className="px-4 py-3 align-top"><Cell v={resolve(r.light, brand)} dim={!r.token} /></td>
+        <td className="px-4 py-3 align-top">
+          {r.dark ? (
+            <span className="flex flex-col items-start gap-1">
+              <Cell v={resolve(r.dark, brand)} dim={!r.token} />
+              {r.gen && <Tag>Generated</Tag>}
+            </span>
+          ) : (
+            <span className="text-muted-foreground">Not shown</span>
+          )}
+        </td>
+      </tr>
+    )
+  }
   return (
     <div className="overflow-x-auto rounded-xl border border-border bg-card text-card-foreground">
       <table className="w-full min-w-xl border-collapse text-left">
@@ -1119,8 +1320,8 @@ function TokenTable({ rows, hl, setHl, active }: { rows: Row[]; hl: string | nul
         <thead>
           <tr className="border-b border-border">
             <th scope="col" className="px-4 py-3 font-medium text-muted-foreground">Name</th>
-            <th scope="col" className={colCls("day")}>Light{active === "day" && <span className="font-normal text-muted-foreground"> (Day, previewed)</span>}</th>
-            <th scope="col" className={colCls("night")}>Dark{active === "night" && <span className="font-normal text-muted-foreground"> (Night, previewed)</span>}</th>
+            <th scope="col" className="px-4 py-3 font-medium text-foreground">Light <span className="font-normal text-muted-foreground">(Day)</span></th>
+            <th scope="col" className="px-4 py-3 font-medium text-foreground">Dark <span className="font-normal text-muted-foreground">(Night)</span></th>
           </tr>
         </thead>
         <tbody>
@@ -1139,10 +1340,14 @@ function TokenTable({ rows, hl, setHl, active }: { rows: Row[]; hl: string | nul
   )
 }
 
-function Cell({ v, dim = false }: { v: Val; dim?: boolean }) {
+const Tag = ({ children }: { children: ReactNode }) => (
+  <span className="rounded-md border border-border px-1.5 text-xs font-medium text-muted-foreground">{children}</span>
+)
+
+function Cell({ v, dim = false }: { v: Resolved; dim?: boolean }) {
   return (
     <span className="flex items-start gap-2">
-      <span aria-hidden="true" className={cn("ds-sw mt-1 size-4 shrink-0 rounded-lg", `sw-${v.hex.slice(1).toLowerCase()}`)} />
+      <span aria-hidden="true" className={cn("ds-sw mt-1 size-4 shrink-0 rounded-lg", v.brand ? `sw-b-${v.brand}` : `sw-${v.hex.slice(1).toLowerCase()}`)} />
       <span className="flex min-w-0 flex-col">
         {v.prim && <span className={cn("ds-code", dim ? "text-muted-foreground" : "text-foreground")}>{v.prim}</span>}
         <span className="ds-code text-muted-foreground">{v.hex}</span>

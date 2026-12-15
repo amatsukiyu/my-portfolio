@@ -324,7 +324,7 @@ export default function RewardsHubSandbox() {
                       data-focus={`redeem-${v.id}`}
                       onClick={() => redeem(v.id)}
                       disabled={!ready}
-                      aria-label={`Redeem ${v.amount} BTSE Cash`}
+                      aria-label={`Redeem ${v.amount} BTSE Cash (trading rebate)`}
                       className="rh-btn min-h-11 shrink-0 rounded-lg px-4 font-medium sm:px-6"
                     >
                       Redeem
@@ -338,7 +338,7 @@ export default function RewardsHubSandbox() {
           <div className="rh-redeemed flex flex-col gap-3 rounded-lg px-4 py-4">
             <h4 className="font-semibold">Redeemed Rewards</h4>
             <ul className="flex flex-col gap-2">
-              <RewardRow name="BTSE Cash" amount={redeemedCash} unit="BTSE Cash" goesTo="History" flash={flash} />
+              <RewardRow name="BTSE Cash" kind="Trading rebate" amount={redeemedCash} unit="BTSE Cash" goesTo="History" flash={flash} />
               <RewardRow name="Tokens" amount={0} unit="USDT" goesTo="Spot Wallet" />
               <RewardRow name="Trial Funds" amount={0} unit="vipUSDT" goesTo="Futures Wallet" />
             </ul>
@@ -349,7 +349,7 @@ export default function RewardsHubSandbox() {
   )
 }
 
-function RewardRow({ name, amount, unit, goesTo, flash = false }: { name: string; amount: number; unit: string; goesTo: string; flash?: boolean }) {
+function RewardRow({ name, kind, amount, unit, goesTo, flash = false }: { name: string; kind?: string; amount: number; unit: string; goesTo: string; flash?: boolean }) {
   return (
     <li
       className={cn(
@@ -357,13 +357,16 @@ function RewardRow({ name, amount, unit, goesTo, flash = false }: { name: string
         flash && "rh-flash"
       )}
     >
-      <span className="flex flex-col">
-        <span className="rh-text-2">{name}</span>
+      <span className="flex min-w-0 flex-col">
+        <span className="rh-text-2">
+          {name}
+          {kind && <span className="block text-xs sm:inline"><span className="hidden sm:inline"> · </span>{kind}</span>}
+        </span>
         <span>
           <span className="text-base font-semibold tabular-nums">{amount}</span> <span className="rh-text-2 text-xs">{unit}</span>
         </span>
       </span>
-      <span className="flex flex-col items-end text-right">
+      <span className="flex shrink-0 flex-col items-end text-right">
         <span className="rh-text-2 text-xs">Find it in</span>
         <span className="rh-text-2 inline-flex items-center gap-1 font-medium">
           {goesTo}
