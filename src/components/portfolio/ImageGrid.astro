@@ -1,18 +1,21 @@
 ---
 // Two images (or an image and a recording) side by side from md up. `caption`: one caption for the pair, under
-// both (the items then carry none), so a pair reads as one figure.
+// both (the items then carry none), so a pair reads as one figure. `bleed`: for a pair of ProjectImage bleed
+// items: side by side only from lg up, stacked below so each screenshot gets the full column.
 interface Props {
   caption?: string;
+  bleed?: boolean;
 }
 
-const { caption } = Astro.props;
+const { caption, bleed = false } = Astro.props;
+const gridClass = bleed ? 'grid gap-4 lg:grid-cols-2' : 'grid gap-4 md:grid-cols-2';
 ---
 
 {caption ? (
   <figure>
-    <div class="grid gap-4 md:grid-cols-2"><slot /></div>
+    <div class={gridClass}><slot /></div>
     <figcaption class="mt-3 max-w-measure text-sm text-muted-foreground">{caption}</figcaption>
   </figure>
 ) : (
-  <div class="grid gap-4 md:grid-cols-2"><slot /></div>
+  <div class={gridClass}><slot /></div>
 )}

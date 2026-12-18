@@ -21,8 +21,9 @@ interface Props {
   // With stage="portrait": a bare phone screenshot (no device frame), framed like ProjectVideo's recording (rounded,
   // bordered, fitted to the panel height), so a screenshot + screen-recording pair is presented the same way.
   screen?: boolean;
-  // With stage: below 768px the frame drops and the image runs edge to edge (hairlines above and below), so
-  // detailed screenshots stay legible on phones; from md up the stage frame is unchanged.
+  // With stage: below 1024px the frame drops (hairlines above and below) so detailed screenshots stay legible;
+  // below 768px the image also runs edge to edge. From lg up the stage frame is unchanged. Put bleed pairs in an
+  // ImageGrid with `bleed` so they stack until lg.
   bleed?: boolean;
 }
 
@@ -30,17 +31,19 @@ const { src, alt, half = false, caption, wide = false, mobile, panel = false, sc
 // Frame: rounded, 1px border; in dark mode a lighter border and a slight dim so big white boards don't glare.
 const scrollClass = scroll === 'tall' ? ' h-96 w-auto max-w-none md:h-auto md:w-full md:max-w-full' : scroll ? ' min-w-6xl md:min-w-0' : '';
 const imgClass = stage
-  ? `dark:brightness-90${screen ? ' h-full min-h-0 w-auto max-w-full rounded-xl border border-border dark:border-foreground/20' : stage === true ? ' h-auto w-full' : bleed ? ' h-auto w-full object-contain md:h-full' : ' h-full w-full object-contain'}`
+  ? `dark:brightness-90${screen ? ' h-full min-h-0 w-auto max-w-full rounded-xl border border-border dark:border-foreground/20' : stage === true ? ' h-auto w-full' : bleed ? ' h-auto w-full object-contain lg:h-full' : ' h-full w-full object-contain'}`
   : `${scroll === 'tall' ? '' : 'w-full '}rounded-xl border border-border dark:border-foreground/20 dark:brightness-90${panel ? ' dark:bg-foreground' : ''}${scrollClass}`;
 // stage={true} grows to its grid row (the pair's frames end level); a fixed shape never stretches, so the two frames stay identical.
 const stageClass = bleed
-  ? `flex items-center justify-center border-y border-border dark:border-foreground/20 md:rounded-xl md:border md:bg-muted md:p-6${stage === 'square' ? ' md:aspect-square' : stage === 'portrait' ? ' md:aspect-2/3' : ' flex-1'}`
+  ? `flex items-center justify-center border-y border-border dark:border-foreground/20 lg:rounded-xl lg:border lg:bg-muted lg:p-6${stage === 'square' ? ' lg:aspect-square' : stage === 'portrait' ? ' lg:aspect-2/3' : ' flex-1'}`
   : `flex items-center justify-center rounded-xl border border-border bg-muted p-6 dark:border-foreground/20${stage === 'square' ? ' aspect-square' : stage === 'portrait' ? ' aspect-2/3' : ' flex-1'}`;
 
 // Never request a width larger than the source image.
-const widths = (half && wide ? [560, 1120] : half ? [360, 720] : wide || scroll ? [640, 1280, 2240] : [480, 960, 1440]).filter((w) => w <= src.width);
+const widths = (half && wide ? [560, 1120] : half && bleed ? [360, 720, 1080] : half ? [360, 720] : wide || scroll ? [640, 1280, 2240] : [480, 960, 1440]).filter((w) => w <= src.width);
 const sizes = half && wide
   ? '(min-width: 1200px) 560px, (min-width: 768px) 50vw, 100vw'
+  : half && bleed
+    ? '(min-width: 1200px) 365px, (min-width: 1024px) 33vw, (min-width: 768px) 66vw, 100vw'
   : half
     ? '(min-width: 1200px) 365px, (min-width: 768px) 33vw, 100vw'
     : scroll === 'tall'
