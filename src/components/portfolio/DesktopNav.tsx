@@ -7,7 +7,7 @@ import {
   NavigationMenuList,
 } from "@/components/ui/navigation-menu"
 
-import type { NavLink } from "./MobileNav"
+import type { NavLink } from "./nav"
 
 // Rendered statically (no client:* directive). Radix context does not cross Astro component
 // boundaries, so the NavigationMenu tree has to be composed inside one React component.
