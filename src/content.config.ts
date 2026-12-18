@@ -17,7 +17,9 @@ const caseStudies = defineCollection({
       seoTitle: filled,                        // <title> = `${seoTitle} | Anting Yu`
       label: filled,                           // legacy .project-hero-label
       summary: filled,                         // legacy .project-hero-desc
-      hero: z.object({ src: image(), alt: filled, mobile: image().optional() }), // mobile = focal crop below 768px
+      // mobile = focal crop below 768px; animation = the live NextStepHero stage of an Internal Tools system
+      // (src stays its still final frame: no-JS / reduced-motion fallback and the card picture)
+      hero: z.object({ src: image(), alt: filled, mobile: image().optional(), animation: z.enum(['csr', 'pa', 'ar']).optional() }),
       client: z.enum(['btse']).optional(),     // real client wordmark shown above the hero label (only BTSE has one)
       meta: z.array(z.object({ label: filled, value: filled })).min(4).max(5),
       card: z.object({                         // home-page card (D6: exists by construction)

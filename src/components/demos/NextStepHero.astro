@@ -1,0 +1,44 @@
+---
+// Case-study hero of the three Internal Tools systems (owner's pick "V1 next step"): the system's main screen, its
+// main action pressed, then what really happens next, drawn as a live HTML stage (next-step-hero.css / .ts).
+// One component for the three systems; `system` picks the markup in next-step-hero/<system>.html (the approved
+// prototype composed at 1600 x 900, inline styles turned into classes). The still PNG of the final frame sits
+// underneath: it is what shows with no JS, with reduced motion and while the fonts load, and the card image is the
+// same picture, so the card-to-page transition (CardTransition.astro) morphs one into the other.
+// Accessibility: the picture is one role="img" with the page's hero alt; the fake interface inside is aria-hidden
+// and has no focusable parts; the pause button sits outside the picture.
+import type { ImageMetadata } from 'astro';
+import type { HTMLAttributes } from 'astro/types';
+import { Image } from 'astro:assets';
+import csr from './next-step-hero/csr.html?raw';
+import pa from './next-step-hero/pa.html?raw';
+import ar from './next-step-hero/ar.html?raw';
+import './next-step-hero.css';
+
+interface Props extends HTMLAttributes<'div'> {
+  system: 'csr' | 'pa' | 'ar';
+  still: ImageMetadata; // the final frame as a PNG (hero.src)
+  alt: string;
+}
+
+const { system, still, alt, class: className, ...rest } = Astro.props;
+const screens = { csr, pa, ar };
+// Never request a width larger than the source image.
+const widths = [640, 1280, 2240].filter((w) => w <= still.width);
+---
+
+<div {...rest} class:list={['nsh-frame relative aspect-video overflow-hidden', className]} data-nsh={system}>
+  <div role="img" aria-label={alt} class="nsh-view">
+    <Image src={still} alt="" class="nsh-still" widths={widths.length ? widths : [still.width]} sizes="(min-width: 1200px) 1136px, 100vw" loading="eager" fetchpriority="high" />
+    <div class="nsh-stage v3 V1 no-trans" aria-hidden="true" set:html={screens[system]} />
+  </div>
+  <button type="button" class="nsh-toggle" aria-label="Pause animation" aria-pressed="false" hidden>
+    <svg class="nsh-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+    <svg class="nsh-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg>
+  </button>
+</div>
+
+<script>
+  import { initNextStepHeroes } from './next-step-hero';
+  initNextStepHeroes();
+</script>
