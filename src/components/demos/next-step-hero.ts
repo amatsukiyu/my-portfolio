@@ -32,11 +32,12 @@ const BEATS: Record<System, Beat[]> = {
   ar: [['confirmpress', 0.5, 0.8], ['next', 0.85], ['p1', 0.9], ['c1', 1.25], ['s2c', 1.25, 2.9], ['approvepress', 2.4, 2.7], ['s2d', 2.9], ['s3c', 2.9], ['p2', 3.5], ['c2', 3.85], ['c2a', 4.2], ['c2b', 4.75]],
 };
 
-function setUp(frame: HTMLElement) {
-  const system = frame.dataset.nsh as System;
-  const stage = frame.querySelector<HTMLElement>('.nsh-stage');
-  const button = frame.querySelector<HTMLButtonElement>('.nsh-toggle');
-  if (!stage || !button || !BASE[system]) return;
+function setUp(root: HTMLElement) {
+  const system = root.dataset.nsh as System;
+  const frame = root.querySelector<HTMLElement>('.nsh-frame');
+  const stage = root.querySelector<HTMLElement>('.nsh-stage');
+  const button = root.querySelector<HTMLButtonElement>('.nsh-toggle');
+  if (!frame || !stage || !button || !BASE[system]) return;
   const base = BASE[system];
   const beats = BEATS[system];
   const flags = [...new Set([...beats.map((b) => b[0]), ...base])];

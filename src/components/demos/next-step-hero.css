@@ -21,28 +21,42 @@
 }
 .nsh-frame.is-live .nsh-stage { opacity: 1; visibility: visible; transition: opacity .4s cubic-bezier(.22, 1, .36, 1); }
 .nsh-stage.is-paused .pulse { animation-play-state: paused; }
-/* bottom left: the one corner that is empty canvas in all three stages (on phones it just touches the main
-   screen's sidebar) */
+/* Pause / play. From 640 px: bottom left inside the frame, the one corner that is empty canvas in all three stages.
+   Below 640 px the stage is too small to give up a corner, so the button sits under the frame, right-aligned, as a
+   quiet icon on the page (20 px glyph, 44 px hit area, the glyph's edge on the frame's edge). Its row is reserved
+   whenever the animation may run, so nothing below moves when the button appears. */
+.nsh-wrap { position: relative; }
+@media (max-width: 639px) and (prefers-reduced-motion: no-preference) { .nsh-wrap { padding-bottom: 48px; } }
 .nsh-toggle:not([hidden]) {
   position: absolute;
-  left: 12px;
-  bottom: 12px;
-  z-index: 1;
+  right: -12px;
+  bottom: 0;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, .24);
-  background-color: rgba(10, 10, 10, .72);
-  color: #F5F5F5;
+  color: var(--muted-foreground);
+  background-color: transparent;
   cursor: pointer;
-  transition: background-color .2s cubic-bezier(.22, 1, .36, 1);
+  transition: color .2s cubic-bezier(.22, 1, .36, 1), background-color .2s cubic-bezier(.22, 1, .36, 1);
 }
-.nsh-toggle:hover { background-color: rgba(38, 38, 38, .92); }
-.nsh-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.nsh-toggle:hover { color: var(--foreground); }
 .nsh-toggle svg { width: 20px; height: 20px; fill: currentColor; }
-@media (max-width: 767px) { .nsh-toggle:not([hidden]) { left: 8px; bottom: 8px; } }
+@media (min-width: 640px) {
+  .nsh-toggle:not([hidden]) {
+    right: auto;
+    left: 12px;
+    bottom: 12px;
+    z-index: 1;
+    border: 1px solid rgba(255, 255, 255, .24);
+    background-color: rgba(10, 10, 10, .72);
+    color: #F5F5F5;
+  }
+  .nsh-toggle:hover { color: #F5F5F5; background-color: rgba(38, 38, 38, .92); }
+  /* on the dark stage the lime ring reads in both site themes */
+  .nsh-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+}
 .nsh-toggle .nsh-play,
 .nsh-toggle[aria-pressed="true"] .nsh-pause { display: none; }
 .nsh-toggle[aria-pressed="true"] .nsh-play { display: block; }
