@@ -17,6 +17,9 @@ const hub = entry.data.group === 'internal-tools' ? { href: hubHref, label: `${i
 ---
 
 <BaseLayout title={entry.data.seoTitle + ' | Anting Yu'}>
+  {/* Card-to-page transition (CardTransition.astro): hold the first render until the hero image (CaseHero, after the
+      h1) is parsed, so the arriving transition can always pair the card image with it. Parsing only, not loading. */}
+  <link slot="head" rel="expect" href="#case-hero" blocking="render" />
   <CaseHero entry={entry} />
   <MetaStrip items={entry.data.meta} />
   <slot />

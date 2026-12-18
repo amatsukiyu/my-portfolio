@@ -1,0 +1,89 @@
+---
+// Card-to-page transition (owner's pick "T1"): clicking a ProjectCard grows the card image into the case-study hero
+// and moves the card title onto the h1 while the rest of the page fades in; going back runs it in reverse. Native
+// cross-document View Transitions (animations in global.css), no router: the site stays a plain multi-page site.
+// Rendered into <head> by BaseLayout as a classic inline script, so the pagereveal listener exists before the first
+// render of the new page.
+//   pageswap (old page)   only when the destination is a linked card's href (forward) or, going back, the page this
+//                         case study was opened from: name the pair (card image + title, or hero + h1, + the navbar)
+//                         and hand a plan to the new page in sessionStorage 'vt-card'. Any other navigation skips
+//                         the transition, so the rest of the site navigates exactly as before.
+//   pagereveal (new page) clear leftover names (a bfcache page keeps them), check the plan, name the matching pair,
+//                         set html[data-vt] for the CSS and animate the image's corner radius card <-> hero.
+// Names are set only while a transition runs and cleared after it (a repeated name skips the transition).
+// Modes: "morph" (case-study cards) and "fade" (the Internal Tools hub card: the hub has no hero, so only the page
+// fades). Back with the hero scrolled out of view, or to a home page the browser reloads (the burst restores the
+// scroll itself, so the card is not in place yet), falls back to "fade". prefers-reduced-motion: no transition at all.
+// The opt-in (@view-transition) is an inline <style> here, not in global.css: with the rule only in the external
+// stylesheet, Chrome (headless, in our tests) regularly aborted the transition with "ViewTransition opt-in disabled";
+// inline in <head> it is known before anything renders. Every same-origin navigation opts in; the script skips all
+// but the card ones.
+---
+
+<style is:inline>@view-transition{navigation:auto}</style>
+
+<script is:inline>(function(){
+if(!('onpagereveal' in window))return;
+var K='vt-card',D=550,E='cubic-bezier(0.2, 0, 0, 1)',d=document.documentElement;
+var reduced=function(){return matchMedia('(prefers-reduced-motion: reduce)').matches;};
+var $=function(s,c){return(c||document).querySelector(s);};
+var path=function(u){try{var x=new URL(u,location.href);return x.origin===location.origin?x.pathname:null;}catch(e){return null;}};
+var inView=function(el){if(!el)return false;var r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;};
+var cardFor=function(p){var a=document.querySelectorAll('a[data-vt-card]');for(var i=0;i<a.length;i++)if(path(a[i].getAttribute('href'))===p&&a[i].getClientRects().length)return a[i];return null;};
+var named=[];
+var setName=function(el,n){if(el){el.style.viewTransitionName=n;named.push(el);}};
+var clear=function(){named.forEach(function(el){el.style.viewTransitionName='';});named=[];
+  document.querySelectorAll('[data-vt-img],[data-vt-title],[data-vt-hero],[data-vt-h1],body > header').forEach(function(el){if(el.style.viewTransitionName)el.style.viewTransitionName='';});
+  delete d.dataset.vt;d.classList.remove('vt-back');};
+// The card image's visible corners: rounded where they meet the card's own corners, square elsewhere.
+var cardRadius=function(img){var c=img.closest('[data-slot="card"]')||img.parentElement,a=img.getBoundingClientRect(),b=c.getBoundingClientRect(),s=getComputedStyle(c),n=function(x,y){return Math.abs(x-y)<2;};
+  return[n(a.left,b.left)&&n(a.top,b.top)?s.borderTopLeftRadius:'0px',n(a.right,b.right)&&n(a.top,b.top)?s.borderTopRightRadius:'0px',n(a.right,b.right)&&n(a.bottom,b.bottom)?s.borderBottomRightRadius:'0px',n(a.left,b.left)&&n(a.bottom,b.bottom)?s.borderBottomLeftRadius:'0px'].join(' ');};
+var heroRadius=function(img){return getComputedStyle(img).borderRadius;};
+var save=function(p){try{sessionStorage.setItem(K,JSON.stringify(p));}catch(e){}};
+var take=function(){try{var v=sessionStorage.getItem(K);sessionStorage.removeItem(K);return v?JSON.parse(v):null;}catch(e){return null;}};
+// A skipped or aborted transition rejects its promises; nothing to report.
+var quiet=function(vt){vt.ready.catch(function(){});vt.finished.catch(function(){});vt.updateCallbackDone&&vt.updateCallbackDone.catch(function(){});};
+var origin=function(p,v){try{if(v===undefined)return sessionStorage.getItem('vt-origin:'+p);sessionStorage.setItem('vt-origin:'+p,v);}catch(e){return null;}};
+
+addEventListener('pageswap',function(e){
+  var vt=e.viewTransition;if(!vt)return;
+  quiet(vt);clear();
+  var act=e.activation,to=act&&act.entry&&path(act.entry.url),type=act&&act.navigationType,here=location.pathname,plan=null;
+  if(to&&!reduced()&&type!=='reload'){
+    var card=cardFor(to);
+    if(card&&inView(card)){
+      var img=$('[data-vt-img]',card),mode=card.getAttribute('data-vt-card')==='morph'&&img?'morph':'fade';
+      plan={to:to,from:here,mode:mode,back:false};
+      if(mode==='morph'){plan.r=cardRadius(img);setName(img,'vt-hero');if(inView($('[data-vt-title]',card))){setName($('[data-vt-title]',card),'vt-title');plan.title=true;}}
+    }else if(type==='traverse'&&origin(here)===to){
+      var hero=$('[data-vt-hero]');
+      plan={to:to,from:here,mode:inView(hero)?'morph':'fade',back:true};
+      if(plan.mode==='morph'){plan.r=heroRadius(hero);setName(hero,'vt-hero');if(inView($('[data-vt-h1]'))){setName($('[data-vt-h1]'),'vt-title');plan.title=true;}}
+    }
+  }
+  if(!plan){try{sessionStorage.removeItem(K);}catch(x){}vt.skipTransition();return;}
+  setName($('body > header'),'vt-nav');
+  plan.t=Date.now();save(plan);
+  vt.finished.then(clear,clear);
+});
+
+addEventListener('pagereveal',function(e){
+  clear();
+  var vt=e.viewTransition,plan=take();if(!vt)return;
+  quiet(vt);
+  var here=location.pathname;
+  if(!plan||reduced()||plan.to!==here||Date.now()-plan.t>10000){vt.skipTransition();return;}
+  var img=null,title=null,to=null;
+  if(plan.mode==='morph'&&!d.hasAttribute('data-hb-restore')){
+    if(plan.back){var card=cardFor(plan.from);if(card&&inView(card)){img=$('[data-vt-img]',card);title=$('[data-vt-title]',card);}}
+    else{img=$('[data-vt-hero]');title=$('[data-vt-h1]');}
+  }
+  if(img){to=plan.back?cardRadius(img):heroRadius(img);setName(img,'vt-hero');if(plan.title)setName(title,'vt-title');d.dataset.vt='morph';}
+  else d.dataset.vt='fade';
+  d.classList.toggle('vt-back',!!plan.back);
+  setName($('body > header'),'vt-nav');
+  if(!plan.back)origin(here,plan.from);
+  if(img)vt.ready.then(function(){d.animate({borderRadius:[plan.r||'0px',to]},{duration:D,easing:E,fill:'both',pseudoElement:'::view-transition-group(vt-hero)'});}).catch(function(){});
+  vt.finished.then(clear,clear);
+});
+})();</script>

@@ -42,15 +42,15 @@ const crumbLink = 'inline-flex min-h-11 min-w-11 items-center justify-center hov
   </nav>
   {client === 'btse' && <BtseWordmark role="img" aria-label="BTSE" class="h-6 w-auto self-start text-foreground" />}
   <Badge variant="mono">{label}</Badge>
-  <h1 class="text-4xl md:text-6xl font-semibold tracking-tight">{title}</h1>
+  <h1 data-vt-h1 class="text-4xl md:text-6xl font-semibold tracking-tight">{title}</h1>
   <p class="max-w-measure text-lg text-muted-foreground">{summary}</p>
   </div>
   {small ? (
     <picture>
       <source media="(max-width: 767px)" srcset={small.srcSet.attribute} sizes="100vw" width={hero.mobile!.width} height={hero.mobile!.height} type="image/webp" />
-      <Image src={hero.src} alt={hero.alt} class={imgClass} widths={widths.length ? widths : [hero.src.width]} sizes="(min-width: 1200px) 1136px, 100vw" loading="eager" fetchpriority="high" />
+      <Image id="case-hero" data-vt-hero src={hero.src} alt={hero.alt} class={imgClass} widths={widths.length ? widths : [hero.src.width]} sizes="(min-width: 1200px) 1136px, 100vw" loading="eager" fetchpriority="high" />
     </picture>
   ) : (
-    <Image src={hero.src} alt={hero.alt} class={imgClass} widths={widths.length ? widths : [hero.src.width]} sizes="(min-width: 1200px) 1136px, 100vw" loading="eager" fetchpriority="high" />
+    <Image id="case-hero" data-vt-hero src={hero.src} alt={hero.alt} class={imgClass} widths={widths.length ? widths : [hero.src.width]} sizes="(min-width: 1200px) 1136px, 100vw" loading="eager" fetchpriority="high" />
   )}
 </div>

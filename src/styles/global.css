@@ -263,3 +263,67 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Card-to-page transition (CardTransition.astro, owner's pick "T1"): native cross-document View Transitions.
+   Every same-origin navigation opts in, but the script skips all of them except a click on a linked
+   ProjectCard and the matching back navigation, so the rest of the site navigates exactly as before.
+   html[data-vt] is set on the new page only while a transition runs: "morph" = the card image grows into the
+   case-study hero (vt-hero) and the card title moves onto the h1 (vt-title); "fade" = the Internal Tools hub card
+   (no hero on the hub) or a back navigation with the hero scrolled away. The navbar (vt-nav) stays put.
+   550 ms, cubic-bezier(0.2, 0, 0, 1) (owner's pick). Reduced motion: no transition at all.
+   The opt-in (@view-transition { navigation: auto }) is an inline <style> in CardTransition.astro's <head> output. */
+
+/* Reduced motion: the script skips every transition; this only guards against a transition it did not skip. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+@keyframes vt-fade-in { from { opacity: 0; } }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-rise-in { from { opacity: 0; transform: translateY(24px); } }
+/* the old image stays opaque (under the new one going forward, over it going back), then leaves */
+@keyframes vt-cover { 0%, 40% { opacity: 1; } 75%, 100% { opacity: 0; } }
+
+html[data-vt]::view-transition-group(*) {
+  animation-duration: 550ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+html[data-vt]::view-transition-old(root) { animation: vt-fade-out 220ms cubic-bezier(0.2, 0, 0, 1) both; }
+html[data-vt]::view-transition-new(root) { animation: vt-rise-in 385ms cubic-bezier(0.2, 0, 0, 1) 165ms both; }
+html[data-vt].vt-back::view-transition-new(root) { animation: vt-fade-in 330ms cubic-bezier(0.2, 0, 0, 1) 220ms both; }
+
+/* navbar: identical on both pages, shown as is (no fade, no rise) */
+html[data-vt]::view-transition-group(vt-nav) { animation: none; z-index: 2; }
+html[data-vt]::view-transition-old(vt-nav) { animation: none; opacity: 0; }
+html[data-vt]::view-transition-new(vt-nav) { animation: none; }
+
+/* image: the moving box clips its picture (cover crop, as on the card) and its corner radius is animated from the
+   script (card corners -> hero corners); the new image covers the old one within the first ~120 ms so the two
+   pictures never show as a double exposure */
+html[data-vt]::view-transition-group(vt-hero) { overflow: clip; z-index: 1; } /* above the title, under the navbar */
+html[data-vt]::view-transition-image-pair(vt-hero) { isolation: auto; }
+html[data-vt]::view-transition-old(vt-hero),
+html[data-vt]::view-transition-new(vt-hero) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+html[data-vt]::view-transition-old(vt-hero) { animation: vt-cover 550ms linear both; }
+html[data-vt]::view-transition-new(vt-hero) { animation: vt-fade-in 120ms linear both; }
+/* back: the hero (old, the sharper picture) stays on top while it is large and leaves late; the card picture is
+   ready underneath, so a small rendition is never shown blown up */
+html[data-vt].vt-back::view-transition-old(vt-hero) { z-index: 1; }
+html[data-vt].vt-back::view-transition-new(vt-hero) { animation: none; }
+
+/* title: the box moves and scales from the card title to the h1; the text cross-fades early (scaled with its
+   aspect ratio kept, never stretched), so the two line breaks never sit on top of each other for long */
+html[data-vt]::view-transition-old(vt-title),
+html[data-vt]::view-transition-new(vt-title) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left top;
+}
+html[data-vt]::view-transition-old(vt-title) { animation: vt-fade-out 140ms linear both; }
+html[data-vt]::view-transition-new(vt-title) { animation: vt-fade-in 250ms linear 110ms both; }

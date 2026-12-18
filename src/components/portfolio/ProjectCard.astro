@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
+import { hubHref } from '../../data/internal-tools';
 
 interface Props {
   href: string | null; // null = draft: same markup in a <div>, so no link points to an unbuilt page
@@ -15,6 +16,9 @@ interface Props {
 const { href, card, row = false, featured = false, wire = false } = Astro.props;
 const Wrapper = href && !wire ? 'a' : 'div';
 const Title = wire ? 'div' : 'h3';
+// Card-to-page transition (CardTransition.astro): a linked card is marked so the script can find it by its href.
+// "morph": the card image grows into the case-study hero; "fade": the hub page has no hero, so only the page fades.
+const vtCard = href && !wire ? (href === hubHref ? 'fade' : 'morph') : undefined;
 // wire: the image's file name as the placeholder label (Astro emits <name>.<hash>.<ext>)
 const imgFile = card.image.src.src.split('?')[0].split('/').pop() ?? 'image';
 const imgParts = imgFile.split('.');
@@ -29,18 +33,18 @@ const cardClass = row
   : `h-full rounded-xl overflow-hidden gap-0 p-0 transition-colors group-hover:ring-foreground/20 ${span}`;
 ---
 
-<Wrapper href={href ?? undefined} class={wrapperClass}>
+<Wrapper href={href ?? undefined} class={wrapperClass} data-vt-card={vtCard}>
   <Card className={cardClass}>
     {row ? (
       <>
         {featured ? (
-          wire ? <div class="aspect-video w-full object-cover md:col-span-7 md:h-full md:min-h-90 hb-ph" data-ratio="16:9 · cover"><span class="hb-ph-label">IMG · {imgName}</span></div> : <Image src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover md:col-span-7 md:h-full md:min-h-90" widths={[400, 800, 1120, 1400]} sizes="(min-width: 1200px) 663px, (min-width: 768px) 58vw, 100vw" />
+          wire ? <div class="aspect-video w-full object-cover md:col-span-7 md:h-full md:min-h-90 hb-ph" data-ratio="16:9 · cover"><span class="hb-ph-label">IMG · {imgName}</span></div> : <Image data-vt-img src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover md:col-span-7 md:h-full md:min-h-90" widths={[400, 800, 1120, 1400]} sizes="(min-width: 1200px) 663px, (min-width: 768px) 58vw, 100vw" />
         ) : (
-          wire ? <div class="aspect-video w-full object-cover md:col-span-5 md:h-full hb-ph" data-ratio="16:9 · cover"><span class="hb-ph-label">IMG · {imgName}</span></div> : <Image src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover md:col-span-5 md:h-full" widths={[400, 800, 1120]} sizes="(min-width: 1200px) 470px, (min-width: 768px) 40vw, 100vw" />
+          wire ? <div class="aspect-video w-full object-cover md:col-span-5 md:h-full hb-ph" data-ratio="16:9 · cover"><span class="hb-ph-label">IMG · {imgName}</span></div> : <Image data-vt-img src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover md:col-span-5 md:h-full" widths={[400, 800, 1120]} sizes="(min-width: 1200px) 470px, (min-width: 768px) 40vw, 100vw" />
         )}
         <div class:list={['flex flex-col gap-3 p-6 md:p-8', featured ? 'md:col-span-5' : 'md:col-span-7']}>
           <Badge variant="mono" className="h-auto max-w-full rounded-xl whitespace-normal text-left">{card.industry}</Badge>
-          <Title class:list={['text-lg md:text-2xl font-semibold tracking-tight', wire && 'hb-h']}>{card.title}</Title>
+          <Title data-vt-title={wire ? undefined : ''} class:list={['text-lg md:text-2xl font-semibold tracking-tight', wire && 'hb-h']}>{card.title}</Title>
           <p class="text-base text-muted-foreground">{card.blurb}</p>
           {card.role && <div class="text-sm text-muted-foreground"><span class="font-medium text-foreground">Role</span> · {card.role}</div>}
           {card.metrics.length > 0 && (
@@ -55,10 +59,10 @@ const cardClass = row
     ) : (
       <>
         <div class="flex flex-col">
-          {wire ? <div class="aspect-video w-full object-cover hb-ph" data-ratio="16:9 · cover"><span class="hb-ph-label">IMG · {imgName}</span></div> : <Image src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover" widths={[400, 800, 1120]} sizes="(min-width: 768px) 560px, 100vw" />}
+          {wire ? <div class="aspect-video w-full object-cover hb-ph" data-ratio="16:9 · cover"><span class="hb-ph-label">IMG · {imgName}</span></div> : <Image data-vt-img src={card.image.src} alt={card.image.alt} class="aspect-video w-full object-cover" widths={[400, 800, 1120]} sizes="(min-width: 768px) 560px, 100vw" />}
           <div class="flex flex-col gap-3 p-6">
             <Badge variant="mono" className="h-auto max-w-full rounded-xl whitespace-normal text-left">{card.industry}</Badge>
-            <Title class:list={['text-lg font-semibold', wire && 'hb-h']}>{card.title}</Title>
+            <Title data-vt-title={wire ? undefined : ''} class:list={['text-lg font-semibold', wire && 'hb-h']}>{card.title}</Title>
             <p class="text-base text-muted-foreground">{card.blurb}</p>
             {card.role && <div class="text-sm text-muted-foreground"><span class="font-medium text-foreground">Role</span> · {card.role}</div>}
           </div>
