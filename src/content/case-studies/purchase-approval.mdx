@@ -74,17 +74,13 @@ export const itemEntryAfter = {
 {/* Context */}
 <Section title="Context">
 
-At a Taiwanese e-commerce operations company, the sales department is split into groups by brand. Sales raised about 475 purchase orders (POs) a month on an AppSheet app — 3,325 between January and July 2026.
-
-In that flow one PO lived in three places:
+Before I rebuilt the system, one purchase order (PO) lived in three places:
 
 - The header in AppSheet
 - The items in a separate spreadsheet the app emailed as a link
 - The logistics team's warehouse tabs, filled later by a scheduled script
 
-Checks ran only after submission, and errors came back by email for a resubmit. Sales could send only one PO at a time.
-
-The AppSheet app had become costly to maintain. I led the rebuild as product manager and designer and built the front end with AI, working with one back-end engineer, from June 2026 to launch in September.
+Sales raised about 475 POs a month (3,325 between January and July 2026). Errors surfaced only after submission, by email, forcing a resubmit; sales could send only one PO at a time.
 
 </Section>
 
@@ -118,7 +114,7 @@ Items stay read-only on screen and change only by editing the sheet and re-impor
 
 In the old app the approval chain started from a "planner" email that applicants typed in by hand, and in 867 historical POs it named someone other than the applicant.
 
-I moved the starting point to the team selected on the PO and offset it by the applicant's role, while the number of approval levels still follows the amount; before signing off I calculated the cost on those 867 POs and accepted that 153 of them would gain one approval step.
+I moved the starting point to the team selected on the PO (sales is split into teams by brand) and offset it by the applicant's role, while the number of approval levels still follows the amount; before signing off I calculated the cost on those 867 POs and accepted that 153 of them would gain one approval step.
 
 The new rule could let a team manager approve their own PO — something that never happened in 3,127 legacy POs — so, with internal audit's sign-off, the chain now skips the applicant and moves up one level.
 

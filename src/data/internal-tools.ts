@@ -15,8 +15,7 @@ export const hub = {
   summary:
     'Three systems launched Sep–Dec 2026. I was product manager and designer on all three, and built two of the front ends myself with AI.',
   context: [
-    'At a Taiwanese e-commerce operations company, internal requests ran on AppSheet apps that had become costly to maintain. I led their rebuild as separate web systems, each with its own users and launch. Purchase Approval went live on 15 September 2026 and Access Requests on 28 October 2026. Customer & Supplier Records went live on 2 December 2026, and Org Data, the layer they all draw on, is in progress.',
-    'On Purchase Approval and Access Requests I was the product manager and designer and built the front end with AI, working with one back-end engineer.',
+    'At a Taiwanese e-commerce operations company, internal requests ran on AppSheet apps that had become costly to maintain. I led their rebuild as three separate web systems: Purchase Approval, Access Requests and Customer & Supplier Records. On Purchase Approval and Access Requests I also built the front end with AI, working with one back-end engineer. Org Data, the layer all three draw on, is in progress.',
   ],
   map: {
     heading: 'From partnership to the ERP',
