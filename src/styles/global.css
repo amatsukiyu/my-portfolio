@@ -327,3 +327,7 @@ html[data-vt]::view-transition-new(vt-title) {
 }
 html[data-vt]::view-transition-old(vt-title) { animation: vt-fade-out 140ms linear both; }
 html[data-vt]::view-transition-new(vt-title) { animation: vt-fade-in 250ms linear 110ms both; }
+
+/* summary under the h1 (forward only, CardTransition.astro): the title box lands on the h1 from below and crossed
+   this paragraph while it rose in with the page; it now rises in once the title has nearly landed (~93% at 300 ms) */
+html[data-vt]::view-transition-new(vt-sub) { animation: vt-rise-in 250ms cubic-bezier(0.2, 0, 0, 1) 300ms both; }

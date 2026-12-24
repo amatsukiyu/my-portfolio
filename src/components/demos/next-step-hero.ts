@@ -2,6 +2,11 @@
 // motion that starts on its own and lasts more than 5 s.
 //   - 8 s loop, the main action at 0.5 s (prototype it-hero/anim3, right3.js V1T / V1BEATS); 3 loops, then it stops
 //     on the final frame (the third loop ends at the still moment, 6.6 s, so nothing jumps).
+//   - it goes live on the still moment too (6.6 s: the same picture as the still PNG and the card image), so the
+//     stage fading in over the PNG changes nothing, also while the card-to-page transition morphs the card image
+//     into this frame; its clock starts only after that transition (html[data-vt], CardTransition.astro) and then
+//     runs the loop's own reset into the 3 loops. Going live on the first moment instead swapped the lit final
+//     picture for the dim start state in the middle of the morph (the "jump" the owner saw).
 //   - a pause / play button (aria-pressed = paused); play after the end starts 3 loops again.
 //   - paused while the stage is out of view (IntersectionObserver) and while the tab is hidden (visibilitychange).
 //   - prefers-reduced-motion: reduce, no JS, or fonts still loading: the frame keeps the still PNG of the final frame.
@@ -16,7 +21,10 @@ const T = 8; // loop length (s)
 const RESET = 7.2; // every beat clears here; the loop restarts at T
 const STILL = 6.6; // the final frame: everything lit (= the still PNG)
 const LOOPS = 3;
-const END = (LOOPS - 1) * T + STILL;
+// Going live at STILL: the tail of that loop (hold, reset), then 3 loops ending on the still moment.
+const LIVE_END = LOOPS * T + STILL;
+// Play after the end starts at 0: 3 loops ending on the still moment.
+const REPLAY_END = (LOOPS - 1) * T + STILL;
 const DESIGN_WIDTH = 1600;
 
 // Flags that hold the main screen's starting state for the whole loop.
@@ -86,7 +94,8 @@ function setUp(root: HTMLElement) {
   let userPaused = false;
   let ended = false;
   let playing = false;
-  let elapsed = 0;
+  let elapsed = STILL;
+  let end = LIVE_END;
   let last = 0;
   let raf = 0;
 
@@ -94,7 +103,7 @@ function setUp(root: HTMLElement) {
   function tick(now: number) {
     elapsed += Math.min(now - last, 1000) / 1000; // a stalled frame never skips more than 1 s ahead
     last = now;
-    if (elapsed >= END) {
+    if (elapsed >= end) {
       apply(STILL);
       ended = true;
       setPressed();
@@ -104,8 +113,25 @@ function setUp(root: HTMLElement) {
     apply(elapsed % T);
     raf = requestAnimationFrame(tick);
   }
+  // The card-to-page transition sets html[data-vt] while it runs; the clock waits for it to end.
+  let waitingVt = false;
+  function afterTransition() {
+    const html = document.documentElement;
+    if (!html.dataset.vt) return true;
+    if (!waitingVt) {
+      waitingVt = true;
+      const mo = new MutationObserver(() => {
+        if (html.dataset.vt) return;
+        mo.disconnect();
+        waitingVt = false;
+        run();
+      });
+      mo.observe(html, { attributes: true, attributeFilter: ['data-vt'] });
+    }
+    return false;
+  }
   function run() {
-    if (playing || !live || !visible || document.hidden || userPaused || ended) return;
+    if (playing || !live || !visible || document.hidden || userPaused || ended || !afterTransition()) return;
     playing = true;
     stage!.classList.remove('is-paused');
     last = performance.now();
@@ -123,8 +149,10 @@ function setUp(root: HTMLElement) {
     if (reduce.matches || live) return;
     stage!.classList.add('no-trans');
     lastKey = '';
-    prev = flagsAt(0);
-    apply(0);
+    elapsed = STILL;
+    end = LIVE_END;
+    prev = flagsAt(STILL);
+    apply(STILL);
     frame.classList.add('is-live');
     button!.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -138,7 +166,8 @@ function setUp(root: HTMLElement) {
     live = false;
     userPaused = false;
     ended = false;
-    elapsed = 0;
+    elapsed = STILL;
+    end = LIVE_END;
     setPressed();
     frame.classList.remove('is-live');
     button!.hidden = true;
@@ -149,6 +178,7 @@ function setUp(root: HTMLElement) {
       ended = false;
       userPaused = false;
       elapsed = 0;
+      end = REPLAY_END;
       apply(0);
     } else {
       userPaused = !userPaused;

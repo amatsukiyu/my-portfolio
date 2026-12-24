@@ -3,6 +3,11 @@ import '../styles/global.css';
 import CardTransition from '../components/portfolio/CardTransition.astro';
 import Footer from '../components/portfolio/Footer.astro';
 import Navbar from '../components/portfolio/Navbar.astro';
+// Preload the two Latin Geist files the global.css @font-face rules use, so they load alongside the stylesheet:
+// discovered only from the stylesheet, they arrived after the first render, and on a first visit the text swapped
+// fonts in the middle of the card-to-page transition.
+import geistSans from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import geistMono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -19,6 +24,8 @@ const { title } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={geistSans} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistMono} as="font" type="font/woff2" crossorigin />
     <CardTransition />
     <slot name="head" />
   </head>

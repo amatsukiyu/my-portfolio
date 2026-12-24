@@ -14,6 +14,11 @@
 // Modes: "morph" (case-study cards) and "fade" (the Internal Tools hub card: the hub has no hero, so only the page
 // fades). Back with the hero scrolled out of view, or to a home page the browser reloads (the burst restores the
 // scroll itself, so the card is not in place yet), falls back to "fade". prefers-reduced-motion: no transition at all.
+// Smoothness fixes (2026-12-24, measured with CDP screencasts): (1) a hero picture that is not loaded when the new
+// page is revealed (first visit, slow network) left an empty frame once the card picture faded out, then popped in:
+// the hero's old/new images now hold (card picture opaque, hero hidden) until the picture is decoded, at most 1.2 s.
+// (2) the moving title crossed the summary paragraph, already risen in with the page: going forward the summary
+// (vt-sub) waits until the title has nearly landed. NextStepHero heroes start on their still frame (next-step-hero.ts).
 // The opt-in (@view-transition) is an inline <style> here, not in global.css: with the rule only in the external
 // stylesheet, Chrome (headless, in our tests) regularly aborted the transition with "ViewTransition opt-in disabled";
 // inline in <head> it is known before anything renders. Every same-origin navigation opts in; the script skips all
@@ -33,7 +38,7 @@ var cardFor=function(p){var a=document.querySelectorAll('a[data-vt-card]');for(v
 var named=[];
 var setName=function(el,n){if(el){el.style.viewTransitionName=n;named.push(el);}};
 var clear=function(){named.forEach(function(el){el.style.viewTransitionName='';});named=[];
-  document.querySelectorAll('[data-vt-img],[data-vt-title],[data-vt-hero],[data-vt-h1],body > header').forEach(function(el){if(el.style.viewTransitionName)el.style.viewTransitionName='';});
+  document.querySelectorAll('[data-vt-img],[data-vt-title],[data-vt-hero],[data-vt-h1],[data-vt-h1] + p,body > header').forEach(function(el){if(el.style.viewTransitionName)el.style.viewTransitionName='';});
   delete d.dataset.vt;d.classList.remove('vt-back');};
 // The card image's visible corners: rounded where they meet the card's own corners, square elsewhere.
 var cardRadius=function(img){var c=img.closest('[data-slot="card"]')||img.parentElement,a=img.getBoundingClientRect(),b=c.getBoundingClientRect(),s=getComputedStyle(c),n=function(x,y){return Math.abs(x-y)<2;};
@@ -43,6 +48,15 @@ var save=function(p){try{sessionStorage.setItem(K,JSON.stringify(p));}catch(e){}
 var take=function(){try{var v=sessionStorage.getItem(K);sessionStorage.removeItem(K);return v?JSON.parse(v):null;}catch(e){return null;}};
 // A skipped or aborted transition rejects its promises; nothing to report.
 var quiet=function(vt){vt.ready.catch(function(){});vt.finished.catch(function(){});vt.updateCallbackDone&&vt.updateCallbackDone.catch(function(){});};
+// Hold the hero's two pictures (old = card picture stays opaque, new = hero stays hidden) until the hero picture can
+// be painted, then let both run from where they were paused; a cap keeps a broken image from stalling the page.
+var hold=function(pic){
+  var a=d.getAnimations({subtree:true}).filter(function(x){var p=x.effect&&x.effect.pseudoElement;return p==='::view-transition-old(vt-hero)'||p==='::view-transition-new(vt-hero)';});
+  if(!a.length)return;
+  a.forEach(function(x){x.pause();});
+  var go=function(){a.forEach(function(x){try{x.play();}catch(e){}});a=[];};
+  pic.decode().then(go,go);setTimeout(go,1200);
+};
 var origin=function(p,v){try{if(v===undefined)return sessionStorage.getItem('vt-origin:'+p);sessionStorage.setItem('vt-origin:'+p,v);}catch(e){return null;}};
 
 addEventListener('pageswap',function(e){
@@ -78,12 +92,14 @@ addEventListener('pagereveal',function(e){
     if(plan.back){var card=cardFor(plan.from);if(card&&inView(card)){img=$('[data-vt-img]',card);title=$('[data-vt-title]',card);}}
     else{img=$('[data-vt-hero]');title=$('[data-vt-h1]');}
   }
-  if(img){to=plan.back?cardRadius(img):heroRadius(img);setName(img,'vt-hero');if(plan.title)setName(title,'vt-title');d.dataset.vt='morph';}
+  if(img){to=plan.back?cardRadius(img):heroRadius(img);setName(img,'vt-hero');if(plan.title){setName(title,'vt-title');if(!plan.back)setName($('[data-vt-h1] + p'),'vt-sub');}d.dataset.vt='morph';}
   else d.dataset.vt='fade';
   d.classList.toggle('vt-back',!!plan.back);
   setName($('body > header'),'vt-nav');
   if(!plan.back)origin(here,plan.from);
-  if(img)vt.ready.then(function(){d.animate({borderRadius:[plan.r||'0px',to]},{duration:D,easing:E,fill:'both',pseudoElement:'::view-transition-group(vt-hero)'});}).catch(function(){});
+  var pic=img&&!plan.back?(img.tagName==='IMG'?img:$('img',img)):null;
+  if(pic&&pic.complete&&pic.naturalWidth)pic=null;
+  if(img)vt.ready.then(function(){d.animate({borderRadius:[plan.r||'0px',to]},{duration:D,easing:E,fill:'both',pseudoElement:'::view-transition-group(vt-hero)'});if(pic)hold(pic);}).catch(function(){});
   vt.finished.then(clear,clear);
 });
 })();</script>
